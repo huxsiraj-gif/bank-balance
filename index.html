@@ -2231,17 +2231,17 @@ function smParse(raw){
   const k=/credited|received|deposit|salary|refund|reversal|cash in/i.test(pre)&&!/debited|purchase|spent|withdraw|paid/i.test(pre)?"in":"out";
   let n="";const END=/(?=\s+(?:on|using|via|with|dated|ref|trx|txn|card|a\/c|acc|avl|available|bal|for|has|is|was)\b|[.,;:](?=\s|$)|$)/.source,
     NM="([A-Za-z0-9][A-Za-z0-9 &.'\\-*\\/_]{1,40}?)";
-  const re=k==="in"?[new RegExp("\\bfrom\\s+"+NM+END,"i"),new RegExp("\\b(?:at|@)\\s+"+NM+END,"i")]:[new RegExp("\\b(?:at|@)\\s+"+NM+END,"i"),new RegExp("\\bto\\s+(?!your\\b|account\\b|a\\/c\\b)"+NM+END,"i"),new RegExp("\\bmerchant[:\\s]+"+NM+END,"i")];
+  const re=k==="in"?[new RegExp("\\bfrom\\s+"+NM+END,"i"),new RegExp("\\b(?:at|@)\\s+(?!\\d{1,2}:\\d{2})"+NM+END,"i")]:[new RegExp("\\b(?:at|@)\\s+(?!\\d{1,2}:\\d{2})"+NM+END,"i"),new RegExp("\\bto\\s+(?!your\\b|account\\b|a\\/c\\b)"+NM+END,"i"),new RegExp("\\bmerchant[:\\s]+"+NM+END,"i")];
   for(const r of re){const mm=pre.match(r);if(mm){n=mm[1].trim();break}}
   if(!n){const w=pre.match(/(?:withdraw|atm)/i);n=w?"ATM withdrawal":(k==="in"?"Bank credit":"Bank transaction")}
   return {h:smHash(raw),raw:raw.trim(),n,a:amt,cur,d:smDate(body),k,c:k==="in"?"":smCat(n)};
 }
 function smRead(){
   const txt=$("smt").value.trim();if(!txt){toast("Paste a message first");return}
-  const parts=txt.split(/\n\s*\n+/).map(x=>x.trim()).filter(Boolean);let add=0,dup=0,bad=0;
+  const parts=txt.split(/\n\s*\n+/).flatMap(x=>x.split(/(?=Transaction from \d|<#>)/)).map(x=>x.trim()).filter(Boolean);let add=0,dup=0,bad=0;
   parts.forEach(x=>{
     const h=smHash(x);if(SMH.includes(h)||SMQ.some(q=>q.h===h)){dup++;return}
-    const it=smParse(x);if(!it){bad++;return}SMQ.push(it);add++;
+    if(/one time password|\botp\b/i.test(x)){return}const it=smParse(x);if(!it){bad++;return}SMQ.push(it);add++;
   });
   lsSet("smq",SMQ);$("smt").value="";smRender();
   toast(add+" message"+(add===1?"":"s")+" read"+(dup?" · "+dup+" already handled":"")+(bad?" · "+bad+" had no amount":""));
