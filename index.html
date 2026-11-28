@@ -362,6 +362,7 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 #nwv .trh{background:linear-gradient(135deg,#c2531d,#7a2a0b)}
 .nwch{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.nwch button{padding:6px 12px;border-radius:999px;font-size:13px}.nwch button:not(.on){background:transparent;border:1px solid var(--line);color:inherit;box-shadow:none}
 .nwi{display:block;padding:10px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}.nwi:first-child{border-top:0}
+.nwi.mv{background:rgba(212,85,58,.12);border-left:4px solid #d4553a;padding-left:10px;margin:2px 0;border-radius:8px}.nwmv{display:inline-block;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#d4553a;border-radius:999px;padding:1px 8px;margin-bottom:4px}
 .nwi b{display:block;font-size:15px;line-height:1.3}.nwi span{display:block;font-size:12px;opacity:.7;margin-top:3px}
 #smv .wrap{max-width:720px;margin:0 auto;padding:0 12px calc(40px + env(safe-area-inset-bottom,0px))}
 #smv .trh{background:linear-gradient(135deg,#0b8f86,#064a49)}
@@ -2313,43 +2314,50 @@ const NWT=[["Breaking","{c} (breaking OR \"breaking news\" OR urgent OR alert OR
 let NWC="",NWK=0,NWSEQ=0,NWS=lsGet("nws")||"top";
 function nwCountries(){const t=scopeTrip();if(t&&t.c)return [t.c];const a=[];TRIPS.forEach(x=>{if(x.c&&a.indexOf(x.c)<0)a.push(x.c)});return a}
 function nwAgo(ms){const m=Math.max(0,Math.round((Date.now()-ms)/60000));return m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"}
+function nwFetch(q){
+  const rss="https://news.google.com/rss/search?q="+encodeURIComponent(q)+"&hl=en&gl=US&ceid=US:en";
+  return fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(rss)).then(r=>r.json()).then(j=>{
+    if(!j||j.status!=="ok"||!j.items)throw new Error("bad");
+    return j.items.slice(0,25).map(x=>{let t=String(x.title||""),s="";const i=t.lastIndexOf(" - ");if(i>10){s=t.slice(i+3);t=t.slice(0,i)}
+      const d=Date.parse(String(x.pubDate||"").replace(" ","T")+(/Z|\+/.test(x.pubDate||"")?"":"Z"));return{t,s,l:x.link,p:isNaN(d)?0:d}});
+  });
+}
+const NWMV=/maldiv|\bmal[eé]\b|\bhulhumal|\bmvr\b/i;
 function nwRender(){
-  const cs=nwCountries(),CC=$("nwcc"),TC=$("nwtc"),L=$("nwl"),F=$("nwf");
+  const cs=nwCountries(),CC=$("nwcc"),L=$("nwl"),F=$("nwf");
   if(cs.indexOf(NWC)<0)NWC=cs[0]||"";
-  CC.textContent="";TC.textContent="";
+  CC.textContent="";$("nwtc").style.display="none";
   if(cs.length>1)cs.forEach(c=>{const b=mk("button",{textContent:c,className:c===NWC?"on":""});b.onclick=()=>{NWC=c;nwRender()};CC.append(b)});
-  [["top","Top stories"],["new","Newest"]].forEach(x=>{const b=mk("button",{textContent:x[1],className:x[0]===NWS?"on":""});b.onclick=()=>{NWS=x[0];lsSet("nws",NWS);nwRender()};TC.append(b)});
-  $("nwsub").textContent=NWC?"Breaking news of "+NWC:"Create a trip to see news of its country";
+  $("nwsub").textContent=NWC?"Latest breaking news of "+NWC+" · Maldives stories highlighted":"Create a trip to see news of its country";
   const e=$("nwpin");if(e){const on=pgPinned("nw");e.classList.toggle("on",on);e.title=on?"Pinned – tap to unpin":"Pin to dashboard"}
   L.textContent="";F.textContent="";
   if(!NWC){L.append(mk("p",{className:"mute",textContent:"No trip yet. Create one in Settings → Trips."}));return}
-  const q=NWT[NWK][1].replace("{c}",'"'+NWC+'"'),key="nw|"+NWC+"|"+NWK,seq=++NWSEQ,ch=lsGet(key);
+  const q1='"'+NWC+'" (breaking OR "breaking news" OR urgent OR alert OR emergency OR explosion OR crash OR flood OR storm OR killed OR arrested) when:1d',
+    q2='"'+NWC+'" Maldives when:3d',key="nw2|"+NWC,seq=++NWSEQ,ch=lsGet(key);
   const show=(items,note)=>{
-    note+=NWS==="new"?" · newest first.":" · Top stories is Google's own ranking of the most prominent stories (view counts are not available).";
     if(seq!==NWSEQ)return;L.textContent="";
-    items=NWS==="new"?items.slice().sort((a,b)=>b.p-a.p):items;
+    items=items.map(x=>Object.assign({mv:NWMV.test(x.t+" "+x.s)},x)).sort((a,b)=>(b.mv-a.mv)||(b.p-a.p));
     if(!items.length)L.append(mk("p",{className:"mute",textContent:"No breaking news for "+NWC+" in the last 24 hours."}));
-    items.forEach(it=>{const a=mk("a",{className:"nwi",href:it.l,target:"_blank",rel:"noopener noreferrer"});a.append(mk("b",{textContent:it.t}),mk("span",{textContent:[it.s,it.p?nwAgo(it.p):""].filter(Boolean).join(" · ")}));L.append(a)});
-    F.textContent=note;
+    items.forEach(it=>{const a=mk("a",{className:"nwi"+(it.mv?" mv":""),href:it.l,target:"_blank",rel:"noopener noreferrer"});
+      if(it.mv)a.append(mk("em",{className:"nwmv",textContent:"🇲🇻 Maldives"}));
+      a.append(mk("b",{textContent:it.t}),mk("span",{textContent:[it.s,it.p?nwAgo(it.p):""].filter(Boolean).join(" · ")}));L.append(a)});
+    F.textContent=note+" · newest first, Maldives stories on top.";
   };
-  const gn="https://news.google.com/search?q="+encodeURIComponent(q.replace(/[()"]/g,""))+"&hl=en";
-  if(ch&&Date.now()-ch.t<600000){show(ch.items,"Breaking news from the last 24 hours · updated "+nwAgo(ch.t)+" · Google News.");return}
+  const gn="https://news.google.com/search?q="+encodeURIComponent(q1.replace(/[()"]/g,""))+"&hl=en";
+  if(ch&&Date.now()-ch.t<600000){show(ch.items,"Updated "+nwAgo(ch.t)+" · Google News");return}
   L.append(mk("p",{className:"mute",textContent:"Loading news…"}));
-  const rss="https://news.google.com/rss/search?q="+encodeURIComponent(q)+"&hl=en&gl=US&ceid=US:en";
-  fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(rss)).then(r=>r.json()).then(j=>{
-    if(!j||j.status!=="ok"||!j.items)throw new Error("bad");
-    const items=j.items.slice(0,20).map(x=>{let t=String(x.title||""),s="";const i=t.lastIndexOf(" - ");if(i>10){s=t.slice(i+3);t=t.slice(0,i)}
-      const d=Date.parse(String(x.pubDate||"").replace(" ","T")+(/Z|\+/.test(x.pubDate||"")?"":"Z"));return{t,s,l:x.link,p:isNaN(d)?0:d}});
-    lsSet(key,{t:Date.now(),items});show(items,"Breaking news from the last 24 hours · updated just now · Google News.");
+  Promise.all([nwFetch(q1),nwFetch(q2).catch(()=>[])]).then(([a,b])=>{
+    const seen={},items=[];a.concat(b).forEach(x=>{if(!seen[x.l]){seen[x.l]=1;items.push(x)}});
+    lsSet(key,{t:Date.now(),items});show(items,"Updated just now · Google News");
   }).catch(()=>{
     if(seq!==NWSEQ)return;
-    if(ch)show(ch.items,"No connection – showing stories saved "+nwAgo(ch.t)+".");
+    if(ch)show(ch.items,"No connection – showing stories saved "+nwAgo(ch.t));
     else{L.textContent="";L.append(mk("p",{className:"mute",textContent:"Could not load the news right now."}));const a=mk("a",{className:"nwi",href:gn,target:"_blank",rel:"noopener noreferrer"});a.append(mk("b",{textContent:"Open "+NWC+" news on Google News ↗"}));L.append(a)}
   });
 }
 function nwOpen(){$("nwv").hidden=false;document.body.style.overflow="hidden";$("nwv").scrollTop=0;nwRender()}
 function nwClose(){$("nwv").hidden=true;document.body.style.overflow=""}
-$("nwopen").onclick=nwOpen;$("nwb").onclick=nwClose;$("nwrf").onclick=()=>{try{localStorage.removeItem("nw|"+NWC+"|"+NWK)}catch(e){}nwRender()};
+$("nwopen").onclick=nwOpen;$("nwb").onclick=nwClose;$("nwrf").onclick=()=>{try{localStorage.removeItem("nw2|"+NWC)}catch(e){}nwRender()};
 (function(){try{const u=new URL(location.href),t=[u.searchParams.get("title"),u.searchParams.get("text")].filter(Boolean).join("\n").trim();if(t){history.replaceState(null,"",u.pathname);smOpen(t)}}catch(e){}})();
 
 /* ---------- dashboard Trips list + trip hub ---------- */
