@@ -2241,7 +2241,8 @@ function smRead(){
   const parts=txt.split(/\n\s*\n+/).flatMap(x=>x.split(/(?=Transaction from \d|<#>)/)).map(x=>x.trim()).filter(Boolean);let add=0,dup=0,bad=0;
   parts.forEach(x=>{
     const h=smHash(x);if(SMH.includes(h)||SMQ.some(q=>q.h===h)){dup++;return}
-    if(/one time password|\botp\b/i.test(x)){return}const it=smParse(x);if(!it){bad++;return}SMQ.push(it);add++;
+    if(/one time password|\botp\b/i.test(x)){if(/BML|bank/i.test(x)){SMQ.push({h,raw:x,n:"BML transfer",a:0,cur:"MVR",d:todayISO(),k:"out",c:"Transfer"});add++}return}
+    const it=smParse(x);if(!it){if(x.length>=20)bad++;return}SMQ.push(it);add++;
   });
   lsSet("smq",SMQ);$("smt").value="";smRender();
   toast(add+" message"+(add===1?"":"s")+" read"+(dup?" · "+dup+" already handled":"")+(bad?" · "+bad+" had no amount":""));
