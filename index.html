@@ -618,7 +618,7 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 <div class="wrap">
   <div class="thh"><div class="tr"><button class="ghost" id="thb" aria-label="Back to dashboard">‹ Back</button><h1 id="tht">Trip</h1><span></span></div>
     <small id="thd"></small><b id="thT"></b><em id="thi"></em><div id="thtime" style="display:none"></div></div>
-  <div class="pages thp"><button id="fpopen" class="pg">💳 Card Transactions</button><button id="caopen" class="pg">💵 Daily Expenses</button><button id="tropen" class="pg wide">🧳 Trip Summary</button><button id="moopen" class="pg wide">🎬 Movies</button><button id="nwopen" class="pg wide">📰 News</button></div>
+  <div class="pages thp"><button id="fpopen" class="pg">💳 Card Transactions</button><button id="caopen" class="pg">💵 Daily Expenses</button><button id="tropen" class="pg wide">🧳 Trip Summary</button><button id="moopen" class="pg wide">🎬 Movies</button><button id="nwopen" class="pg wide">📰 Breaking News</button></div>
   <div class="card" id="cvcard">
     <h2>Currency converter</h2>
     <div class="seg cvs"><button id="cvlive" class="on">Live rates</button><button id="cvman">Manual rates</button></div>
@@ -715,12 +715,12 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 <div id="nwv" hidden role="dialog" aria-modal="true" aria-label="News">
 <div class="wrap">
   <div class="trh">
-    <div class="tr"><button class="ghost" id="nwb" aria-label="Back">‹ Back</button><h1>📰 News</h1><button class="ghost pinb" id="nwpin" aria-label="Pin to dashboard">📌</button><button class="ghost" id="nwrf" aria-label="Refresh">↻</button></div>
+    <div class="tr"><button class="ghost" id="nwb" aria-label="Back">‹ Back</button><h1>📰 Breaking news</h1><button class="ghost pinb" id="nwpin" aria-label="Pin to dashboard">📌</button><button class="ghost" id="nwrf" aria-label="Refresh">↻</button></div>
     <small id="nwsub">News of the country you are travelling to</small>
   </div>
   <div class="card">
     <div class="nwch" id="nwcc"></div>
-    <div class="nwch" id="nwtc"></div>
+    <div class="nwch" id="nwtc" style="display:none"></div>
     <div id="nwl"></div>
     <p class="mute sm" id="nwf"></p>
   </div>
@@ -2309,7 +2309,7 @@ $("smpaste").onclick=async()=>{try{const t=await navigator.clipboard.readText();
 $("smclr").onclick=()=>{SMH.length=0;lsSet("smh",SMH);smRender();toast("Cleared")};
 
 /* ---------- News of the trip country (Google News RSS via rss2json) ---------- */
-const NWT=[["Latest","{c} when:3d"],["Travel","{c} (tourism OR travel OR airport OR flights) when:14d"],["Safety","{c} (\"travel advisory\" OR safety OR protest OR strike OR flood OR storm OR warning) when:14d"]];
+const NWT=[["Breaking","{c} (breaking OR \"breaking news\" OR urgent OR alert OR emergency OR explosion OR crash OR flood OR storm OR killed OR arrested) when:1d"]];
 let NWC="",NWK=0,NWSEQ=0;
 function nwCountries(){const t=scopeTrip();if(t&&t.c)return [t.c];const a=[];TRIPS.forEach(x=>{if(x.c&&a.indexOf(x.c)<0)a.push(x.c)});return a}
 function nwAgo(ms){const m=Math.max(0,Math.round((Date.now()-ms)/60000));return m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"}
@@ -2319,26 +2319,26 @@ function nwRender(){
   CC.textContent="";TC.textContent="";
   if(cs.length>1)cs.forEach(c=>{const b=mk("button",{textContent:c,className:c===NWC?"on":""});b.onclick=()=>{NWC=c;nwRender()};CC.append(b)});
   NWT.forEach((x,i)=>{const b=mk("button",{textContent:x[0],className:i===NWK?"on":""});b.onclick=()=>{NWK=i;nwRender()};TC.append(b)});
-  $("nwsub").textContent=NWC?"News of "+NWC:"Create a trip to see news of its country";
+  $("nwsub").textContent=NWC?"Breaking news of "+NWC:"Create a trip to see news of its country";
   const e=$("nwpin");if(e){const on=pgPinned("nw");e.classList.toggle("on",on);e.title=on?"Pinned – tap to unpin":"Pin to dashboard"}
   L.textContent="";F.textContent="";
   if(!NWC){L.append(mk("p",{className:"mute",textContent:"No trip yet. Create one in Settings → Trips."}));return}
   const q=NWT[NWK][1].replace("{c}",'"'+NWC+'"'),key="nw|"+NWC+"|"+NWK,seq=++NWSEQ,ch=lsGet(key);
   const show=(items,note)=>{
     if(seq!==NWSEQ)return;L.textContent="";
-    if(!items.length)L.append(mk("p",{className:"mute",textContent:"No recent stories found."}));
+    if(!items.length)L.append(mk("p",{className:"mute",textContent:"No breaking news for "+NWC+" in the last 24 hours."}));
     items.forEach(it=>{const a=mk("a",{className:"nwi",href:it.l,target:"_blank",rel:"noopener noreferrer"});a.append(mk("b",{textContent:it.t}),mk("span",{textContent:[it.s,it.p?nwAgo(it.p):""].filter(Boolean).join(" · ")}));L.append(a)});
     F.textContent=note;
   };
   const gn="https://news.google.com/search?q="+encodeURIComponent(q.replace(/[()"]/g,""))+"&hl=en";
-  if(ch&&Date.now()-ch.t<1800000){show(ch.items,"Updated "+nwAgo(ch.t)+" · headlines from Google News. Tap a story to read it.");return}
+  if(ch&&Date.now()-ch.t<600000){show(ch.items,"Breaking news from the last 24 hours · updated "+nwAgo(ch.t)+" · Google News.");return}
   L.append(mk("p",{className:"mute",textContent:"Loading news…"}));
   const rss="https://news.google.com/rss/search?q="+encodeURIComponent(q)+"&hl=en&gl=US&ceid=US:en";
   fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(rss)).then(r=>r.json()).then(j=>{
     if(!j||j.status!=="ok"||!j.items)throw new Error("bad");
     const items=j.items.slice(0,20).map(x=>{let t=String(x.title||""),s="";const i=t.lastIndexOf(" - ");if(i>10){s=t.slice(i+3);t=t.slice(0,i)}
       const d=Date.parse(String(x.pubDate||"").replace(" ","T")+(/Z|\+/.test(x.pubDate||"")?"":"Z"));return{t,s,l:x.link,p:isNaN(d)?0:d}});
-    lsSet(key,{t:Date.now(),items});show(items,"Updated just now · headlines from Google News. Tap a story to read it.");
+    lsSet(key,{t:Date.now(),items});show(items,"Breaking news from the last 24 hours · updated just now · Google News.");
   }).catch(()=>{
     if(seq!==NWSEQ)return;
     if(ch)show(ch.items,"No connection – showing stories saved "+nwAgo(ch.t)+".");
@@ -2353,7 +2353,7 @@ $("nwopen").onclick=nwOpen;$("nwb").onclick=nwClose;$("nwrf").onclick=()=>{try{l
 /* ---------- dashboard Trips list + trip hub ---------- */
 function isPinned(t){return true}
 /* ---------- pin a page (Card Transactions / Daily Expenses / Trip Summary) as a dashboard shortcut ---------- */
-const PGN={fp:["💳 Card Transactions",()=>fpOpen()],ca:["💵 Daily Expenses",()=>caOpen()],tr:["🧳 Trip Summary",()=>trOpen()],mo:["🎬 Movies",()=>moOpen()],nw:["📰 News",()=>nwOpen()]};
+const PGN={fp:["💳 Card Transactions",()=>fpOpen()],ca:["💵 Daily Expenses",()=>caOpen()],tr:["🧳 Trip Summary",()=>trOpen()],mo:["🎬 Movies",()=>moOpen()],nw:["📰 Breaking News",()=>nwOpen()]};
 let PGP=lsGet("pgpins")||[];
 function pgKey(p){const t=scopeTrip();return p+"|"+(t?t.id:"all")}
 function pgPinned(p){return PGP.indexOf(pgKey(p))>=0}
