@@ -356,6 +356,15 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 .pages .pg.wide{grid-column:1/-1}
 #trv,#mov{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
 #mov[hidden]{display:none}
+#smv{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}#smv[hidden]{display:none}
+#smv .wrap{max-width:720px;margin:0 auto;padding:0 12px calc(40px + env(safe-area-inset-bottom,0px))}
+#smv .trh{background:linear-gradient(135deg,#0b8f86,#064a49)}
+#smv textarea{width:100%;box-sizing:border-box;min-height:110px;border-radius:12px;padding:10px;font:inherit;border:1px solid var(--line);background:var(--card);color:inherit}
+.smi{border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0;background:var(--card);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.smi .w{grid-column:1/-1}.smi input,.smi select{width:100%;box-sizing:border-box;min-width:0}
+.smi .raw{font-size:12px;opacity:.65;line-height:1.35;word-break:break-word}
+.smi .sb{display:flex;gap:8px}.smi .sb button{flex:1}
+.smk{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:#d4553a}.smk.in{background:#2f9e5f}
 #mov .wrap{max-width:720px;margin:0 auto;padding:0 12px calc(40px + env(safe-area-inset-bottom,0px))}
 #mov .trh{background:linear-gradient(135deg,#7a2fd0,#3a166f)}
 .mfm{border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0;background:var(--card)}
@@ -534,6 +543,7 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
     <button id="fadd" class="w">Add Expense-Foreign</button>
   </div>
   <datalist id="names"></datalist>
+  <button id="smopen" class="ghost" style="width:100%;margin-top:10px">📩 Import bank SMS</button>
 </div>
 
 <div class="card" id="c1">
@@ -692,6 +702,23 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
   <div class="card" id="cacard"><h2 class="tg tg2" data-c="cacard"><span><i>▾</i>Cash entries</span><span class="sum" id="casum"></span></h2><div id="calist"></div><p class="mute" id="caempty" style="display:none">No cash entries yet. Start with "Cash in" for the cash you are holding.</p></div>
   <div class="card" id="caexc" style="display:none"><h2 class="tg tg2" data-c="caexc"><span><i>▾</i>Money exchanges</span><span class="sum" id="caexsum"></span></h2><div class="mute sm" id="caexs"></div><div id="caexl"></div></div>
   <p class="mute sm" style="text-align:center">Use this page for cash only. Card payments go in Card Transactions. Nothing here changes your balance, expenses or income.</p>
+</div>
+</div>
+
+<!-- Bank SMS import -->
+<div id="smv" hidden role="dialog" aria-modal="true" aria-label="Bank SMS">
+<div class="wrap">
+  <div class="trh">
+    <div class="tr"><button class="ghost" id="smb" aria-label="Back">‹ Back</button><h1>📩 Bank SMS</h1><span></span><span></span></div>
+    <small>Paste or share bank transaction messages and save them as expenses</small>
+  </div>
+  <div class="card">
+    <textarea id="smt" placeholder="Paste one or more bank SMS here (leave a blank line between messages)"></textarea>
+    <div class="sb" style="display:flex;gap:8px;margin-top:8px"><button id="smpaste" class="ghost" style="flex:1">📋 Paste from clipboard</button><button id="smread" style="flex:1">Read messages</button></div>
+    <p class="mute sm">Tip: in your Messages app, long-press the bank SMS → Share → My Money &amp; Trips (if your phone lists the app), or Copy and use Paste.</p>
+  </div>
+  <div id="smlist"></div>
+  <div class="card" id="smhc" style="display:none"><h2>Already handled</h2><div id="smh" class="mute sm"></div><button id="smclr" class="ghost" style="width:100%;margin-top:8px">Clear handled list</button></div>
 </div>
 </div>
 
@@ -2176,6 +2203,89 @@ function moClose(){$("mov").hidden=true;document.body.style.overflow="";try{hist
 $("moopen").onclick=moOpen;$("mob2").onclick=moClose;
 $("mov").addEventListener("keydown",ev=>{if(ev.key==="Escape")moClose()});
 
+/* ---------- Bank SMS import (paste / share) ---------- */
+const SMQ=lsGet("smq")||[],SMH=lsGet("smh")||[];   // pending items, handled message hashes
+function smHash(t){let h=5381;t=t.replace(/\s+/g," ").trim();for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h)}
+const SMCUR={"mvr":"MVR","mrf":"MVR","rf":"MVR","rf.":"MVR","usd":"USD","$":"USD","lkr":"LKR","eur":"EUR","gbp":"GBP","aed":"AED","inr":"INR","sgd":"SGD","thb":"THB","myr":"MYR","aud":"AUD"};
+const SMMON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function smDate(t){
+  let m=t.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);if(m)return m[1]+"-"+m[2]+"-"+m[3];
+  m=t.match(/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/);
+  if(m){let y=+m[3];if(y<100)y+=2000;const d=+m[1],mo=+m[2];if(mo>=1&&mo<=12&&d>=1&&d<=31)return y+"-"+pad(mo)+"-"+pad(d)}
+  m=t.match(/\b(\d{1,2})[ \-]([A-Za-z]{3})[a-z]*[ \-,]*(\d{2,4})\b/);
+  if(m&&SMMON[m[2].toLowerCase()]){let y=+m[3];if(y<100)y+=2000;return y+"-"+pad(SMMON[m[2].toLowerCase()])+"-"+pad(+m[1])}
+  return todayISO();
+}
+function smCat(n){
+  n=(n||"").toLowerCase();
+  const R=[["Fuel",/fuel|petrol|diesel|\bmtcc\b|\bsto\b|\bshell\b/],["Transport",/taxi|ferry|speedboat|bus|airline|flight|airport|uber|grab|\bmal\b.*(ferry)|mtcc/],["Food",/cafe|café|restaurant|pizza|burger|coffee|food|kitchen|bakery|grill|hotdaka|shawarma|mart|super|\bsto\b|foodmart|fahi|dhonveli/],["Shop",/shop|store|mall|retail|amazon|aliexpress|daraz|lulu|market|fashion|pharm.*shop/],["Health",/pharmacy|hospital|clinic|medic|health|dental|\bigmh\b|\bada\b/],["Bills",/dhiraagu|ooredoo|stelco|\bmwsc\b|\bmwsc\b|bill|utility|insurance|netflix|spotify|subscription|apple\.com|google/],["Hotel",/hotel|resort|guesthouse|inn\b|booking\.com|agoda|airbnb|lodge/],["Withdrawal",/atm|cash withdraw|withdrawal/],["Transfer",/transfer|trf|sent to|ibft|fund/]];
+  for(const [c,r] of R)if(r.test(n))return c;return "Other";
+}
+function smParse(raw){
+  const body=raw.replace(/\s+/g," ").trim(),pre=body.split(/\b(?:avail(?:able)?|avl|bal(?:ance)?|a\/c bal)\b/i)[0]||body;
+  let m=pre.match(/\b(MVR|MRF|RF\.?|USD|LKR|EUR|GBP|AED|INR|SGD|THB|MYR|AUD)\s*([\d,]+(?:\.\d+)?)/i)||pre.match(/(\$)\s*([\d,]+(?:\.\d+)?)/);
+  let cur,amt;
+  if(m){cur=SMCUR[m[1].toLowerCase()]||"MVR";amt=parseFloat(m[2].replace(/,/g,""))}
+  else{m=pre.match(/\b([\d,]+(?:\.\d+)?)\s*(MVR|MRF|USD|LKR|EUR|GBP|AED|INR|SGD|THB|MYR|AUD)\b/i);if(!m)return null;cur=SMCUR[m[2].toLowerCase()];amt=parseFloat(m[1].replace(/,/g,""))}
+  if(!(amt>0))return null;
+  const k=/credited|received|deposit|salary|refund|reversal|cash in/i.test(pre)&&!/debited|purchase|spent|withdraw|paid/i.test(pre)?"in":"out";
+  let n="";const END=/(?=\s+(?:on|using|via|with|dated|ref|trx|txn|card|a\/c|acc|avl|available|bal|for|has|is|was)\b|[.,;:](?=\s|$)|$)/.source,
+    NM="([A-Za-z0-9][A-Za-z0-9 &.'\\-*\\/_]{1,40}?)";
+  const re=k==="in"?[new RegExp("\\bfrom\\s+"+NM+END,"i"),new RegExp("\\b(?:at|@)\\s+"+NM+END,"i")]:[new RegExp("\\b(?:at|@)\\s+"+NM+END,"i"),new RegExp("\\bto\\s+(?!your\\b|account\\b|a\\/c\\b)"+NM+END,"i"),new RegExp("\\bmerchant[:\\s]+"+NM+END,"i")];
+  for(const r of re){const mm=pre.match(r);if(mm){n=mm[1].trim();break}}
+  if(!n){const w=pre.match(/(?:withdraw|atm)/i);n=w?"ATM withdrawal":(k==="in"?"Bank credit":"Bank transaction")}
+  return {h:smHash(raw),raw:raw.trim(),n,a:amt,cur,d:smDate(body),k,c:k==="in"?"":smCat(n)};
+}
+function smRead(){
+  const txt=$("smt").value.trim();if(!txt){toast("Paste a message first");return}
+  const parts=txt.split(/\n\s*\n+/).map(x=>x.trim()).filter(Boolean);let add=0,dup=0,bad=0;
+  parts.forEach(x=>{
+    const h=smHash(x);if(SMH.includes(h)||SMQ.some(q=>q.h===h)){dup++;return}
+    const it=smParse(x);if(!it){bad++;return}SMQ.push(it);add++;
+  });
+  lsSet("smq",SMQ);$("smt").value="";smRender();
+  toast(add+" message"+(add===1?"":"s")+" read"+(dup?" · "+dup+" already handled":"")+(bad?" · "+bad+" had no amount":""));
+}
+function smDone(it,st){const i=SMQ.indexOf(it);if(i>=0)SMQ.splice(i,1);SMH.push(it.h);while(SMH.length>200)SMH.shift();lsSet("smq",SMQ);lsSet("smh",SMH);smRender();toast(st)}
+function smRender(){
+  const L=$("smlist");L.textContent="";
+  if(!SMQ.length)L.append(mk("p",{className:"mute",style:"text-align:center",textContent:"No messages waiting. Paste or share a bank SMS above."}));
+  SMQ.forEach(it=>{
+    const c=mk("div",{className:"smi"}),top=mk("div",{className:"w"});
+    top.append(mk("span",{className:"smk"+(it.k==="in"?" in":""),textContent:it.k==="in"?"Money in":"Spent"}));c.append(top);
+    const n=mk("input",{value:it.n,placeholder:"Name",className:"w"});n.oninput=()=>{it.n=n.value;lsSet("smq",SMQ)};
+    const a=mk("input",{type:"number",step:"0.01",inputMode:"decimal",value:it.a});a.oninput=()=>{it.a=parseFloat(a.value)||0;lsSet("smq",SMQ);rt()};
+    const cu=mk("input",{value:it.cur,maxLength:3,style:"text-transform:uppercase"});cu.oninput=()=>{it.cur=cu.value.toUpperCase();lsSet("smq",SMQ);rt()};
+    const d=mk("input",{type:"date",value:it.d});d.onchange=()=>{it.d=d.value;lsSet("smq",SMQ)};
+    c.append(n,a,cu,d);
+    let cs;
+    if(it.k==="out"){cs=mk("select",{});CATS.forEach(x=>cs.append(mk("option",{value:x,textContent:x})));cs.value=it.c;cs.onchange=()=>{it.c=cs.value;lsSet("smq",SMQ)};c.append(cs)}
+    const rw=mk("input",{type:"number",step:"0.0001",inputMode:"decimal",placeholder:"Rate to MVR"});
+    const rn=mk("div",{className:"w mute sm"});
+    function rt(){const f=it.cur!=="MVR";rw.style.display=f?"":"none";if(f){if(!(it.r>0)){const r=typeof fxCross==="function"?fxCross(it.cur,"MVR"):0;if(r>0)it.r=Math.round(r*10000)/10000}rw.value=it.r||"";rn.textContent=it.r>0?"= MVR "+fmt(Math.round(it.a*it.r*100)/100)+" ("+fmt(it.a)+" "+it.cur+" × "+it.r+")":"Enter the rate: 1 "+it.cur+" = ? MVR";rn.style.display=""}else rn.style.display="none"}
+    rw.oninput=()=>{it.r=parseFloat(rw.value)||0;lsSet("smq",SMQ);rt()};
+    c.append(rw,rn);rt();
+    c.append(mk("div",{className:"w raw",textContent:it.raw}));
+    const sb=mk("div",{className:"w sb"}),ok=mk("button",{textContent:it.k==="in"?"Add as income":"Add as expense"}),sk=mk("button",{className:"ghost",textContent:"Skip"});
+    ok.onclick=()=>smSave(it);sk.onclick=()=>smDone(it,"Skipped");sb.append(ok,sk);c.append(sb);L.append(c);
+  });
+  const hc=$("smhc");hc.style.display=SMH.length?"":"none";$("smh").textContent=SMH.length+" message"+(SMH.length===1?"":"s")+" saved or skipped before are remembered, so pasting them again is ignored.";
+}
+function smSave(it){
+  if(!(it.a>0)){toast("Enter an amount");return}
+  const foreign=it.cur&&it.cur!=="MVR";if(foreign&&!(it.r>0)){toast("Enter the rate to MVR");return}
+  const mv=foreign?Math.round(it.a*it.r*100)/100:it.a,id=uid();
+  if(it.k==="in"){const e={n:it.n||"Income",a:mv,d:it.d||todayISO(),id};S.inc.push(e);PENDI.push(e)}
+  else{const e={n:it.n,t:"Bank SMS",a:mv,c:it.c||"Other",d:it.d||todayISO(),id};if(foreign){e.o=it.a;e.cur=it.cur;e.r=it.r}S.exp.push(e);PEND.push(e)}
+  render();totals();persist();smDone(it,it.k==="in"?"Income added":"Expense added");
+}
+function smOpen(t){$("smv").hidden=false;document.body.style.overflow="hidden";$("smv").scrollTop=0;if(t)$("smt").value=t;smRender();if(t)smRead()}
+function smClose(){$("smv").hidden=true;document.body.style.overflow=""}
+$("smopen").onclick=()=>smOpen();$("smb").onclick=smClose;$("smread").onclick=smRead;
+$("smpaste").onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){$("smt").value=t;smRead()}else toast("Clipboard is empty")}catch(e){toast("Allow clipboard access, or long-press the box and paste")}};
+$("smclr").onclick=()=>{SMH.length=0;lsSet("smh",SMH);smRender();toast("Cleared")};
+(function(){try{const u=new URL(location.href),t=[u.searchParams.get("title"),u.searchParams.get("text")].filter(Boolean).join("\n").trim();if(t){history.replaceState(null,"",u.pathname);smOpen(t)}}catch(e){}})();
+
 /* ---------- dashboard Trips list + trip hub ---------- */
 function isPinned(t){return true}
 /* ---------- pin a page (Card Transactions / Daily Expenses / Trip Summary) as a dashboard shortcut ---------- */
@@ -2293,7 +2403,7 @@ function thClose(){$("thub").hidden=true;document.body.style.overflow=""}
 $("thb").onclick=thClose;$("thub").addEventListener("keydown",ev=>{if(ev.key==="Escape"&&$("fpv").hidden&&$("cav").hidden&&$("trv").hidden&&$("mov").hidden)thClose()});
 dtRender();
 /* ---------- phone Back button / swipe: close the open page or sheet instead of leaving the app ---------- */
-const NAVO=[["mv",()=>mvClose()],["ed",()=>closeEdit()],["tsh",()=>tpClose()],["dt",()=>closeDetail()],["cav",()=>caClose()],["fpv",()=>fpClose()],["trv",()=>trClose()],["mov",()=>moClose()],["thub",()=>thClose()]];
+const NAVO=[["mv",()=>mvClose()],["ed",()=>closeEdit()],["tsh",()=>tpClose()],["dt",()=>closeDetail()],["cav",()=>caClose()],["fpv",()=>fpClose()],["trv",()=>trClose()],["mov",()=>moClose()],["smv",()=>smClose()],["thub",()=>thClose()]];
 let NAVD=0,NAVSKIP=0;
 function navOpenCount(){return NAVO.filter(o=>$(o[0])&&!$(o[0]).hidden).length}
 function navSync(){
