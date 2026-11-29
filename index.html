@@ -500,6 +500,24 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 .ptr{display:flex;justify-content:space-between;padding:9px 6px;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}.ptr:last-child{border-bottom:0}
 .ptr b{font-size:16px}.ptr.next{background:var(--chip);border-radius:10px;border-bottom-color:transparent;color:var(--accent);font-weight:700}.ptr.rise{color:var(--mute);font-size:13px}
 #thtime{margin-top:8px;font-weight:700;font-size:15px;background:rgba(255,255,255,.18);display:inline-block;padding:4px 12px;border-radius:99px}
+/* quick-add card: modern look */
+#c4{padding:14px;border-radius:26px}
+#c4 .qa{grid-template-columns:1fr 1.25fr 1fr;gap:10px;padding:0;background:none;border:0;border-radius:0}
+#c4 .qa button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:70px;padding:10px 4px;border-radius:20px;font-size:12.5px;font-weight:700;letter-spacing:.1px;white-space:nowrap;color:var(--ink);background:var(--chip);border:1.5px solid var(--line);box-shadow:none;transition:transform .15s ease,background .2s ease,color .2s ease,box-shadow .2s ease}
+#c4 .qa button::before{margin:0;font-size:24px;line-height:1}
+#tE::before{content:"💸"}#tF::before{content:"🌍"}#tI::before{content:"💰"}
+#c4 .qa button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(11,143,134,.38);transform:translateY(-2px)}
+@media (prefers-color-scheme:dark){#c4 .qa button.on{color:#04302d}}
+#c4 .f{gap:10px;margin-top:14px}
+#ff #fc{grid-column:1/-1}
+#c4 input,#c4 select{min-height:52px;border-radius:16px;padding:12px 16px;border:1.5px solid transparent;box-shadow:inset 0 0 0 1px var(--line);transition:border-color .15s ease,box-shadow .15s ease}
+#c4 input:focus,#c4 select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px rgba(11,143,134,.18)}
+#c4 .f label{font-size:12.5px;color:var(--mute);margin:2px 4px 0}
+#eadd,#iadd,#fadd{min-height:54px;border-radius:18px;font-size:16px;font-weight:800;letter-spacing:.2px;color:#fff;margin-top:4px}
+#eadd::before,#iadd::before,#fadd::before{content:"＋ ";font-weight:800}
+#eadd{background:linear-gradient(135deg,#f58a6b,#e5503f);box-shadow:0 8px 20px rgba(229,80,63,.32)}
+#iadd{background:linear-gradient(135deg,#25c58f,#0e9f6e);box-shadow:0 8px 20px rgba(14,159,110,.32)}
+#fadd{background:linear-gradient(135deg,#5b9bff,#3b6fe0);box-shadow:0 8px 20px rgba(59,111,224,.32)}
 </style>
 </head>
 <body>
@@ -3048,7 +3066,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="116",APP_DATE="29 Nov 2026";
+const APP_VER="117",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=async()=>{toast("Checking for updates…");try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}setTimeout(()=>location.reload(),1200)};
