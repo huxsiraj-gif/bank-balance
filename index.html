@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Income Tracker</title>
+<title>My Money &amp; Trips</title>
 <style>
 :root{--bg:#eaf5f4;--card:rgba(255,255,255,.80);--ink:#0c2a2c;--mute:#5b7478;--line:rgba(12,42,44,.10);--accent:#0b8f86;--accent2:#19c3ae;--bad:#d0432f;--chip:rgba(11,143,134,.09)}
 @media (prefers-color-scheme:dark){:root{--bg:#0a1718;--card:rgba(16,34,36,.74);--ink:#e8f4f2;--mute:#a9c6c6;--line:rgba(232,244,242,.10);--accent:#2dd4bf;--accent2:#14a394;--bad:#ff8a73;--chip:rgba(45,212,191,.12);color-scheme:dark}}
@@ -466,13 +466,13 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 </style>
 </head>
 <body>
-<div id="splash"><div class="lg"><img src="icon-512.png" alt=""></div><div class="tt">Income Tracker</div><div class="sb">Hussain Siraj</div><div class="bar"><i></i></div></div>
+<div id="splash"><div class="lg"><img src="icon-512.png" alt=""></div><div class="tt">My Money &amp; Trips</div><div class="sb">Hussain Siraj</div><div class="bar"><i></i></div></div>
 <script>(function(){var t=Date.now();window.hideSplash=function(){var s=document.getElementById("splash");if(!s)return;var w=Math.max(0,1900-(Date.now()-t));setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove()},700)},w)};setTimeout(window.hideSplash,3500)})();</script>
-<div id="lock" hidden role="dialog" aria-modal="true" aria-label="Unlock Income Tracker">
+<div id="lock" hidden role="dialog" aria-modal="true" aria-label="Unlock My Money &amp; Trips">
   <div class="lk-wrap">
     <img class="lk-logo" src="icon-512.png" alt="">
     <h1>Welcome back</h1>
-    <p class="lk-sub">Enter your PIN to open Income Tracker</p>
+    <p class="lk-sub">Enter your PIN to open My Money &amp; Trips</p>
     <div id="lk-dots" class="lk-dots" aria-live="polite"></div>
     <p id="lerr" class="lk-err" role="alert"></p>
     <div id="lk-pad" class="lk-pad"></div>
@@ -2613,7 +2613,7 @@ $("cgo").onclick=async()=>{
 function logout(e){
   if(e&&e.preventDefault)e.preventDefault();
   const un=(PEND||[]).length+(PENDI||[]).length+(EQ||[]).length;
-  const msg=un?("You have "+un+" entry(s) not saved to the database yet. Logging out will lose them. Log out anyway?"):"Log out of Income Tracker on this phone? Your data stays safe in your database.";
+  const msg=un?("You have "+un+" entry(s) not saved to the database yet. Logging out will lose them. Log out anyway?"):"Log out of My Money & Trips on this phone? Your data stays safe in your database.";
   if(!confirm(msg))return;
   if(SB&&SB.at){fetch(SB.url+"/auth/v1/logout",{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+SB.at}}).catch(()=>{})}
   ["sb","cache","pend","pendi","eq","pin","pinlen","ca","caq","carate","trip","trips","tpq","tripact","tpins","pgpins","caclosed","fp","fpq"].forEach(k=>{try{localStorage.removeItem(k)}catch(x){}});
