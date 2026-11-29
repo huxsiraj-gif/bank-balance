@@ -519,10 +519,6 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
     <div class="bt"><i id="budf"></i></div>
     <p id="budm"></p>
   </div>
-  <div class="mini" id="mini" style="display:none" role="button" tabindex="0" aria-label="Spending by category this month, tap for details">
-    <div class="mh"><span id="minit">By category</span><span>details ›</span></div>
-    <div class="mb"><svg id="donut" viewBox="0 0 42 42" width="88" height="88" aria-hidden="true"></svg><div id="minil"></div></div>
-  </div>
 </div>
 
 <div class="card" id="c4">
@@ -584,6 +580,10 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 
 <div class="card" id="c5">
   <h2 class="tg" data-k="c5"><span><i>▾</i>Spending by category</span><span class="sum" id="s5"></span></h2>
+  <div class="mini" id="mini" style="display:none;margin-top:6px" role="button" tabindex="0" aria-label="Spending by category this month, tap for details">
+    <div class="mh"><span id="minit">By category</span><span>details ›</span></div>
+    <div class="mb"><svg id="donut" viewBox="0 0 42 42" width="88" height="88" aria-hidden="true"></svg><div id="minil"></div></div>
+  </div>
   <div id="chart"></div>
   <p class="mute" id="chartn"></p>
 </div>
