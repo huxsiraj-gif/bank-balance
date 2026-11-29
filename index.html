@@ -355,6 +355,7 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 
 .pages .pg.wide{grid-column:1/-1}
 #trv,#mov{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ptset{display:grid;gap:8px;margin:8px 0}.ptset select{width:100%;box-sizing:border-box}
 #mov[hidden]{display:none}
 #smv{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}#smv[hidden]{display:none}
 #nwv{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}#nwv[hidden]{display:none}
@@ -636,6 +637,7 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
     <h2>Prayer times</h2>
     <div class="ptnav"><button class="ghost" id="ptprev" aria-label="Previous day">‹</button><div id="ptdate"></div><button class="ghost" id="ptnext" aria-label="Next day">›</button></div>
     <div class="mute sm" id="ptsub"></div>
+    <div class="ptset" id="ptset" style="display:none"><select id="ptloc" aria-label="Prayer location"></select><select id="ptmeth" aria-label="Calculation method"></select><select id="ptasr" aria-label="Asr calculation"></select></div>
     <div id="ptlist"></div>
     <p class="mute sm" id="ptnote"></p>
   </div>
@@ -2418,15 +2420,69 @@ function dtRender(){
 const CAPS={"sri lanka":"Colombo","india":"New Delhi","thailand":"Bangkok","malaysia":"Kuala Lumpur","singapore":"Singapore","united arab emirates":"Dubai","uae":"Dubai","dubai":"Dubai","indonesia":"Jakarta","vietnam":"Hanoi","japan":"Tokyo","china":"Beijing","turkey":"Istanbul","nepal":"Kathmandu","bangladesh":"Dhaka","pakistan":"Islamabad","united kingdom":"London","uk":"London","england":"London","australia":"Sydney","philippines":"Manila","south korea":"Seoul","korea":"Seoul","saudi arabia":"Makkah","qatar":"Doha","egypt":"Cairo","germany":"Berlin","france":"Paris","italy":"Rome","spain":"Madrid","netherlands":"Amsterdam","greece":"Athens","switzerland":"Zurich","canada":"Toronto","new zealand":"Auckland","oman":"Muscat","kuwait":"Kuwait City","bahrain":"Manama","jordan":"Amman","sweden":"Stockholm","norway":"Oslo","denmark":"Copenhagen","hong kong":"Hong Kong","cambodia":"Phnom Penh","myanmar":"Yangon","south africa":"Cape Town","kenya":"Nairobi","mauritius":"Port Louis","seychelles":"Victoria"};
 const PMETH={"sri lanka":1,"india":1,"pakistan":1,"bangladesh":1,"nepal":1,"malaysia":17,"singapore":11,"indonesia":20,"united arab emirates":16,"uae":16,"dubai":16,"turkey":13,"saudi arabia":4,"qatar":10,"kuwait":9,"egypt":5,"canada":2,"united states":2,"usa":2};
 function tripCity(t){return (t&&t.cash&&t.cash._city)||CAPS[String(t&&t.c||"").trim().toLowerCase()]||""}
-function pMethod(t){return PMETH[String(t&&t.c||"").trim().toLowerCase()]||3}
+function pMethod(t){const s=ptSet(t);return s.m||PMETH[String(t&&t.c||"").trim().toLowerCase()]||3}
 let PTD="",PTT="",PTDATA={};
 function ptTz(t){return lsGet("pttz|"+t.id)||""}
 function ptToday(t){const z=ptTz(t),n=z?ptNowIn(z):null;return n?n.d:todayISO()}
 function ptBounds(t){const td=ptToday(t);return [t.d1<td?t.d1:td,t.d2>td?t.d2:td]}
 function ptClamp(t,d){const b=ptBounds(t);return d<b[0]?b[0]:d>b[1]?b[1]:d}
+/* ---------- Prayer times calculated on the phone (no internet needed) ---------- */
+const PTLOC={
+"india":[["Kochi",9.9312,76.2673,"Asia/Kolkata","cochin"],["New Delhi",28.6139,77.209,"Asia/Kolkata","delhi"],["Mumbai",19.076,72.8777,"Asia/Kolkata"],["Chennai",13.0827,80.2707,"Asia/Kolkata"],["Bengaluru",12.9716,77.5946,"Asia/Kolkata","bangalore"],["Hyderabad",17.385,78.4867,"Asia/Kolkata"],["Kolkata",22.5726,88.3639,"Asia/Kolkata","calcutta"],["Thiruvananthapuram",8.5241,76.9366,"Asia/Kolkata","trivandrum"],["Kozhikode",11.2588,75.7804,"Asia/Kolkata","calicut"],["Alappuzha",9.4981,76.3388,"Asia/Kolkata","alleppey"],["Munnar",10.0889,77.0595,"Asia/Kolkata"]],
+"sri lanka":[["Colombo",6.9271,79.8612,"Asia/Colombo"],["Kandy",7.2906,80.6337,"Asia/Colombo"],["Galle",6.0535,80.221,"Asia/Colombo"],["Negombo",7.2008,79.8737,"Asia/Colombo"],["Jaffna",9.6615,80.0255,"Asia/Colombo"],["Nuwara Eliya",6.9497,80.7891,"Asia/Colombo"]],
+"maldives":[["Malé",4.1755,73.5093,"Indian/Maldives","male"],["Hulhumalé",4.2167,73.54,"Indian/Maldives"],["Addu City",-0.6,73.08,"Indian/Maldives"]],
+"thailand":[["Bangkok",13.7563,100.5018,"Asia/Bangkok"],["Phuket",7.8804,98.3923,"Asia/Bangkok"],["Chiang Mai",18.7883,98.9853,"Asia/Bangkok"],["Pattaya",12.9236,100.8825,"Asia/Bangkok"]],
+"malaysia":[["Kuala Lumpur",3.139,101.6869,"Asia/Kuala_Lumpur"],["Penang",5.4141,100.3288,"Asia/Kuala_Lumpur","george town"],["Johor Bahru",1.4927,103.7414,"Asia/Kuala_Lumpur"],["Kota Kinabalu",5.9804,116.0735,"Asia/Kuching"]],
+"singapore":[["Singapore",1.3521,103.8198,"Asia/Singapore"]],
+"united arab emirates":[["Dubai",25.2048,55.2708,"Asia/Dubai"],["Abu Dhabi",24.4539,54.3773,"Asia/Dubai"],["Sharjah",25.3463,55.4209,"Asia/Dubai"]],
+"turkey":[["Istanbul",41.0082,28.9784,"Europe/Istanbul"],["Ankara",39.9334,32.8597,"Europe/Istanbul"],["Antalya",36.8969,30.7133,"Europe/Istanbul"]],
+"united kingdom":[["London",51.5072,-0.1276,"Europe/London"],["Manchester",53.4808,-2.2426,"Europe/London"],["Birmingham",52.4862,-1.8904,"Europe/London"]],
+"saudi arabia":[["Makkah",21.3891,39.8579,"Asia/Riyadh","mecca"],["Madinah",24.5247,39.5692,"Asia/Riyadh","medina"],["Riyadh",24.7136,46.6753,"Asia/Riyadh"],["Jeddah",21.4858,39.1925,"Asia/Riyadh"]],
+"indonesia":[["Jakarta",-6.2088,106.8456,"Asia/Jakarta"],["Bali (Denpasar)",-8.65,115.2167,"Asia/Makassar","bali"],["Bandung",-6.9175,107.6191,"Asia/Jakarta"]],
+"nepal":[["Kathmandu",27.7172,85.324,"Asia/Kathmandu"],["Pokhara",28.2096,83.9856,"Asia/Kathmandu"]],
+"bangladesh":[["Dhaka",23.8103,90.4125,"Asia/Dhaka"],["Chittagong",22.3569,91.7832,"Asia/Dhaka"]],
+"pakistan":[["Karachi",24.8607,67.0011,"Asia/Karachi"],["Lahore",31.5204,74.3587,"Asia/Karachi"],["Islamabad",33.6844,73.0479,"Asia/Karachi"]],
+"egypt":[["Cairo",30.0444,31.2357,"Africa/Cairo"]],
+"qatar":[["Doha",25.2854,51.531,"Asia/Qatar"]],
+"kuwait":[["Kuwait City",29.3759,47.9774,"Asia/Kuwait"]]
+};
+const PTCA={"uae":"united arab emirates","dubai":"united arab emirates","uk":"united kingdom","england":"united kingdom","ksa":"saudi arabia"};
+const PTMN=[[1,"Karachi (Univ. of Islamic Sciences)"],[3,"Muslim World League"],[4,"Umm al-Qura (Makkah)"],[5,"Egyptian"],[2,"ISNA (North America)"],[11,"Singapore (MUIS)"],[17,"Malaysia (JAKIM)"],[20,"Indonesia (Kemenag)"],[13,"Turkey (Diyanet)"],[16,"Dubai"],[9,"Kuwait"],[10,"Qatar"]];
+const PTM={1:[18,18],2:[15,15],3:[18,17],4:[18.5,"90"],5:[19.5,17.5],9:[18,17.5],10:[18,"90"],11:[20,18],13:[18,17],16:[18.2,18.2],17:[20,18],20:[20,18]};
+function ptCalc(lat,lng,tz,y,m,d,mid,asr){
+  const R=Math.PI/180,sin=x=>Math.sin(x*R),cos=x=>Math.cos(x*R),tan=x=>Math.tan(x*R);
+  let Y=y,M=m;if(M<=2){Y-=1;M+=12}const A=Math.floor(Y/100),B=2-A+Math.floor(A/4);
+  const J=Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(M+1))+d+B-1524.5;
+  const fa=x=>((x%360)+360)%360;
+  function sun(jd){const D=jd-2451545,g=fa(357.529+0.98560028*D),q=fa(280.459+0.98564736*D),L=fa(q+1.915*sin(g)+0.02*sin(2*g)),e=23.439-0.00000036*D;
+    let RA=Math.atan2(cos(e)*sin(L),cos(L))/R/15;RA=((RA%24)+24)%24;let eqt=q/15-RA;eqt=((eqt+12)%24+24)%24-12;return{dec:Math.asin(sin(e)*sin(L))/R,eqt}}
+  const H=(alt,dec)=>{const c=(sin(alt)-sin(lat)*sin(dec))/(cos(lat)*cos(dec));return Math.abs(c)>1?NaN:Math.acos(c)/R/15};
+  const tr=(ut)=>{const s=sun(J+ut/24);return 12-lng/15-s.eqt};
+  let T=tr(12-lng/15);T=tr(T);
+  const P=PTM[mid]||PTM[3],ev=(k)=>{let ut=T;
+    for(let i=0;i<3;i++){const s=sun(J+ut/24),dec=s.dec,t0=tr(ut);let h,sg;
+      if(k==="Fajr"){h=H(-P[0],dec);sg=-1}else if(k==="Sunrise"){h=H(-0.833,dec);sg=-1}else if(k==="Asr"){const alt=Math.atan(1/(asr+tan(Math.abs(lat-dec))))/R;h=H(alt,dec);sg=1}else if(k==="Maghrib"){h=H(-0.833,dec);sg=1}else{h=H(-P[1],dec);sg=1}
+      if(isNaN(h))return NaN;ut=t0+sg*h}return ut};
+  const out={Fajr:ev("Fajr"),Sunrise:ev("Sunrise"),Dhuhr:T,Asr:ev("Asr"),Maghrib:ev("Maghrib")};
+  out.Isha=P[1]==="90"?out.Maghrib+1.5:ev("Isha");
+  const f={};for(const k in out){let v=out[k]+tz;if(isNaN(v)){f[k]="--:--";continue}v=((v%24)+24)%24;let mm=Math.round(v*60);const hh=Math.floor(mm/60)%24;mm=mm%60;f[k]=String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0")}
+  return f}
+
+function ptSet(t){return (t&&lsGet("ptset|"+t.id))||{}}
+function ptList(t){const k=String(t&&t.c||"").trim().toLowerCase();return PTLOC[PTCA[k]||k]||null}
+function ptLoc(t){const L=ptList(t);if(!L)return null;const s=ptSet(t),nm=String(s.loc||tripCity(t)||"").trim().toLowerCase();
+  return L.find(x=>x[0].toLowerCase()===nm||(x[4]||"")===nm)||L.find(x=>nm&&x[0].toLowerCase().indexOf(nm)===0)||L[0]}
+function ptTzOff(tz,y,m,d){try{const dt=new Date(Date.UTC(y,m-1,d,12)),f=new Intl.DateTimeFormat("en-CA",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(dt),g=k=>+f.find(x=>x.type===k).value;
+  return Math.round((Date.UTC(g("year"),g("month")-1,g("day"),g("hour"),g("minute"))-dt.getTime())/1800000)/2}catch(e){return 0}}
+function ptHijri(y,m,d){try{const p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).formatToParts(new Date(Date.UTC(y,m-1,d,12))),g=k=>(p.find(x=>x.type===k)||{}).value||"";return g("day")+" "+g("month")+" "+g("year").replace(/\D.*$/,"")}catch(e){return ""}}
+function ptLocal(t,L,ym){
+  const [y,mo]=ym.split("-").map(Number),n=new Date(y,mo,0).getDate(),out={},s=ptSet(t),as=s.as==="2"?2:1,mid=pMethod(t);
+  for(let d=1;d<=n;d++){const off=ptTzOff(L[3],y,mo,d),r=ptCalc(L[1],L[2],off,y,mo,d,mid,as);r.h=ptHijri(y,mo,d);r.tz=L[3];out[y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0")]=r}
+  return out}
 const PTALT={cochin:"Kochi",kochi:"Cochin",ernakulam:"Kochi",bombay:"Mumbai",calcutta:"Kolkata",madras:"Chennai",bangalore:"Bengaluru",trivandrum:"Thiruvananthapuram"};
 const PTXY={cochin:[9.9312,76.2673,"Asia/Kolkata"],kochi:[9.9312,76.2673,"Asia/Kolkata"],ernakulam:[9.9816,76.2999,"Asia/Kolkata"],"new delhi":[28.6139,77.209,"Asia/Kolkata"],delhi:[28.6139,77.209,"Asia/Kolkata"],mumbai:[19.076,72.8777,"Asia/Kolkata"],chennai:[13.0827,80.2707,"Asia/Kolkata"],bengaluru:[12.9716,77.5946,"Asia/Kolkata"],kolkata:[22.5726,88.3639,"Asia/Kolkata"],hyderabad:[17.385,78.4867,"Asia/Kolkata"],thiruvananthapuram:[8.5241,76.9366,"Asia/Kolkata"],kozhikode:[11.2588,75.7804,"Asia/Kolkata"],colombo:[6.9271,79.8612,"Asia/Colombo"],"male":[4.1755,73.5093,"Indian/Maldives"],dubai:[25.2048,55.2708,"Asia/Dubai"],"kuala lumpur":[3.139,101.6869,"Asia/Kuala_Lumpur"],singapore:[1.3521,103.8198,"Asia/Singapore"],bangkok:[13.7563,100.5018,"Asia/Bangkok"],istanbul:[41.0082,28.9784,"Europe/Istanbul"],london:[51.5072,-0.1276,"Europe/London"]};
 async function ptMonth(t,ym){
+  const LC=ptLoc(t);if(LC)return ptLocal(t,LC,ym);
   const city=tripCity(t),m=pMethod(t),key="pt|"+city+"|"+t.c+"|"+m+"|"+ym;
   if(PTDATA[key])return PTDATA[key];
   const c=lsGet(key);if(c){PTDATA[key]=c;return c}
@@ -2453,11 +2509,20 @@ function ptClock(){
   if(!t||!n){e.style.display="none";return}
   e.style.display="";e.textContent="🕒 "+n.t+" · "+(tripCity(t)||t.c)+" time";
 }
+function ptCtl(t,LC){
+  const bx=$("ptset");if(!bx)return;
+  if(!LC){bx.style.display="none";return}
+  bx.style.display="";const s=ptSet(t),sl=$("ptloc"),sm=$("ptmeth"),sa=$("ptasr");
+  const fill=(el,opts,val)=>{el.textContent="";opts.forEach(o=>{const e=document.createElement("option");e.value=o[0];e.textContent=o[1];el.append(e)});el.value=String(val)};
+  fill(sl,ptList(t).map(x=>[x[0],"📍 "+x[0]]),LC[0]);fill(sm,PTMN,pMethod(t));fill(sa,[["1","Asr: Standard (Shafi'i, Maliki, Hanbali)"],["2","Asr: Hanafi"]],s.as==="2"?"2":"1");
+  const save=()=>{lsSet("ptset|"+t.id,{loc:sl.value,m:+sm.value,as:sa.value});PTDATA={};ptRender()};
+  sl.onchange=sm.onchange=sa.onchange=save;
+}
 async function ptRender(){
   const card=$("ptcard");if(!card)return;
   const t=scopeTrip();card.style.display=t?"":"none";ptClock();if(!t)return;
   if(PTT!==t.id){PTT=t.id;PTD=ptToday(t)}
-  PTD=ptClamp(t,PTD);const city=tripCity(t),bd=ptBounds(t);
+  PTD=ptClamp(t,PTD);const LC=ptLoc(t),city=LC?LC[0]:tripCity(t),bd=ptBounds(t);ptCtl(t,LC);
   $("ptdate").textContent=dlabel(PTD);$("ptprev").disabled=PTD<=bd[0];$("ptnext").disabled=PTD>=bd[1];
   const L=$("ptlist"),N=$("ptnote");
   if(!city){L.textContent="";$("ptsub").textContent="";N.textContent="Add a city for this trip in Settings → Trips to see prayer times.";return}
@@ -2481,7 +2546,7 @@ async function ptRender(){
     L.textContent="";
     ["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"].forEach(k=>{
       const r=mk("div",{className:"ptr"+(k==="Sunrise"?" rise":"")+(k===cur?" next":"")});r.append(mk("span",{textContent:k+(k===cur?"  · now":k===nxt?"  · next":"")}),mk("b",{textContent:x[k]}));L.append(r)});
-    N.textContent=[nl?"Next: "+nl:"",x.h?"Hijri: "+x.h:"",!isToday&&now?"Showing a different day – tap ‹ › to go back to today ("+dlabel(now.d)+")":"","Times from AlAdhan (method "+pMethod(t)+")"].filter(Boolean).join(" · ");
+    N.textContent=[nl?"Next: "+nl:"",x.h?"Hijri: "+x.h:"",!isToday&&now?"Showing a different day – tap ‹ › to go back to today ("+dlabel(now.d)+")":"",LC?"Calculated on your phone · "+((PTMN.find(q=>q[0]===pMethod(t))||[0,"method "+pMethod(t)])[1])+" · Asr "+(ptSet(t).as==="2"?"Hanafi":"Standard"):"Times from AlAdhan (method "+pMethod(t)+")"].filter(Boolean).join(" · ");
   }catch(e){
     if(PTT!==myT||PTD!==myD)return;
     L.textContent="";N.textContent=/Failed to fetch|abort|NetworkError|Load failed/i.test(String(e.message||e))||e.name==="AbortError"?"Prayer times need a connection the first time – connect and reopen this page.":"Could not load prayer times for "+city+". Check the city name in Settings → Trips.";
