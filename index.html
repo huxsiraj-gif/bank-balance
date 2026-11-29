@@ -573,6 +573,14 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 #qv .trh{border-radius:20px;padding:14px 16px;background:linear-gradient(135deg,#0b8f86,#064a49)}
 #qv .tr{display:flex;align-items:center;gap:8px}#qv .tr h1{flex:1;margin:0;color:#fff;font-size:18px}
 #qv #qb{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font-size:18px;line-height:1;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.22)}
+/* keep pop-up sheets above the on-screen keyboard */
+#qv .wrap,#smv .wrap{max-height:100%!important}
+#qv.kb .wrap,#smv.kb .wrap{padding-top:6px;padding-bottom:10px;border-radius:20px 20px 0 0}
+#qv.kb .wrap::before,#smv.kb .wrap::before{display:none}
+#qv.kb .trh,#smv.kb .trh{padding:8px 12px}#qv.kb .trh h1,#smv.kb .trh h1{font-size:16px}
+#smv.kb .trh small{display:none}
+#qv.kb #qb,#smv.kb #smb{width:34px;height:34px;min-height:34px}
+#qv.kb .f,#smv.kb .f{margin-top:8px}
 </style>
 </head>
 <body>
@@ -1353,6 +1361,14 @@ function openTab(t){
   setTab(t);
   setTimeout(()=>{const f=$(t==="e"?"en":t==="f"?"fn":"in");if(f)f.focus({preventScroll:true})},300);
 }
+/* fit sheets to the visible area (above the keyboard) */
+function vvFit(){
+  const v=window.visualViewport;if(!v)return;const kb=v.height<window.innerHeight*0.8;
+  ["qv","smv"].forEach(id=>{const e=$(id);if(!e)return;e.style.top=v.offsetTop+"px";e.style.bottom="auto";e.style.height=v.height+"px";e.classList.toggle("kb",kb)});
+}
+if(window.visualViewport){visualViewport.addEventListener("resize",vvFit);visualViewport.addEventListener("scroll",vvFit)}
+window.addEventListener("resize",vvFit);
+["qv","smv"].forEach(id=>$(id).addEventListener("focusin",ev=>{const t=ev.target;if(/INPUT|TEXTAREA|SELECT/.test(t.tagName))setTimeout(()=>{vvFit();try{t.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},320)}));
 $("qb").onclick=()=>setTab("");
 $("qv").addEventListener("click",e=>{if(e.target===$("qv"))setTab("")});
 [["eadd","exp"],["iadd","inc"],["fadd","exp"]].forEach(([id,k])=>{let n0=0;$(id).addEventListener("click",()=>{n0=S[k].length},true);$(id).addEventListener("click",()=>{setTimeout(()=>{if(S[k].length>n0)setTab("")},80)})});
@@ -3131,7 +3147,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="128",APP_DATE="29 Nov 2026";
+const APP_VER="129",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=async()=>{toast("Checking for updates…");try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}setTimeout(()=>location.reload(),1200)};
