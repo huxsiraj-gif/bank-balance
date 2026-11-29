@@ -1,7 +1,7 @@
 {
-  "name": "Income Tracker",
-  "short_name": "Income Tracker",
-  "description": "Track income and expenses, saved to your Google Sheet",
+  "name": "My Money & Trips",
+  "short_name": "Money & Trips",
+  "description": "Expenses, income, bank balance and overseas trips in MVR",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
