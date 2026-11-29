@@ -384,6 +384,19 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 .itrv label.itc{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.itrv label.itc input{margin-top:3px;flex:0 0 auto;width:auto}
 .itrv label.itc small{display:block;opacity:.65}
 #iteda label{display:block;margin-top:8px;font-size:13px;opacity:.8}#iteda input,#iteda select{width:100%;box-sizing:border-box}
+#flv{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}#flv[hidden]{display:none}
+#flv .wrap{max-width:720px;margin:0 auto;padding:0 12px calc(40px + env(safe-area-inset-bottom,0px))}
+#flv .trh{background:linear-gradient(135deg,#0e7ac4,#0a3f6e)}
+.fli{border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;background:var(--card);cursor:pointer}
+.fli .fh{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;opacity:.85}
+.flr{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0 4px}
+.flr>div{flex:1;min-width:0}.flr>div:last-child{text-align:right}
+.flr b{display:block;font-size:28px;letter-spacing:1px;line-height:1.1}.flr span{display:block;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.flr small{display:block;font-size:12px;opacity:.7}
+.flr i{font-style:normal;font-size:22px;opacity:.55;flex:0 0 auto}
+.fls{font-size:12px;opacity:.7;display:flex;justify-content:space-between;gap:8px}
+.flc{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.flc em{font-style:normal;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--chip)}
+#flform label{display:block;margin-top:8px;font-size:13px;opacity:.8}#flform input{width:100%;box-sizing:border-box}
+#flform .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #smv{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}#smv[hidden]{display:none}
 #smv .wrap{max-width:720px;margin:0 auto;padding:0 12px calc(40px + env(safe-area-inset-bottom,0px))}
 #smv .trh{background:linear-gradient(135deg,#0b8f86,#064a49)}
@@ -644,7 +657,7 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 <div class="wrap">
   <div class="thh"><div class="tr"><button class="ghost" id="thb" aria-label="Back to dashboard">‹ Back</button><h1 id="tht">Trip</h1><span></span></div>
     <small id="thd"></small><b id="thT"></b><em id="thi"></em><div id="thtime" style="display:none"></div></div>
-  <div class="pages thp"><button id="fpopen" class="pg">💳 Card Transactions</button><button id="caopen" class="pg">💵 Daily Expenses</button><button id="tropen" class="pg wide">🧳 Trip Summary</button><button id="moopen" class="pg wide">🎬 Movies</button><button id="itopen" class="pg wide">🗺️ Travel itinerary</button></div>
+  <div class="pages thp"><button id="fpopen" class="pg">💳 Card Transactions</button><button id="caopen" class="pg">💵 Daily Expenses</button><button id="tropen" class="pg wide">🧳 Trip Summary</button><button id="moopen" class="pg wide">🎬 Movies</button><button id="flopen" class="pg wide">✈️ Flight itinerary</button><button id="itopen" class="pg wide">🗺️ Travel itinerary</button></div>
   <div class="card" id="cvcard">
     <h2>Currency converter</h2>
     <div class="seg cvs"><button id="cvlive" class="on">Live rates</button><button id="cvman">Manual rates</button></div>
@@ -768,6 +781,41 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
   <div class="card"><h2 id="motitle">Now showing</h2><div id="monow"></div></div>
   <div id="mosoonc"></div>
   <div class="card mcin"><h2>Cinemas &amp; booking</h2><div id="mocin"></div><p class="mute sm">Tickets are sold by the cinemas. Showtimes and dates change often – check the cinema page before you go.</p></div>
+</div>
+</div>
+
+<!-- Flight itinerary: flight details of the trip, read from a ticket PDF -->
+<div id="flv" hidden role="dialog" aria-modal="true" aria-label="Flight itinerary">
+<div class="wrap">
+  <div class="trh">
+    <div class="tr"><button class="ghost" id="flb" aria-label="Back">‹ Back</button><h1>✈️ Flights</h1><button class="ghost pinb" id="flpin" aria-label="Pin to dashboard">📌</button><span></span></div>
+    <small id="flsub">Flight details of your trip</small>
+  </div>
+  <div class="card">
+    <select id="flsel" style="display:none;width:100%;margin-bottom:8px"></select>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="flpdf" style="flex:1 1 150px">📄 Upload ticket PDF</button>
+      <button id="fladd" class="ghost" style="flex:1 1 120px;border:1px solid var(--line)">＋ Add flight</button>
+    </div>
+    <input id="flfile" type="file" accept="application/pdf,.pdf" hidden>
+    <p class="mute sm" id="flst"></p>
+  </div>
+  <div class="card itrv" id="flrv" hidden></div>
+  <div class="card" id="flform" hidden>
+    <h2 id="fltt">Flight</h2>
+    <div class="two"><div><label for="flal">Airline</label><input id="flal" autocomplete="off" placeholder="e.g. Emirates"></div><div><label for="flno">Flight no.</label><input id="flno" autocomplete="off" placeholder="e.g. EK 650"></div></div>
+    <div class="two"><div><label for="flfc">From (code)</label><input id="flfc" maxlength="3" autocomplete="off" placeholder="MLE" style="text-transform:uppercase"></div><div><label for="fltc">To (code)</label><input id="fltc" maxlength="3" autocomplete="off" placeholder="COK" style="text-transform:uppercase"></div></div>
+    <label for="flfn">From airport (for the map)</label><input id="flfn" autocomplete="off" placeholder="Velana International Airport">
+    <label for="fltn">To airport (for the map)</label><input id="fltn" autocomplete="off" placeholder="Cochin International Airport">
+    <div class="two"><div><label for="fld1">Departs – date</label><input id="fld1" type="date"></div><div><label for="flt1">Departs – time</label><input id="flt1" type="time"></div></div>
+    <div class="two"><div><label for="fld2">Arrives – date</label><input id="fld2" type="date"></div><div><label for="flt2">Arrives – time</label><input id="flt2" type="time"></div></div>
+    <div class="two"><div><label for="fltm">Terminal</label><input id="fltm" autocomplete="off"></div><div><label for="flst2">Seat</label><input id="flst2" autocomplete="off"></div></div>
+    <div class="two"><div><label for="flbg">Baggage</label><input id="flbg" autocomplete="off" placeholder="30 kg"></div><div><label for="flpn">Booking ref (PNR)</label><input id="flpn" autocomplete="off" style="text-transform:uppercase"></div></div>
+    <label for="fln">Note</label><input id="fln" autocomplete="off">
+    <div style="display:flex;gap:8px;margin-top:12px"><button id="flsave" style="flex:1">Save</button><button id="flcancel" class="ghost" style="flex:1;border:1px solid var(--line)">Cancel</button><button id="fldel" class="ghost" style="flex:0 0 auto;border:1px solid var(--line)">🗑</button></div>
+  </div>
+  <div id="fllist"></div>
+  <p class="sm" style="text-align:center"><button id="flclr" class="ghost" hidden>Clear all flights</button></p>
 </div>
 </div>
 
@@ -2068,8 +2116,8 @@ function tpSave(){
   if(!d2){toast("Enter the arrival date");$("tpd2").focus();return}
   if(d2<d1){toast("Arrival date must be after the departure date");$("tpd2").focus();return}
   const lc=$("tpcu").value,prev=tpEdit&&tpEdit.cash||{},cash={_c:lc},amts={USD:num($("tpu").value)};amts[lc]=num($("tpl").value);
-  cash._city=$("tpcity").value.trim();if(prev._it)cash._it=prev._it;
-  Object.keys(prev).forEach(k=>{if(k!=="_c"&&k!=="_city"&&k!=="_it"&&k!=="USD"&&k!==lc&&prev[k]&&prev[k].id){CA=CA.filter(x=>x.id!==prev[k].id);caPush({k:"d",id:prev[k].id})}});
+  cash._city=$("tpcity").value.trim();if(prev._it)cash._it=prev._it;if(prev._fl)cash._fl=prev._fl;
+  Object.keys(prev).forEach(k=>{if(k!=="_c"&&k!=="_city"&&k!=="_it"&&k!=="_fl"&&k!=="USD"&&k!==lc&&prev[k]&&prev[k].id){CA=CA.filter(x=>x.id!==prev[k].id);caPush({k:"d",id:prev[k].id})}});
   ["USD",lc].forEach(cur=>{
     const a=Math.round(amts[cur]*100)/100,pid=prev[cur]&&prev[cur].id,ex=pid?CA.find(x=>x.id===pid):null;
     if(a>0){
@@ -2598,13 +2646,131 @@ $("itdel").onclick=()=>{const t=itTrip();if(!t||!ITED||!ITED.id)return;itStore(t
 $("itsel").onchange=()=>{ITID=$("itsel").value;ITNEW=[];itRevRender();itRender()};
 $("itclr").onclick=()=>{const t=itTrip();if(!t)return;if(!ITSURE){ITSURE=true;$("itclr").textContent="Tap again to clear everything";setTimeout(()=>{ITSURE=false;$("itclr").textContent="Clear whole itinerary"},3000);return}ITSURE=false;$("itclr").textContent="Clear whole itinerary";itStore(t,[]);itRender();toast("Itinerary cleared")};
 
+/* ---------- Flight itinerary (ticket PDF -> flight cards, stored in trip.cash._fl) ---------- */
+const FLAIR={Q2:"Maldivian",VP:"FlyMe",UL:"SriLankan Airlines",AI:"Air India",IX:"Air India Express","6E":"IndiGo",EK:"Emirates",QR:"Qatar Airways",EY:"Etihad",TK:"Turkish Airlines",SQ:"Singapore Airlines",TR:"Scoot",G9:"Air Arabia",SG:"SpiceJet",QP:"Akasa Air",BA:"British Airways",LH:"Lufthansa",FZ:"flydubai",WY:"Oman Air",MH:"Malaysia Airlines",AK:"AirAsia",FD:"Thai AirAsia",TG:"Thai Airways",PK:"PIA",PA:"Airblue",SV:"Saudia",GF:"Gulf Air",KU:"Kuwait Airways",J9:"Jazeera Airways",UK:"Vistara",I5:"AIX Connect"};
+const FLAP={MLE:"Velana International Airport, Malé",HAQ:"Hanimaadhoo International Airport",GAN:"Gan International Airport",COK:"Cochin International Airport, Kochi",TRV:"Trivandrum International Airport",CCJ:"Calicut International Airport",CMB:"Bandaranaike International Airport, Colombo",DEL:"Indira Gandhi International Airport, Delhi",BOM:"Chhatrapati Shivaji Maharaj International Airport, Mumbai",MAA:"Chennai International Airport",BLR:"Kempegowda International Airport, Bengaluru",HYD:"Rajiv Gandhi International Airport, Hyderabad",CCU:"Netaji Subhas Chandra Bose International Airport, Kolkata",DXB:"Dubai International Airport",DOH:"Hamad International Airport, Doha",AUH:"Zayed International Airport, Abu Dhabi",IST:"Istanbul Airport",SIN:"Singapore Changi Airport",KUL:"Kuala Lumpur International Airport",BKK:"Suvarnabhumi Airport, Bangkok",DMK:"Don Mueang International Airport, Bangkok",HKT:"Phuket International Airport",KHI:"Jinnah International Airport, Karachi",LHE:"Allama Iqbal International Airport, Lahore",ISB:"Islamabad International Airport",DAC:"Hazrat Shahjalal International Airport, Dhaka",KTM:"Tribhuvan International Airport, Kathmandu",LHR:"London Heathrow Airport",JED:"King Abdulaziz International Airport, Jeddah",RUH:"King Khalid International Airport, Riyadh",CGK:"Soekarno-Hatta International Airport, Jakarta",DPS:"Ngurah Rai International Airport, Bali"};
+const FLNO=new RegExp("\\b("+Object.keys(FLAIR).join("|")+")\\s?-?(\\d{2,4})\\b");
+const FLNO2=/flight\s*(?:no\.?|number|#)?\s*:?\s*([A-Z0-9]{2})\s?-?(\d{2,4})\b/i;
+let FLNEW=[],FLED=null,FLSURE=false;
+function flList(t){return t&&t.cash&&Array.isArray(t.cash._fl)?t.cash._fl:[]}
+function flStore(t,list){t.cash=Object.assign({},t.cash||{},{_fl:list});tpPush({k:"s",r:Object.assign({},t)})}
+function flAll(ln,fn){const out=[];let x=ln,m;for(let i=0;i<4;i++){m=fn(x);if(!m)break;out.push(m);x=x.replace(m.m," ")}return out}
+function flParse(lines,t){
+  const out=[];let cur=null,mode="",pnr="";
+  const mkf=(al,no)=>{cur={id:uid(),al:FLAIR[al]||"",no:al+" "+no,fc:"",fn:"",tc:"",tn:"",d1:"",t1:"",d2:"",t2:"",tm:"",st:"",bg:"",pn:"",n:""};out.push(cur);mode=""};
+  for(const raw of lines){
+    const ln=raw.trim();if(ln.length<2)continue;
+    const pm=ln.match(/(?:\bpnr|booking\s*(?:ref(?:erence)?|code)|confirmation(?:\s*(?:no|code|number))?|reservation(?:\s*code)?|record locator)\s*[:#\-]?\s*([A-Z0-9]{5,8})\b/i);
+    if(pm&&/\d|[A-Z]{5}/.test(pm[1])){pnr=pm[1].toUpperCase();if(cur&&!cur.pn)cur.pn=pnr}
+    const fm=ln.match(FLNO)||ln.match(FLNO2);
+    if(fm){const no=fm[1].toUpperCase()+" "+fm[2];if(!cur||cur.no!==no)mkf(fm[1].toUpperCase(),fm[2])}
+    const rm=ln.match(/\b([A-Z]{3})\s*(?:→|->|–|—|-|➔|>|»|\bto\b)\s*([A-Z]{3})\b/);
+    if(rm&&(FLAP[rm[1]]||FLAP[rm[2]]||(cur&&ln.length<45))){if(!cur)mkf("","");if(!cur.fc){cur.fc=rm[1];cur.tc=rm[2]}}
+    let am;const ar=/([A-Za-z][A-Za-z .'\-,]{2,40}?)\s*\(([A-Z]{3})\)/g;
+    while((am=ar.exec(ln))){if(!cur)mkf("","");const nm=am[1].replace(/^(from|to|departure|arrival|depart|arrive)\s*[:\-]?\s*/i,"").trim();if(!cur.fc){cur.fc=am[2];cur.fn=nm}else if(!cur.tc&&am[2]!==cur.fc){cur.tc=am[2];cur.tn=nm}else if(am[2]===cur.fc&&!cur.fn)cur.fn=nm;else if(am[2]===cur.tc&&!cur.tn)cur.tn=nm}
+    if(!cur)continue;
+    if(/\bdep(?:art|\b)|\bfrom\b|\borigin/i.test(ln))mode="d";else if(/\barriv|\barr\b|\bdestination/i.test(ln))mode="a";
+    const ds=flAll(ln,x=>itDate(x,t)).filter(x=>x.iso).map(x=>x.iso),ts=[];
+    {const re=/(?<![\d\/.:\-])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])\s*(am|pm)?/gi;let m;while((m=re.exec(ln))){let h=+m[1];const a=(m[3]||"").toLowerCase();if(a==="pm"&&h<12)h+=12;if(a==="am"&&h===12)h=0;ts.push(pad(h)+":"+m[2])}}
+    const tg=mode==="a"?"2":mode==="d"?"1":((cur.t1||cur.d1)?"2":"1");
+    if(ts.length>=2){cur.t1=cur.t1||ts[0];cur.t2=cur.t2||ts[1]}else if(ts.length===1&&!cur["t"+tg])cur["t"+tg]=ts[0];
+    if(ds.length>=2){cur.d1=cur.d1||ds[0];cur.d2=cur.d2||ds[1]}else if(ds.length===1&&!cur["d"+tg])cur["d"+tg]=ds[0];
+    let m;
+    if((m=ln.match(/terminal\s*:?\s*([A-Z0-9]{1,3})\b/i))&&!cur.tm)cur.tm=m[1].toUpperCase();
+    if((m=ln.match(/seat\s*(?:no\.?)?\s*:?\s*(\d{1,2}[A-K])\b/i))&&!cur.st)cur.st=m[1].toUpperCase();
+    if((m=ln.match(/(\d{1,2})\s?kg/i))&&!cur.bg)cur.bg=m[1]+" kg";
+    if((m=ln.match(/\b(economy|premium economy|business|first class)\b/i))&&cur.n.indexOf(m[1])<0)cur.n=(cur.n?cur.n+" · ":"")+m[1];
+    if((m=ln.match(/(?:passenger|traveller|traveler|pax)\s*(?:name)?\s*:\s*(.{3,40})$/i))&&cur.n.indexOf(m[1].trim())<0)cur.n=(cur.n?cur.n+" · ":"")+m[1].trim();
+  }
+  return out.filter(x=>(x.fc&&x.tc)||(x.no&&(x.d1||x.t1))).map(x=>{if(!x.pn)x.pn=pnr;if(!x.d2)x.d2=x.d1;if(!x.d1&&x.d2)x.d1=x.d2;if(!x.d1&&t)x.d1=t.d1;return x});
+}
+function flApName(code,name){return name&&/airport|international|airfield/i.test(name)?name:(FLAP[code]||name||(code?code+" airport":""))}
+function flSt(m){$("flst").textContent=m}
+async function flImport(file){
+  const t=itTrip();if(!t){toast("Create a trip first");return}
+  flSt("Reading the ticket…");
+  try{
+    const lines=await itPdfLines(file);
+    if(!lines.length){flSt("This PDF has no readable text (it may be a scanned picture). Use the e-ticket PDF with selectable text, or tap ＋ Add flight.");return}
+    const old=flList(t),has=x=>old.some(o=>o.no===x.no&&o.d1===x.d1&&o.fc===x.fc);
+    FLNEW=flParse(lines,t).filter(x=>!has(x)).map(x=>Object.assign({on:true},x));
+    if(!FLNEW.length){flSt("I read the PDF ("+lines.length+" lines) but found no flight details. Tap ＋ Add flight to enter them by hand.");$("flrv").hidden=true;return}
+    flSt("Found "+FLNEW.length+" flight"+(FLNEW.length>1?"s":"")+". Untick any that are wrong, then add. You can edit details afterwards.");flRevRender();
+  }catch(e){const m=String(e&&e.message||e);flSt(/Failed to fetch|dynamically imported|import/i.test(m)?"The PDF reader could not load. Connect to the internet once and try again.":"Could not read this PDF: "+m.slice(0,100))}
+}
+function flRevRender(){
+  const R=$("flrv");R.textContent="";R.hidden=!FLNEW.length;if(!FLNEW.length)return;
+  R.append(mk("h2",{textContent:"Found in your ticket"}));
+  FLNEW.forEach(x=>{
+    const l=mk("label",{className:"itc"}),c=mk("input",{type:"checkbox",checked:x.on});c.onchange=()=>{x.on=c.checked;b.textContent="Add "+FLNEW.filter(y=>y.on).length+" to flights"};
+    const d=mk("div");d.append(mk("b",{textContent:"✈️ "+[x.no,(x.fc||"?")+" → "+(x.tc||"?")].filter(Boolean).join(" · ")}),mk("small",{textContent:[x.d1?dlabel(x.d1):"",x.t1?x.t1+(x.t2?" → "+x.t2:""):"",x.pn?"PNR "+x.pn:""].filter(Boolean).join(" · ")}));
+    l.append(c,d);R.append(l);
+  });
+  const b=mk("button",{textContent:"Add "+FLNEW.length+" to flights",style:"width:100%;margin-top:10px"});
+  b.onclick=()=>{const t=itTrip(),sel=FLNEW.filter(x=>x.on).map(x=>{const y=Object.assign({},x);delete y.on;return y});if(!t||!sel.length){toast("Nothing ticked");return}
+    flStore(t,flList(t).concat(sel));FLNEW=[];flRevRender();flSt("Added "+sel.length+" flight"+(sel.length>1?"s":"")+".");flRender();toast("Flights updated")};
+  const x=mk("button",{className:"ghost",textContent:"Cancel",style:"width:100%;margin-top:6px"});x.onclick=()=>{FLNEW=[];flRevRender();flSt("Cancelled.")};
+  R.append(b,x);
+}
+const FLF=[["flal","al"],["flno","no"],["flfc","fc"],["fltc","tc"],["flfn","fn"],["fltn","tn"],["fld1","d1"],["flt1","t1"],["fld2","d2"],["flt2","t2"],["fltm","tm"],["flst2","st"],["flbg","bg"],["flpn","pn"],["fln","n"]];
+function flEdit(f){
+  FLED=f||{};const t=itTrip();$("fltt").textContent=f?"Edit flight":"Add flight";
+  FLF.forEach(a=>{$(a[0]).value=f?f[a[1]]||"":""});
+  if(!f){$("fld1").value=(t&&t.d1)||todayISO();$("fld2").value=(t&&t.d1)||todayISO()}
+  $("fldel").style.display=f?"":"none";$("flform").hidden=false;$("flform").scrollIntoView({block:"start"});
+}
+function flSaveEd(){
+  const t=itTrip();if(!t)return;const v={};FLF.forEach(a=>{v[a[1]]=$(a[0]).value.trim()});
+  v.fc=v.fc.toUpperCase();v.tc=v.tc.toUpperCase();v.pn=v.pn.toUpperCase();
+  if(!v.d1){toast("Enter the departure date");return}if(!v.fc&&!v.tc&&!v.no){toast("Enter the flight number or the airports");return}
+  if(!v.d2)v.d2=v.d1;
+  const L=flList(t).slice();
+  if(FLED&&FLED.id){const i=L.findIndex(x=>x.id===FLED.id);if(i>=0)L[i]=Object.assign({id:FLED.id},v)}else L.push(Object.assign({id:uid()},v));
+  flStore(t,L);$("flform").hidden=true;FLED=null;flRender();toast("Saved");
+}
+function flRender(){
+  const t=itTrip(),L=$("fllist");L.textContent="";const sel=$("flsel");
+  if(!scopeTrip()&&TRIPS.length>1){sel.style.display="";sel.textContent="";TRIPS.forEach(x=>sel.append(mk("option",{value:x.id,textContent:tripName(x),selected:t&&x.id===t.id})))}else sel.style.display="none";
+  const e=$("flpin");if(e){const on=pgPinned("fl");e.classList.toggle("on",on);e.title=on?"Pinned – tap to unpin":"Pin to dashboard"}
+  if(!t){$("flsub").textContent="Create a trip first";L.append(mk("p",{className:"mute",textContent:"No trip yet. Create one in Settings → Trips."}));$("flclr").hidden=true;return}
+  const fl=flList(t).slice().sort((a,b)=>((a.d1||"")+(a.t1||"")).localeCompare((b.d1||"")+(b.t1||"")));
+  $("flsub").textContent=tripName(t)+" · "+fl.length+" flight"+(fl.length===1?"":"s");$("flclr").hidden=!fl.length;
+  if(!fl.length){L.append(mk("p",{className:"mute",style:"text-align:center;margin-top:18px",textContent:"No flights yet. Upload your e-ticket PDF or add a flight by hand."}));return}
+  const mp=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+  fl.forEach(x=>{
+    const c=mk("div",{className:"fli"});
+    c.append(mk("div",{className:"fh"}));c.lastChild.append(mk("span",{textContent:"✈️ "+[x.al,x.no].filter(Boolean).join(" · ")}),mk("span",{textContent:x.d1?dlabel(x.d1):""}));
+    const r=mk("div",{className:"flr"}),a=mk("div"),b=mk("div");
+    a.append(mk("b",{textContent:x.fc||"—"}),mk("span",{textContent:x.t1||"–:–"}),mk("small",{textContent:x.d1?dlabel(x.d1):""}));
+    b.append(mk("b",{textContent:x.tc||"—"}),mk("span",{textContent:x.t2||"–:–"}),mk("small",{textContent:x.d2?dlabel(x.d2):""}));
+    r.append(a,mk("i",{textContent:"✈"}),b);c.append(r);
+    const s=mk("div",{className:"fls"});s.append(mk("span",{textContent:flApName(x.fc,x.fn)}),mk("span",{textContent:flApName(x.tc,x.tn),style:"text-align:right"}));c.append(s);
+    const ch=mk("div",{className:"flc"});[x.tm?"Terminal "+x.tm:"",x.st?"Seat "+x.st:"",x.bg?"Baggage "+x.bg:"",x.pn?"PNR "+x.pn:""].filter(Boolean).forEach(z=>ch.append(mk("em",{textContent:z})));
+    if(x.n)ch.append(mk("em",{textContent:x.n}));if(ch.childNodes.length)c.append(ch);
+    const ac=mk("div",{style:"display:flex;gap:6px;flex-wrap:wrap"});
+    const lk=(txt,url)=>{const a=mk("a",{className:"itmap",href:url,target:"_blank",rel:"noopener noreferrer",textContent:txt});a.onclick=ev=>ev.stopPropagation();ac.append(a)};
+    if(x.fc||x.fn)lk("🗺️ "+(x.fc||"From"),mp(flApName(x.fc,x.fn)));
+    if(x.tc||x.tn)lk("🗺️ "+(x.tc||"To"),mp(flApName(x.tc,x.tn)));
+    if(x.no)lk("🔎 Flight status","https://www.google.com/search?q="+encodeURIComponent("flight "+x.no.replace(/\s/g,"")+(x.d1?" "+x.d1:"")));
+    c.append(ac);c.onclick=()=>flEdit(x);L.append(c);
+  });
+}
+function flOpen(){$("flv").hidden=false;document.body.style.overflow="hidden";$("flv").scrollTop=0;$("flform").hidden=true;FLNEW=[];flRevRender();flSt("The ticket is read on your phone. Flight numbers, airports, dates and times are picked out for you to check.");flRender();try{history.replaceState(null,"","#flights")}catch(e){}}
+function flClose(){$("flv").hidden=true;document.body.style.overflow=""}
+$("flopen").onclick=flOpen;$("flb").onclick=flClose;$("flpdf").onclick=()=>$("flfile").click();
+$("flfile").onchange=()=>{const f=$("flfile").files[0];$("flfile").value="";if(f)flImport(f)};
+$("fladd").onclick=()=>flEdit(null);$("flsave").onclick=flSaveEd;$("flcancel").onclick=()=>{$("flform").hidden=true;FLED=null};
+$("fldel").onclick=()=>{const t=itTrip();if(!t||!FLED||!FLED.id)return;flStore(t,flList(t).filter(x=>x.id!==FLED.id));$("flform").hidden=true;FLED=null;flRender();toast("Flight deleted")};
+$("flsel").onchange=()=>{ITID=$("flsel").value;FLNEW=[];flRevRender();flRender()};
+$("flclr").onclick=()=>{const t=itTrip();if(!t)return;if(!FLSURE){FLSURE=true;$("flclr").textContent="Tap again to clear all flights";setTimeout(()=>{FLSURE=false;$("flclr").textContent="Clear all flights"},3000);return}FLSURE=false;$("flclr").textContent="Clear all flights";flStore(t,[]);flRender();toast("Flights cleared")};
+
 /* ---------- pin a page (Card Transactions / Daily Expenses / Trip Summary) as a dashboard shortcut ---------- */
-const PGN={fp:["💳 Card Transactions",()=>fpOpen()],ca:["💵 Daily Expenses",()=>caOpen()],tr:["🧳 Trip Summary",()=>trOpen()],mo:["🎬 Movies",()=>moOpen()],it:["🗺️ Itinerary",()=>itOpen()]};
+const PGN={fp:["💳 Card Transactions",()=>fpOpen()],ca:["💵 Daily Expenses",()=>caOpen()],tr:["🧳 Trip Summary",()=>trOpen()],mo:["🎬 Movies",()=>moOpen()],it:["🗺️ Itinerary",()=>itOpen()],fl:["✈️ Flights",()=>flOpen()]};
 let PGP=lsGet("pgpins")||[];
 function pgKey(p){const t=scopeTrip();return p+"|"+(t?t.id:"all")}
 function pgPinned(p){return PGP.indexOf(pgKey(p))>=0}
 function pgToggle(p){const k=pgKey(p),i=PGP.indexOf(k);if(i>=0)PGP.splice(i,1);else PGP.push(k);lsSet("pgpins",PGP);dtRender();toast(i>=0?"Removed from the dashboard":"Pinned – it shows on the dashboard under Trips")}
-["fp","ca","tr","mo","it"].forEach(p=>$(p+"pin").onclick=()=>pgToggle(p));
+["fp","ca","tr","mo","it","fl"].forEach(p=>$(p+"pin").onclick=()=>pgToggle(p));
 function dtRender(){
   const D=$("dtrips");if(!D)return;D.textContent="";
   D.append(mk("div",{className:"dtt",textContent:"Trips"}));
@@ -2624,7 +2790,7 @@ function dtRender(){
     b.append(mk("b",{textContent:PGN[p][0]}),mk("i",{textContent:"Open ›"}),mk("span",{textContent:t?tripName(t):"All trips"}));
     b.onclick=()=>{thOpen(id);PGN[p][1]()};D.append(b);
   });
-  ["fp","ca","tr","mo","it"].forEach(p=>{const e=$(p+"pin");if(e){const on=pgPinned(p);e.classList.toggle("on",on);e.title=on?"Pinned – tap to unpin":"Pin to dashboard"}});
+  ["fp","ca","tr","mo","it","fl"].forEach(p=>{const e=$(p+"pin");if(e){const on=pgPinned(p);e.classList.toggle("on",on);e.title=on?"Pinned – tap to unpin":"Pin to dashboard"}});
 }
 /* ---------- Prayer times for the trip's city (AlAdhan) ---------- */
 const CAPS={"sri lanka":"Colombo","india":"New Delhi","thailand":"Bangkok","malaysia":"Kuala Lumpur","singapore":"Singapore","united arab emirates":"Dubai","uae":"Dubai","dubai":"Dubai","indonesia":"Jakarta","vietnam":"Hanoi","japan":"Tokyo","china":"Beijing","turkey":"Istanbul","nepal":"Kathmandu","bangladesh":"Dhaka","pakistan":"Islamabad","united kingdom":"London","uk":"London","england":"London","australia":"Sydney","philippines":"Manila","south korea":"Seoul","korea":"Seoul","saudi arabia":"Makkah","qatar":"Doha","egypt":"Cairo","germany":"Berlin","france":"Paris","italy":"Rome","spain":"Madrid","netherlands":"Amsterdam","greece":"Athens","switzerland":"Zurich","canada":"Toronto","new zealand":"Auckland","oman":"Muscat","kuwait":"Kuwait City","bahrain":"Manama","jordan":"Amman","sweden":"Stockholm","norway":"Oslo","denmark":"Copenhagen","hong kong":"Hong Kong","cambodia":"Phnom Penh","myanmar":"Yangon","south africa":"Cape Town","kenya":"Nairobi","mauritius":"Port Louis","seychelles":"Victoria"};
@@ -2780,10 +2946,10 @@ function thOpen(id){
   $("thub").hidden=false;document.body.style.overflow="hidden";thRender();tpRender();try{fxLoad(false)}catch(e){}cvMode();
 }
 function thClose(){$("thub").hidden=true;document.body.style.overflow=""}
-$("thb").onclick=thClose;$("thub").addEventListener("keydown",ev=>{if(ev.key==="Escape"&&$("fpv").hidden&&$("cav").hidden&&$("trv").hidden&&$("mov").hidden&&$("itv").hidden)thClose()});
+$("thb").onclick=thClose;$("thub").addEventListener("keydown",ev=>{if(ev.key==="Escape"&&$("fpv").hidden&&$("cav").hidden&&$("trv").hidden&&$("mov").hidden&&$("itv").hidden&&$("flv").hidden)thClose()});
 dtRender();
 /* ---------- phone Back button / swipe: close the open page or sheet instead of leaving the app ---------- */
-const NAVO=[["mv",()=>mvClose()],["ed",()=>closeEdit()],["tsh",()=>tpClose()],["dt",()=>closeDetail()],["cav",()=>caClose()],["fpv",()=>fpClose()],["trv",()=>trClose()],["mov",()=>moClose()],["smv",()=>smClose()],["itv",()=>itClose()],["thub",()=>thClose()]];
+const NAVO=[["mv",()=>mvClose()],["ed",()=>closeEdit()],["tsh",()=>tpClose()],["dt",()=>closeDetail()],["cav",()=>caClose()],["fpv",()=>fpClose()],["trv",()=>trClose()],["mov",()=>moClose()],["smv",()=>smClose()],["itv",()=>itClose()],["flv",()=>flClose()],["thub",()=>thClose()]];
 let NAVD=0,NAVSKIP=0;
 function navOpenCount(){return NAVO.filter(o=>$(o[0])&&!$(o[0]).hidden).length}
 function navSync(){
@@ -2847,7 +3013,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="111",APP_DATE="29 Nov 2026";
+const APP_VER="112",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=async()=>{toast("Checking for updates…");try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}setTimeout(()=>location.reload(),1200)};
