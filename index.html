@@ -2183,8 +2183,29 @@ function moPoster(m){
   const a=mk("a",{href:"https://www.youtube.com/results?search_query="+encodeURIComponent(m.n+" official trailer"),target:"_blank",rel:"noopener noreferrer",className:"mpl",title:"Watch the trailer on YouTube",textContent:"▶"});
   a.setAttribute("aria-label","Watch the trailer of "+m.n+" on YouTube");w.append(a);return w;
 }
+const MOV_KOCHI=[
+ ["English movies in Kochi (District)","All English-language films now showing in Kochi, with cinemas and times","https://www.district.in/movies/english-movies-tickets-in-kochi"],
+ ["PVR Lulu – Lulu Mall, Edappally","IMAX, 4DX, LUXE · Kochi's biggest multiplex","https://www.district.in/movies/pvr-lulu-lulu-international-shopping-mall-kochi-in-kochi-CD1022294"],
+ ["Cinepolis Centre Square Mall","MG Road, Ernakulam","https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-in-kochi-CD122"],
+ ["All movies in Kochi (District)","Every language, every cinema – pick the date of your trip","https://www.district.in/movies/kochi-movie-tickets"]
+];
+function moOther(t,city){
+  const kochi=/kochi|cochin|ernakulam/i.test(city);
+  $("mosub").textContent="Cinemas in "+(city||t.c);
+  $("motitle").textContent="Movies in "+(city||t.c);
+  const N=$("monote");N.textContent="";
+  N.append(mk("div",{className:"mute sm",textContent:"Trip "+moRange(t.d1,t.d2)+" · "+(city||t.c)+". Cinemas publish their schedule only a few days ahead, so open the links below and choose your travel dates for the exact films and times."}));
+  const W=$("monow");W.textContent="";
+  const q=encodeURIComponent("english movies in "+(city||t.c)+" showtimes");
+  const L=kochi?MOV_KOCHI:[["Movies in "+(city||t.c)+" – Google","Films, cinemas and showtimes near the trip city","https://www.google.com/search?q="+q]];
+  L.forEach(x=>{const a=mk("a",{href:x[2],target:"_blank",rel:"noopener noreferrer",className:"nwi"});a.append(mk("b",{textContent:x[0]+" ↗"}),mk("span",{textContent:x[1]}));W.append(a)});
+  $("mosoonc").style.display="none";$("mocin").textContent="";$("mocin").parentElement.style.display="none";
+  const e=$("mopin");if(e){const on=pgPinned("mo");e.classList.toggle("on",on);e.title=on?"Pinned – tap to unpin":"Pin to dashboard"}
+}
 function moRender(){
   const t=scopeTrip(),N=$("monote");N.textContent="";
+  $("mosub").textContent="International films in Colombo cinemas";$("mocin").parentElement.style.display="";
+  if(t&&t.c){const cty=tripCity(t)||t.c;if(!(String(t.c).trim().toLowerCase()==="sri lanka"||/colombo/i.test(cty))){moOther(t,cty);return}}
   const tw=t&&t.d1&&t.d2?[t.d1,t.d2]:null;
   const sl=t&&String(t.c||"").trim().toLowerCase()!=="sri lanka";
   N.append(mk("div",{className:"mute sm",textContent:"Colombo cinemas · listings collected "+dlabel(MOV_AS)+(tw?" · showing films for your trip "+moRange(tw[0],tw[1]):" · all trips")+"."+(sl?" This trip is not in Sri Lanka, so this only helps if you visit Colombo.":"")}));
