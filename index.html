@@ -2420,15 +2420,22 @@ function ptTz(t){return lsGet("pttz|"+t.id)||""}
 function ptToday(t){const z=ptTz(t),n=z?ptNowIn(z):null;return n?n.d:todayISO()}
 function ptBounds(t){const td=ptToday(t);return [t.d1<td?t.d1:td,t.d2>td?t.d2:td]}
 function ptClamp(t,d){const b=ptBounds(t);return d<b[0]?b[0]:d>b[1]?b[1]:d}
+const PTALT={cochin:"Kochi",kochi:"Cochin",ernakulam:"Kochi",bombay:"Mumbai",calcutta:"Kolkata",madras:"Chennai",bangalore:"Bengaluru",trivandrum:"Thiruvananthapuram"};
+const PTXY={cochin:[9.9312,76.2673,"Asia/Kolkata"],kochi:[9.9312,76.2673,"Asia/Kolkata"],ernakulam:[9.9816,76.2999,"Asia/Kolkata"],"new delhi":[28.6139,77.209,"Asia/Kolkata"],delhi:[28.6139,77.209,"Asia/Kolkata"],mumbai:[19.076,72.8777,"Asia/Kolkata"],chennai:[13.0827,80.2707,"Asia/Kolkata"],bengaluru:[12.9716,77.5946,"Asia/Kolkata"],kolkata:[22.5726,88.3639,"Asia/Kolkata"],hyderabad:[17.385,78.4867,"Asia/Kolkata"],thiruvananthapuram:[8.5241,76.9366,"Asia/Kolkata"],kozhikode:[11.2588,75.7804,"Asia/Kolkata"],colombo:[6.9271,79.8612,"Asia/Colombo"],"male":[4.1755,73.5093,"Indian/Maldives"],dubai:[25.2048,55.2708,"Asia/Dubai"],"kuala lumpur":[3.139,101.6869,"Asia/Kuala_Lumpur"],singapore:[1.3521,103.8198,"Asia/Singapore"],bangkok:[13.7563,100.5018,"Asia/Bangkok"],istanbul:[41.0082,28.9784,"Europe/Istanbul"],london:[51.5072,-0.1276,"Europe/London"]};
 async function ptMonth(t,ym){
   const city=tripCity(t),m=pMethod(t),key="pt|"+city+"|"+t.c+"|"+m+"|"+ym;
   if(PTDATA[key])return PTDATA[key];
   const c=lsGet(key);if(c){PTDATA[key]=c;return c}
-  const [y,mo]=ym.split("-"),ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+  const [y,mo]=ym.split("-"),ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
   try{
-    const res=await fetch("https://api.aladhan.com/v1/calendarByCity/"+y+"/"+parseInt(mo,10)+"?city="+encodeURIComponent(city)+"&country="+encodeURIComponent(t.c)+"&method="+m,{signal:ac.signal});
-    const j=await res.json();
-    if(!j||j.code!==200||!Array.isArray(j.data))throw new Error("no data");
+    const base="https://api.aladhan.com/v1/",mn=parseInt(mo,10),cl0=String(city).trim().toLowerCase(),
+      get=async u=>{const r=await fetch(u,{signal:ac.signal}),j=await r.json();if(!j||j.code!==200||!Array.isArray(j.data))throw new Error("no data");return j},
+      tries=[()=>get(base+"calendarByCity/"+y+"/"+mn+"?city="+encodeURIComponent(city)+"&country="+encodeURIComponent(t.c)+"&method="+m)];
+    if(PTALT[cl0])tries.push(()=>get(base+"calendarByCity/"+y+"/"+mn+"?city="+encodeURIComponent(PTALT[cl0])+"&country="+encodeURIComponent(t.c)+"&method="+m));
+    if(PTXY[cl0]){const c=PTXY[cl0];tries.push(()=>get(base+"calendar/"+y+"/"+mn+"?latitude="+c[0]+"&longitude="+c[1]+"&method="+m+"&timezonestring="+encodeURIComponent(c[2])))}
+    let j=null,err=null;
+    for(const f of tries){try{j=await f();break}catch(e){err=e}}
+    if(!j)throw err||new Error("no data");
     const out={};
     j.data.forEach(x=>{const g=x.date&&x.date.gregorian&&x.date.gregorian.date;if(!g)return;const p=g.split("-"),d=p[2]+"-"+p[1]+"-"+p[0],T=x.timings||{},cl=v=>String(v||"").split(" ")[0];
       out[d]={Fajr:cl(T.Fajr),Sunrise:cl(T.Sunrise),Dhuhr:cl(T.Dhuhr),Asr:cl(T.Asr),Maghrib:cl(T.Maghrib),Isha:cl(T.Isha),h:x.date.hijri?(x.date.hijri.day+" "+(x.date.hijri.month&&x.date.hijri.month.en)+" "+x.date.hijri.year):"",tz:x.meta&&x.meta.timezone||""}});
