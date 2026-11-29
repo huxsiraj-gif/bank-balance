@@ -169,6 +169,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;padding:0}
 .lk-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;justify-items:center;width:100%;max-width:300px}
 .lk-pad button{width:min(78px,21vw);height:min(78px,21vw);border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;font-size:30px;font-weight:600;line-height:1;padding:0;box-shadow:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .1s ease,background .1s ease;font-variant-numeric:tabular-nums}
 #lock.fpm .lk-dots,#lock.fpm .lk-pad,#lock.fpm .lk-err{display:none}
+#lock:not(.badfp) #lkre{display:none}
 #lock .lk-alt{margin-top:18px;background:none;border:0;color:#d6f5f1;font-size:14px;text-decoration:underline;box-shadow:none}
 .lk-wrap{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);border-radius:34px;padding:30px 20px 24px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.28)}
 .lk-ring{display:none;position:relative;width:132px;height:132px;border-radius:50%;margin:6px 0 14px;padding:0;place-items:center;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.4);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:background .25s ease,border-color .25s ease,transform .25s ease}
@@ -606,6 +607,7 @@ body.intro #bal{animation:none}
     <div id="lk-pad" class="lk-pad"></div>
     <button type="button" id="lkfp" class="lk-fp" hidden>👆 Use fingerprint</button>
     <button type="button" id="lkalt" class="lk-alt" style="display:none">Use PIN instead</button>
+    <button type="button" id="lkre" class="lk-alt">Set up fingerprint again</button>
   </div>
 </div>
 <main>
@@ -1574,10 +1576,10 @@ async function fpUnlock(){
   const id=lsGet("fpid");if(!id||fpAsk||$("lock").hidden)return;fpAsk=true;
   const L=$("lock");L.classList.remove("badfp");L.classList.add("scan");if(L.classList.contains("fpm"))$("lkmsg").textContent="Scanning…";
   try{
-    await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:b64u.dec(id)}],userVerification:"required",timeout:60000}});
+    await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:b64u.dec(id),transports:["internal"]}],userVerification:"required",timeout:60000}});
     L.classList.remove("scan");
     if(!L.hidden&&!lkBusy){lkBusy=true;L.classList.add("good");$("lkmsg").textContent="Fingerprint verified ✓";buzz(30);setTimeout(lkOpen,750)}
-  }catch(e){L.classList.remove("scan");if(!L.hidden){L.classList.add("badfp");$("lkmsg").textContent="Not recognised. Tap the fingerprint to try again.";buzz([60,40,60])}}
+  }catch(e){L.classList.remove("scan");if(!L.hidden){L.classList.add("badfp");$("lkmsg").textContent=(e&&e.name==="NotAllowedError"?"Not recognised or cancelled. Tap the fingerprint to try again.":"Fingerprint problem ("+((e&&e.name)||"error")+"). Tap to retry or set it up again.");buzz([60,40,60])}}
   fpAsk=false;
 }
 async function fpUI(){try{window.lkIcon&&lkIcon()}catch(e){}
@@ -1628,6 +1630,12 @@ $("fpm0").onclick=()=>{if(!lsGet("pin")){toast("Set a PIN above first");return}l
 $("lkalt").onclick=()=>{lkView(false);$("lerr").textContent=""};
 $("lkfp").onclick=()=>{lkView(true);fpUnlock()};
 $("lkring").onclick=fpUnlock;
+$("lkre").onclick=async()=>{
+  try{
+    const cr=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"My Money & Trips"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"owner",displayName:"Owner"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000}});
+    lsSet("fpid",b64u.enc(cr.rawId));lsSet("lkm","fp");lkBusy=true;const L=$("lock");L.classList.remove("badfp","scan");L.classList.add("good");$("lkmsg").textContent="Fingerprint set up ✓";buzz(30);setTimeout(lkOpen,750);
+  }catch(e){$("lkmsg").textContent="Could not set up ("+((e&&e.name)||"error")+"). Check a fingerprint is enrolled in phone Settings."}
+};
 
 document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="hidden"){hiddenAt=Date.now();return}
@@ -3163,7 +3171,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="132",APP_DATE="29 Nov 2026";
+const APP_VER="133",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=async()=>{toast("Checking for updates…");try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}setTimeout(()=>location.reload(),1200)};
