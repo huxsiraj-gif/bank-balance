@@ -788,9 +788,9 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 </div>
 <div id="tsh" hidden><div class="dtbox" role="dialog" aria-modal="true" aria-labelledby="tpt"><div class="dth"><b id="tpt">Create trip</b><button class="ghost" id="tpx" aria-label="Close">✕</button></div>
 <div class="f">
-  <div><label for="tpc">Country</label><input id="tpc" placeholder="e.g. Sri Lanka" autocomplete="off" list="tpcl"><datalist id="tpcl"><option>Sri Lanka</option><option>India</option><option>Thailand</option><option>Malaysia</option><option>Singapore</option><option>United Arab Emirates</option></datalist></div>
+  <div class="w"><label for="tpc">Country</label><input id="tpc" placeholder="e.g. Sri Lanka" autocomplete="off" list="tpcl"><datalist id="tpcl"><option>Sri Lanka</option><option>India</option><option>Thailand</option><option>Malaysia</option><option>Singapore</option><option>United Arab Emirates</option></datalist></div>
+  <div class="w"><label for="tpcity">📍 Location (city or place you will stay)</label><input id="tpcity" placeholder="e.g. Cochin" autocomplete="off" list="tpcityl"><datalist id="tpcityl"></datalist><small class="mute">Used for prayer times, movies and news.</small></div>
   <div><label for="tpcu">Local currency</label><select id="tpcu"></select></div>
-  <div class="w"><label for="tpcity">City (used for prayer times)</label><input id="tpcity" placeholder="e.g. Colombo" autocomplete="off"></div>
   <div><label for="tpd1">Departure date</label><input id="tpd1" type="date"></div>
   <div><label for="tpd2">Arrival date (back home)</label><input id="tpd2" type="date"></div>
   <div class="w" style="font-weight:700;margin-top:4px">Cash you take (trip cash budget)</div>
@@ -1966,7 +1966,7 @@ function tpOpen(t){
   $("tpc").value=t?t.c:"";$("tpcity").value=t&&t.cash&&t.cash._city||"";delete $("tpcity").dataset.u;$("tpd1").value=t?t.d1||"":"";$("tpd2").value=t?t.d2||"":"";
   const c=(t&&t.cash)||{},lc=t?tripCur(t):"LKR";tpCurSet(lc);$("tpu").value=c.USD?c.USD.a:"";$("tpl").value=c[lc]?c[lc].a:"";
   const b=$("tpdel");b.style.display=t?"":"none";b.textContent="Delete trip";b.classList.remove("sure");
-  tpBud();$("tsh").hidden=false;
+  tpBud();tpCitySugg();$("tsh").hidden=false;
 }
 function tpCurSet(c){const e=$("tpcu");if(!e.options.length)CURLIST.forEach(x=>e.append(mk("option",{value:x,textContent:x})));if(!CURLIST.includes(c)){e.append(mk("option",{value:c,textContent:c}))}e.value=c;$("tpll").textContent=c}
 function tpClose(){$("tsh").hidden=true;tpEdit=null}
@@ -2377,6 +2377,10 @@ function nwRender(){
 }
 function nwOpen(){$("nwv").hidden=false;document.body.style.overflow="hidden";$("nwv").scrollTop=0;nwRender()}
 function nwClose(){$("nwv").hidden=true;document.body.style.overflow=""}
+
+const TPCITIES={"india":["Kochi","Cochin","New Delhi","Mumbai","Chennai","Bengaluru","Hyderabad","Kolkata","Thiruvananthapuram","Kozhikode"],"sri lanka":["Colombo","Kandy","Galle","Negombo","Jaffna"],"thailand":["Bangkok","Phuket","Pattaya","Chiang Mai"],"malaysia":["Kuala Lumpur","Penang","Johor Bahru"],"singapore":["Singapore"],"united arab emirates":["Dubai","Abu Dhabi","Sharjah"],"turkey":["Istanbul","Ankara","Antalya"],"united kingdom":["London","Manchester","Birmingham"],"saudi arabia":["Makkah","Madinah","Riyadh","Jeddah"],"indonesia":["Jakarta","Bali","Bandung"],"nepal":["Kathmandu","Pokhara"],"bangladesh":["Dhaka","Chittagong"],"pakistan":["Karachi","Lahore","Islamabad"]};
+function tpCitySugg(){const l=$("tpcityl");if(!l)return;l.textContent="";(TPCITIES[String($("tpc").value||"").trim().toLowerCase()]||[]).forEach(c=>{const o=document.createElement("option");o.value=c;l.append(o)})}
+$("tpc").addEventListener("input",tpCitySugg);$("tpc").addEventListener("change",tpCitySugg);
 $("nwopen").onclick=nwOpen;$("nwb").onclick=nwClose;$("nwrf").onclick=()=>{try{localStorage.removeItem("nw2|"+NWC)}catch(e){}nwRender()};
 (function(){try{const u=new URL(location.href),t=[u.searchParams.get("title"),u.searchParams.get("text")].filter(Boolean).join("\n").trim();if(t){history.replaceState(null,"",u.pathname);smOpen(t)}}catch(e){}})();
 
