@@ -502,11 +502,17 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 #thtime{margin-top:8px;font-weight:700;font-size:15px;background:rgba(255,255,255,.18);display:inline-block;padding:4px 12px;border-radius:99px}
 /* quick-add card: modern look */
 #c4{padding:14px;border-radius:26px}
-#c4 .qa{grid-template-columns:1fr 1.25fr 1fr;gap:10px;padding:0;background:none;border:0;border-radius:0}
-#c4 .qa button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:70px;padding:10px 4px;border-radius:20px;font-size:12.5px;font-weight:700;letter-spacing:.1px;white-space:nowrap;color:var(--ink);background:var(--chip);border:1.5px solid var(--line);box-shadow:none;transition:transform .15s ease,background .2s ease,color .2s ease,box-shadow .2s ease}
-#c4 .qa button::before{margin:0;font-size:24px;line-height:1}
+#c4 .qa{position:relative;display:flex;gap:0;padding:4px;border-radius:999px;background:rgba(255,255,255,.34);border:1px solid var(--line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+@media (prefers-color-scheme:dark){#c4 .qa{background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}}
+#c4 .qa::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3.5);border-radius:999px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 16px rgba(11,143,134,.38);opacity:0;transition:left .28s cubic-bezier(.3,.9,.3,1),width .28s cubic-bezier(.3,.9,.3,1),opacity .2s ease}
+#c4 .qa[data-t="e"]::before{opacity:1;left:4px;width:calc((100% - 8px)/3.5)}
+#c4 .qa[data-t="f"]::before{opacity:1;left:calc(4px + (100% - 8px)/3.5);width:calc((100% - 8px)*1.5/3.5)}
+#c4 .qa[data-t="i"]::before{opacity:1;left:calc(4px + (100% - 8px)*2.5/3.5);width:calc((100% - 8px)/3.5)}
+#c4 .qa button{position:relative;z-index:1;flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:3px;min-height:46px;padding:6px 2px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;color:var(--ink);background:transparent;border:0;box-shadow:none;transform:none;transition:color .2s ease}
+#c4 .qa button:nth-child(2){flex:1.5 1 0}
+#c4 .qa button::before{margin:0;font-size:13px;line-height:1}
 #tE::before{content:"💸"}#tF::before{content:"🌍"}#tI::before{content:"💰"}
-#c4 .qa button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(11,143,134,.38);transform:translateY(-2px)}
+#c4 .qa button.on{background:transparent;color:#fff;box-shadow:none;transform:none}
 @media (prefers-color-scheme:dark){#c4 .qa button.on{color:#04302d}}
 #c4 .f{gap:10px;margin-top:14px}
 #ff #fc{grid-column:1/-1}
@@ -1285,7 +1291,7 @@ $("eday").onchange=e=>{e.target.value=eday()};
 
 /* ---------- adding ---------- */
 CATS.forEach(c=>{$("ec").append(new Option(c,c));$("fc").append(new Option(c,c))});
-function setTab(t){tab=t;$("fe").style.display=t==="e"?"":"none";$("fi").style.display=t==="i"?"":"none";$("ff").style.display=t==="f"?"":"none";$("tE").classList.toggle("on",t==="e");$("tI").classList.toggle("on",t==="i");$("tF").classList.toggle("on",t==="f");if(t==="f")useRate()}
+function setTab(t){tab=t;try{document.querySelector("#c4 .qa").dataset.t=t}catch(e){}$("fe").style.display=t==="e"?"":"none";$("fi").style.display=t==="i"?"":"none";$("ff").style.display=t==="f"?"":"none";$("tE").classList.toggle("on",t==="e");$("tI").classList.toggle("on",t==="i");$("tF").classList.toggle("on",t==="f");if(t==="f")useRate()}
 function openTab(t){
   if(tab===t){setTab("");return}
   setTab(t);
@@ -3066,7 +3072,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="117",APP_DATE="29 Nov 2026";
+const APP_VER="118",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=async()=>{toast("Checking for updates…");try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}setTimeout(()=>location.reload(),1200)};
