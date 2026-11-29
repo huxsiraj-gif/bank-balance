@@ -167,6 +167,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;padding:0}
 .lk-err{min-height:22px;margin:10px 0 6px;color:#ffd0d0;font-size:14px;font-weight:600}
 .lk-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;justify-items:center;width:100%;max-width:300px}
 .lk-pad button{width:min(78px,21vw);height:min(78px,21vw);border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;font-size:30px;font-weight:600;line-height:1;padding:0;box-shadow:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .1s ease,background .1s ease;font-variant-numeric:tabular-nums}
+.lk-fp{margin-top:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:700}
 .lk-pad button:active{transform:scale(.92);background:rgba(255,255,255,.34)}
 .lk-pad button.fn{background:transparent;border-color:transparent;font-size:15px;font-weight:700;color:#d6f5f1}
 .lk-pad button.fn:active{background:rgba(255,255,255,.18)}
@@ -476,6 +477,7 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
     <div id="lk-dots" class="lk-dots" aria-live="polite"></div>
     <p id="lerr" class="lk-err" role="alert"></p>
     <div id="lk-pad" class="lk-pad"></div>
+    <button type="button" id="lkfp" class="lk-fp" hidden>👆 Use fingerprint</button>
   </div>
 </div>
 <main>
@@ -610,6 +612,7 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
     <label for="pin">App PIN (4–6 digits, this phone only)</label>
     <div class="pinrow"><input id="pin" type="tel" inputmode="numeric" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="New PIN (4–6 digits)" style="-webkit-text-security:disc"><button id="pset">Save</button><button id="prem" class="ghost">Remove</button></div>
     <p class="mute sm" id="pst"></p>
+    <div id="fprow" style="display:none;margin-top:10px"><button id="fpon" class="ghost" style="width:100%">👆 Turn on fingerprint unlock</button><p class="mute sm" id="fpst"></p></div>
   </div>
 </div>
 </div>
@@ -1343,6 +1346,37 @@ function lock(){
   if(!canPin||!lsGet("pin"))return;
   closeDetail();lkv="";lkBusy=false;$("lerr").textContent="";
   $("lock").classList.remove("ok","bad");$("lock").hidden=false;lkDots();
+  $("lkfp").hidden=!lsGet("fpid");if(lsGet("fpid"))setTimeout(fpUnlock,350);
+}
+function lkOpen(){
+  $("lock").classList.add("ok");buzz(20);
+  setTimeout(()=>{$("lock").hidden=true;$("lock").classList.remove("ok");lkv="";lkBusy=false},260);
+}
+/* Fingerprint (or face / screen lock) unlock through the phone's own security (WebAuthn). The phone checks the finger; this app only
+   remembers that this phone has a registered credential. It is a convenience on top of the PIN, not a replacement for logging in. */
+const b64u={enc:b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),dec:s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))};
+let fpAsk=false;
+async function fpOK(){try{return !!(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+async function fpEnable(){
+  try{
+    const cr=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"My Money & Trips"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"owner",displayName:"Owner"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000}});
+    lsSet("fpid",b64u.enc(cr.rawId));toast("Fingerprint unlock is on");
+  }catch(e){toast("Fingerprint was not set up")}
+  fpUI();
+}
+async function fpUnlock(){
+  const id=lsGet("fpid");if(!id||fpAsk||$("lock").hidden)return;fpAsk=true;
+  try{
+    await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:b64u.dec(id)}],userVerification:"required",timeout:60000}});
+    if(!$("lock").hidden&&!lkBusy){lkBusy=true;lkOpen()}
+  }catch(e){}
+  fpAsk=false;
+}
+async function fpUI(){
+  const row=$("fprow");if(!row)return;
+  const ok=!!lsGet("pin")&&await fpOK();row.style.display=ok?"":"none";if(!ok)return;
+  const on=!!lsGet("fpid");$("fpon").textContent=on?"Turn off fingerprint unlock":"👆 Turn on fingerprint unlock";
+  $("fpst").textContent=on?"Fingerprint unlock is on. You can still use your PIN.":"Use the fingerprint you already set on this phone instead of typing the PIN.";
 }
 async function lkPress(d){
   if(lkBusy||lkv.length>=PINMAX)return;
@@ -1351,10 +1385,7 @@ async function lkPress(d){
   if(need?lkv.length<need:lkv.length<4)return;
   lkBusy=true;
   const good=(await sha(lkv))===lsGet("pin");
-  if(good){
-    $("lock").classList.add("ok");buzz(20);
-    setTimeout(()=>{$("lock").hidden=true;$("lock").classList.remove("ok");lkv="";lkBusy=false},260);
-  }else if(lkv.length>=(need||PINMAX)){
+  if(good){lkOpen()}else if(lkv.length>=(need||PINMAX)){
     $("lock").classList.add("bad");$("lerr").textContent="Wrong PIN. Try again.";buzz([60,40,60]);
     setTimeout(()=>{lkv="";lkDots();$("lock").classList.remove("bad");lkBusy=false},520);
   }else lkBusy=false;
@@ -1377,13 +1408,15 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Backspace"){e.preventDefault();lkDel()}
   else if(e.key==="Escape"){lkClear()}
 });
-function pinUI(){const on=!!lsGet("pin");$("pst").textContent=on?"PIN is on for this phone. It asks again after the app has been in the background for a minute.":"PIN is off.";$("prem").style.display=on?"":"none";if(!canPin)$("pinrow").style.display="none"}
+function pinUI(){fpUI();const on=!!lsGet("pin");$("pst").textContent=on?"PIN is on for this phone. It asks again after the app has been in the background for a minute.":"PIN is off.";$("prem").style.display=on?"":"none";if(!canPin)$("pinrow").style.display="none"}
 $("pset").onclick=async()=>{
   const v=$("pin").value.trim();
   if(!/^\d{4,6}$/.test(v)){toast("PIN must be 4–6 digits");return}
   lsSet("pin",await sha(v));lsSet("pinlen",v.length);$("pin").value="";pinUI();toast("PIN saved");
 };
-$("prem").onclick=()=>{try{localStorage.removeItem("pin");localStorage.removeItem("pinlen")}catch(e){}pinUI();toast("PIN removed")};
+$("prem").onclick=()=>{try{localStorage.removeItem("pin");localStorage.removeItem("pinlen");localStorage.removeItem("fpid")}catch(e){}pinUI();toast("PIN removed")};
+$("fpon").onclick=()=>{if(lsGet("fpid")){try{localStorage.removeItem("fpid")}catch(e){}fpUI();toast("Fingerprint unlock is off")}else fpEnable()};
+$("lkfp").onclick=fpUnlock;
 
 document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="hidden"){hiddenAt=Date.now();return}
@@ -2616,7 +2649,7 @@ function logout(e){
   const msg=un?("You have "+un+" entry(s) not saved to the database yet. Logging out will lose them. Log out anyway?"):"Log out of My Money & Trips on this phone? Your data stays safe in your database.";
   if(!confirm(msg))return;
   if(SB&&SB.at){fetch(SB.url+"/auth/v1/logout",{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+SB.at}}).catch(()=>{})}
-  ["sb","cache","pend","pendi","eq","pin","pinlen","ca","caq","carate","trip","trips","tpq","tripact","tpins","pgpins","caclosed","fp","fpq"].forEach(k=>{try{localStorage.removeItem(k)}catch(x){}});
+  ["sb","cache","pend","pendi","eq","pin","pinlen","fpid","ca","caq","carate","trip","trips","tpq","tripact","tpins","pgpins","caclosed","fp","fpq"].forEach(k=>{try{localStorage.removeItem(k)}catch(x){}});
   PEND=[];PENDI=[];EQ=[];SB=null;ready=false;S=blank();
   $("lock").hidden=true;$("appwrap").hidden=true;showSetup("You are logged out. Enter your password to log in again.");
 }
