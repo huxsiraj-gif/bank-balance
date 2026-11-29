@@ -373,6 +373,17 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 #trv,#mov{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .ptset{display:grid;gap:8px;margin:8px 0}.ptset select{width:100%;box-sizing:border-box}
 #mov[hidden]{display:none}
+#itv{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}#itv[hidden]{display:none}
+#itv .wrap{max-width:720px;margin:0 auto;padding:0 12px calc(40px + env(safe-area-inset-bottom,0px))}
+#itv .trh{background:linear-gradient(135deg,#2a6fdb,#143a7a)}
+.itd{margin:16px 2px 6px;font-weight:800;font-size:14px;display:flex;justify-content:space-between;gap:8px}.itd small{opacity:.65;font-weight:600}
+.iti{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px;margin:6px 0;background:var(--card);cursor:pointer}
+.iti .ic{font-size:22px;line-height:1.1}.iti .bd{flex:1;min-width:0}.iti b{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.iti .tm{font-size:12px;opacity:.7;font-variant-numeric:tabular-nums;margin-bottom:2px}.iti .pl{font-size:13px;opacity:.85;margin-top:2px;overflow-wrap:anywhere}.iti .nt{font-size:12px;opacity:.65;margin-top:2px;overflow-wrap:anywhere}
+.itmap{display:inline-block;margin-top:6px;padding:6px 11px;border-radius:999px;background:var(--chip);color:var(--accent);font-size:12.5px;font-weight:700;text-decoration:none}
+.itrv label.itc{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.itrv label.itc input{margin-top:3px;flex:0 0 auto;width:auto}
+.itrv label.itc small{display:block;opacity:.65}
+#iteda label{display:block;margin-top:8px;font-size:13px;opacity:.8}#iteda input,#iteda select{width:100%;box-sizing:border-box}
 #smv{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}#smv[hidden]{display:none}
 #smv .wrap{max-width:720px;margin:0 auto;padding:0 12px calc(40px + env(safe-area-inset-bottom,0px))}
 #smv .trh{background:linear-gradient(135deg,#0b8f86,#064a49)}
@@ -633,7 +644,7 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 <div class="wrap">
   <div class="thh"><div class="tr"><button class="ghost" id="thb" aria-label="Back to dashboard">‹ Back</button><h1 id="tht">Trip</h1><span></span></div>
     <small id="thd"></small><b id="thT"></b><em id="thi"></em><div id="thtime" style="display:none"></div></div>
-  <div class="pages thp"><button id="fpopen" class="pg">💳 Card Transactions</button><button id="caopen" class="pg">💵 Daily Expenses</button><button id="tropen" class="pg wide">🧳 Trip Summary</button><button id="moopen" class="pg wide">🎬 Movies</button></div>
+  <div class="pages thp"><button id="fpopen" class="pg">💳 Card Transactions</button><button id="caopen" class="pg">💵 Daily Expenses</button><button id="tropen" class="pg wide">🧳 Trip Summary</button><button id="moopen" class="pg wide">🎬 Movies</button><button id="itopen" class="pg wide">🗺️ Travel itinerary</button></div>
   <div class="card" id="cvcard">
     <h2>Currency converter</h2>
     <div class="seg cvs"><button id="cvlive" class="on">Live rates</button><button id="cvman">Manual rates</button></div>
@@ -757,6 +768,38 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
   <div class="card"><h2 id="motitle">Now showing</h2><div id="monow"></div></div>
   <div id="mosoonc"></div>
   <div class="card mcin"><h2>Cinemas &amp; booking</h2><div id="mocin"></div><p class="mute sm">Tickets are sold by the cinemas. Showtimes and dates change often – check the cinema page before you go.</p></div>
+</div>
+</div>
+
+<!-- Travel itinerary: read from a PDF, listed by date with Google Maps links -->
+<div id="itv" hidden role="dialog" aria-modal="true" aria-label="Travel itinerary">
+<div class="wrap">
+  <div class="trh">
+    <div class="tr"><button class="ghost" id="itb" aria-label="Back">‹ Back</button><h1>🗺️ Itinerary</h1><button class="ghost pinb" id="itpin" aria-label="Pin to dashboard">📌</button><span></span></div>
+    <small id="itsub">Upload your itinerary PDF</small>
+  </div>
+  <div class="card" id="itctl">
+    <select id="itsel" style="display:none;width:100%;margin-bottom:8px"></select>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="itpdf" style="flex:1 1 150px">📄 Upload PDF</button>
+      <button id="itadd" class="ghost" style="flex:1 1 120px;border:1px solid var(--line)">＋ Add item</button>
+    </div>
+    <input id="itfile" type="file" accept="application/pdf,.pdf" hidden>
+    <p class="mute sm" id="itst">The PDF is read on your phone. Dates, times and places are picked out into a list that you can check and edit.</p>
+  </div>
+  <div class="card itrv" id="itrv" hidden></div>
+  <div class="card" id="iteda" hidden>
+    <h2 id="ittt">Itinerary item</h2>
+    <label for="itd">Date</label><input id="itd" type="date">
+    <label for="itt">Time (optional)</label><input id="itt" type="time">
+    <label for="itk">Type</label><select id="itk"><option value="act">📍 Activity / place</option><option value="flight">✈️ Flight</option><option value="hotel">🏨 Stay / hotel</option><option value="transport">🚕 Transport</option><option value="food">🍽️ Food</option></select>
+    <label for="itti">What</label><input id="itti" placeholder="e.g. Visit Fort Kochi" autocomplete="off">
+    <label for="itpl">Place for Google Maps (optional)</label><input id="itpl" placeholder="e.g. Fort Kochi Beach, Kochi" autocomplete="off">
+    <label for="itn">Note (optional)</label><input id="itn" autocomplete="off">
+    <div style="display:flex;gap:8px;margin-top:12px"><button id="itsave" style="flex:1">Save</button><button id="itcancel" class="ghost" style="flex:1;border:1px solid var(--line)">Cancel</button><button id="itdel" class="ghost" style="flex:0 0 auto;border:1px solid var(--line)">🗑</button></div>
+  </div>
+  <div id="itlist"></div>
+  <p class="sm" style="text-align:center"><button id="itclr" class="ghost" hidden>Clear whole itinerary</button></p>
 </div>
 </div>
 
@@ -2025,8 +2068,8 @@ function tpSave(){
   if(!d2){toast("Enter the arrival date");$("tpd2").focus();return}
   if(d2<d1){toast("Arrival date must be after the departure date");$("tpd2").focus();return}
   const lc=$("tpcu").value,prev=tpEdit&&tpEdit.cash||{},cash={_c:lc},amts={USD:num($("tpu").value)};amts[lc]=num($("tpl").value);
-  cash._city=$("tpcity").value.trim();
-  Object.keys(prev).forEach(k=>{if(k!=="_c"&&k!=="_city"&&k!=="USD"&&k!==lc&&prev[k]&&prev[k].id){CA=CA.filter(x=>x.id!==prev[k].id);caPush({k:"d",id:prev[k].id})}});
+  cash._city=$("tpcity").value.trim();if(prev._it)cash._it=prev._it;
+  Object.keys(prev).forEach(k=>{if(k!=="_c"&&k!=="_city"&&k!=="_it"&&k!=="USD"&&k!==lc&&prev[k]&&prev[k].id){CA=CA.filter(x=>x.id!==prev[k].id);caPush({k:"d",id:prev[k].id})}});
   ["USD",lc].forEach(cur=>{
     const a=Math.round(amts[cur]*100)/100,pid=prev[cur]&&prev[cur].id,ex=pid?CA.find(x=>x.id===pid):null;
     if(a>0){
@@ -2381,13 +2424,187 @@ $("tpc").addEventListener("input",tpCitySugg);$("tpc").addEventListener("change"
 
 /* ---------- dashboard Trips list + trip hub ---------- */
 function isPinned(t){return true}
+/* ---------- Travel itinerary (PDF -> list by date, stored in trip.cash._it so it syncs with the trip) ---------- */
+const ITK={flight:"✈️",hotel:"🏨",transport:"🚕",food:"🍽️",act:"📍"};
+let ITID="",ITNEW=[],ITED=null,ITSURE=false;
+function itTrip(){const s=scopeTrip();if(s)return s;return TRIPS.find(t=>t.id===ITID)||TRIPS[0]||null}
+function itList(t){return t&&t.cash&&Array.isArray(t.cash._it)?t.cash._it:[]}
+function itStore(t,list){t.cash=Object.assign({},t.cash||{},{_it:list});tpPush({k:"s",r:Object.assign({},t)})}
+function itMapUrl(it,t){
+  let q=(it.pl||it.ti||"").trim();
+  if(it.pl&&it.ti&&ITPLACE.test(it.ti)&&it.pl.toLowerCase().indexOf(it.ti.toLowerCase())<0&&it.ti.toLowerCase().indexOf(it.pl.toLowerCase())<0)q=it.ti+", "+it.pl;
+  const c=tripCity(t)||(t&&t.c)||"";
+  if(c&&!/airport/i.test(q)&&q.toLowerCase().indexOf(String(c).toLowerCase())<0)q+=" "+c;
+  return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+}
+const ITMON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const ITMR="(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+function itYear(m,d,t,y){
+  if(y){y=+y;return y<100?2000+y:y}
+  const b=t&&t.d1?t.d1:todayISO(),by=+b.slice(0,4);let yy=by;
+  if(new Date(yy,m-1,d)<new Date(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10))-60*864e5)yy=by+1;
+  return yy;
+}
+function itIso(y,m,d){if(m<1||m>12||d<1||d>31)return "";return y+"-"+pad(m)+"-"+pad(d)}
+function itDate(ln,t){
+  let m;
+  if((m=ln.match(/\b(20\d\d)[-\/.](\d{1,2})[-\/.](\d{1,2})\b/)))return {iso:itIso(+m[1],+m[2],+m[3]),m:m[0]};
+  if((m=ln.match(new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)?[\\s\\-\\/.]+"+ITMR+"\\b[\\s\\-,\\/.]*(\\d{4}|\\d{2}(?!\\d|:))?","i")))){const mo=ITMON[m[2].slice(0,3).toLowerCase()];return {iso:itIso(itYear(mo,+m[1],t,m[3]),mo,+m[1]),m:m[0]}}
+  if((m=ln.match(new RegExp("\\b"+ITMR+"\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s*(\\d{4}))?","i")))){const mo=ITMON[m[1].slice(0,3).toLowerCase()];return {iso:itIso(itYear(mo,+m[2],t,m[3]),mo,+m[2]),m:m[0]}}
+  if((m=ln.match(/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})\b/))){let a=+m[1],b=+m[2];if(b>12&&a<=12){const x=a;a=b;b=x}return {iso:itIso(itYear(b,a,t,m[3]),b,a),m:m[0]}}
+  return null;
+}
+function itTime(ln){
+  let m=ln.match(/(?<![\d\/.:-])([01]?\d|2[0-3])[:.]([0-5]\d)(?![\d:])\s*(am|pm)?/i);
+  if(m){let h=+m[1];const ap=(m[3]||"").toLowerCase();if(ap==="pm"&&h<12)h+=12;if(ap==="am"&&h===12)h=0;return {t:pad(h)+":"+m[2],m:m[0]}}
+  m=ln.match(/\b(1[0-2]|0?[1-9])\s?(am|pm)\b/i);
+  if(m){let h=+m[1];if(m[2].toLowerCase()==="pm"&&h<12)h+=12;if(m[2].toLowerCase()==="am"&&h===12)h=0;return {t:pad(h)+":00",m:m[0]}}
+  return null;
+}
+function itKind(x){
+  x=x.toLowerCase();
+  if(/flight|airline|airways|\bdepart|\barriv|boarding|\bgate\b|✈|\b[a-z]{2}\s?\d{2,4}\b.*\b[a-z]{3}\b\s*(→|->|to)\s*\b[a-z]{3}\b/.test(x))return "flight";
+  if(/hotel|check[- ]?in|check[- ]?out|resort|hostel|homestay|accommodation|apartment|guest ?house|\bstay\b/.test(x))return "hotel";
+  if(/taxi|transfer|train|\bbus\b|metro|ferry|pick[- ]?up|drop[- ]?off|\bcab\b|uber|ola\b|car rental|\btuk/.test(x))return "transport";
+  if(/breakfast|lunch|dinner|restaurant|cafe|café|brunch|food/.test(x))return "food";
+  return "act";
+}
+const ITPLACE=/airport|hotel|resort|hostel|mall|museum|temple|beach|market|park|fort|restaurant|cafe|station|terminal|palace|tower|church|mosque|bridge|gallery|garden|lake|falls|zoo|aquarium/i;
+const ITADDR=/(road|\brd\b|street|\bst\b\.?|avenue|\bave\b|lane|airport|terminal|near|opp\.?|building|floor|nagar|colony|junction|marg|pin\s?\d)|\d.*,.*[a-z]/i;
+function itParse(lines,t){
+  const items=[];let cur="",last=null;
+  const noise=/^(page\s*\d+(\s*(of|\/)\s*\d+)?|\d+\s*\/\s*\d+|https?:\/\/\S+|www\.\S+|confirmation.*|booking (id|ref).*)$/i;
+  const trim=x=>x.replace(/^[\s\-–—:|,•·*>→]+|[\s\-–—:|,•·*>→]+$/g,"").replace(/\s{2,}/g," ");
+  for(const raw of lines){
+    let ln=raw.trim();if(ln.length<3||noise.test(ln))continue;
+    let hadDate=false,rest=ln;const d=itDate(ln,t);
+    if(d&&d.iso){cur=d.iso;rest=ln.replace(d.m,"");hadDate=true}
+    else{const m=ln.match(/^day\s*(\d{1,2})\b(.*)$/i);if(m&&t&&t.d1){const dt=new Date(+t.d1.slice(0,4),+t.d1.slice(5,7)-1,+t.d1.slice(8,10)+(+m[1]-1));cur=dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate());rest=m[2];hadDate=true}}
+    if(hadDate)rest=rest.replace(/\b(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(day|sday|nesday|rsday|urday)?\b[,.]?/gi," ").replace(/^\s*day\s*\d{1,2}\b/i," ");
+    rest=trim(rest);
+    const tm=itTime(rest);if(tm)rest=trim(rest.replace(tm.m,""));
+    rest=rest.replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*[,.]?\s+/i,"");
+    const lab=rest.match(/^(address|location|venue|place|meeting point|pick-?up(?: point)?|where|hotel)\s*[:\-]\s*(.+)$/i);
+    if(lab&&last){last.pl=trim(lab[2]);continue}
+    if(!cur&&!t)continue;
+    if(tm||(hadDate&&rest.replace(/[^a-z]/gi,"").length>=3)){
+      if(rest.replace(/[^a-z]/gi,"").length<2&&!tm)continue;
+      last={id:uid(),d:cur||(t&&t.d1)||todayISO(),t:tm?tm.t:"",ti:rest||"Item",pl:"",n:"",k:"act"};items.push(last);
+    }else if(hadDate){continue}
+    else if(last&&rest.length>=3){
+      if(!last.pl&&ITADDR.test(rest))last.pl=rest;
+      else if(last.n.length<220)last.n=(last.n?last.n+" · ":"")+rest;
+    }
+  }
+  items.forEach(x=>{x.k=itKind(x.ti+" "+x.n);
+    if(!x.pl&&ITPLACE.test(x.ti)){const m=x.ti.match(/(?:\bat\b|\bin\b|[-–—:@])\s*([^-–—:@]+)$/i);x.pl=m&&ITPLACE.test(m[1])?m[1].trim():x.ti}});
+  return items.slice(0,200);
+}
+async function itPdfLines(file){
+  const buf=await file.arrayBuffer();
+  const lib=await import("./lib/pdf.min.mjs");
+  lib.GlobalWorkerOptions.workerSrc=new URL("./lib/pdf.worker.min.mjs",location.href).href;
+  const doc=await lib.getDocument({data:new Uint8Array(buf)}).promise,out=[];
+  for(let n=1;n<=doc.numPages;n++){
+    const pg=await doc.getPage(n),tc=await pg.getTextContent(),rows=[];
+    tc.items.forEach(i=>{if(!i.str||!i.str.trim())return;const y=i.transform[5];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r){r={y:y,c:[]};rows.push(r)}r.c.push([i.transform[4],i.str])});
+    rows.sort((a,b)=>b.y-a.y).forEach(r=>{r.c.sort((a,b)=>a[0]-b[0]);out.push(r.c.map(c=>c[1]).join(" ").replace(/\s+/g," ").trim())});
+  }
+  return out.filter(Boolean);
+}
+function itSt(m){$("itst").textContent=m}
+async function itImport(file){
+  const t=itTrip();if(!t){toast("Create a trip first");return}
+  itSt("Reading the PDF…");
+  try{
+    const lines=await itPdfLines(file);
+    if(!lines.length){itSt("This PDF has no readable text (it may be a scanned picture). Use a PDF with selectable text, or tap ＋ Add item.");return}
+    const old=itList(t),has=x=>old.some(o=>o.d===x.d&&o.t===x.t&&o.ti===x.ti);
+    ITNEW=itParse(lines,t).filter(x=>!has(x)).map(x=>Object.assign({on:true},x));
+    if(!ITNEW.length){itSt("I read the PDF ("+lines.length+" lines) but found no dated entries. Tap ＋ Add item to add them by hand.");$("itrv").hidden=true;return}
+    itSt("Found "+ITNEW.length+" entries. Untick any that are wrong, then add them.");itRevRender();
+  }catch(e){
+    const m=String(e&&e.message||e);
+    itSt(/Failed to fetch|dynamically imported|import/i.test(m)?"The PDF reader could not load. Connect to the internet once and try again.":"Could not read this PDF: "+m.slice(0,100));
+  }
+}
+function itRevRender(){
+  const R=$("itrv");R.textContent="";R.hidden=!ITNEW.length;if(!ITNEW.length)return;
+  R.append(mk("h2",{textContent:"Found in your PDF"}));
+  ITNEW.forEach(x=>{
+    const l=mk("label",{className:"itc"}),c=mk("input",{type:"checkbox",checked:x.on});c.onchange=()=>{x.on=c.checked;b.textContent="Add "+ITNEW.filter(y=>y.on).length+" to itinerary"};
+    const d=mk("div");d.append(mk("b",{textContent:ITK[x.k]+" "+x.ti}),mk("small",{textContent:dlabel(x.d)+(x.t?" · "+x.t:"")+(x.pl?" · "+x.pl:"")}));
+    l.append(c,d);R.append(l);
+  });
+  const b=mk("button",{textContent:"Add "+ITNEW.length+" to itinerary",style:"width:100%;margin-top:10px"});
+  b.onclick=()=>{
+    const t=itTrip(),sel=ITNEW.filter(x=>x.on).map(x=>{const y=Object.assign({},x);delete y.on;return y});
+    if(!t||!sel.length){toast("Nothing ticked");return}
+    itStore(t,itList(t).concat(sel));ITNEW=[];itRevRender();itSt("Added "+sel.length+" entries.");itRender();toast("Itinerary updated");
+  };
+  const x=mk("button",{className:"ghost",textContent:"Cancel",style:"width:100%;margin-top:6px"});x.onclick=()=>{ITNEW=[];itRevRender();itSt("Cancelled.")};
+  R.append(b,x);
+}
+function itEdit(it){
+  ITED=it||{};const t=itTrip();
+  $("ittt").textContent=it?"Edit item":"Add item";
+  $("itd").value=it?it.d:(t&&t.d1)||todayISO();$("itt").value=it?it.t:"";$("itk").value=it?it.k:"act";
+  $("itti").value=it?it.ti:"";$("itpl").value=it?it.pl:"";$("itn").value=it?it.n:"";
+  $("itdel").style.display=it?"":"none";$("iteda").hidden=false;$("iteda").scrollIntoView({block:"start"});$("itti").focus();
+}
+function itSaveEd(){
+  const t=itTrip();if(!t)return;
+  const v={d:$("itd").value,t:$("itt").value,k:$("itk").value,ti:$("itti").value.trim(),pl:$("itpl").value.trim(),n:$("itn").value.trim()};
+  if(!v.d){toast("Pick a date");return}if(!v.ti){toast("Enter what it is");$("itti").focus();return}
+  const L=itList(t).slice();
+  if(ITED&&ITED.id){const i=L.findIndex(x=>x.id===ITED.id);if(i>=0)L[i]=Object.assign({id:ITED.id},v)}else L.push(Object.assign({id:uid()},v));
+  itStore(t,L);$("iteda").hidden=true;ITED=null;itRender();toast("Saved");
+}
+function itRender(){
+  const t=itTrip(),L=$("itlist");L.textContent="";
+  const sel=$("itsel");
+  if(!scopeTrip()&&TRIPS.length>1){
+    sel.style.display="";sel.textContent="";TRIPS.forEach(x=>sel.append(mk("option",{value:x.id,textContent:tripName(x),selected:t&&x.id===t.id})));
+  }else sel.style.display="none";
+  const e=$("itpin");if(e){const on=pgPinned("it");e.classList.toggle("on",on);e.title=on?"Pinned – tap to unpin":"Pin to dashboard"}
+  if(!t){$("itsub").textContent="Create a trip first";L.append(mk("p",{className:"mute",textContent:"No trip yet. Create one in Settings → Trips."}));$("itclr").hidden=true;return}
+  const items=itList(t).slice().sort((a,b)=>(a.d+(a.t||"99:99")).localeCompare(b.d+(b.t||"99:99")));
+  $("itsub").textContent=tripName(t)+(tripCity(t)?" · "+tripCity(t):"")+" · "+items.length+" item"+(items.length===1?"":"s");
+  $("itclr").hidden=!items.length;
+  if(!items.length){L.append(mk("p",{className:"mute",style:"text-align:center;margin-top:18px",textContent:"No itinerary yet. Upload your PDF or add items by hand."}));return}
+  let day="";
+  items.forEach(x=>{
+    if(x.d!==day){
+      day=x.d;const n=t.d1?Math.round((new Date(+x.d.slice(0,4),+x.d.slice(5,7)-1,+x.d.slice(8,10))-new Date(+t.d1.slice(0,4),+t.d1.slice(5,7)-1,+t.d1.slice(8,10)))/864e5)+1:0;
+      const wd=new Date(+x.d.slice(0,4),+x.d.slice(5,7)-1,+x.d.slice(8,10)).toLocaleDateString(undefined,{weekday:"short"});
+      L.append(mk("div",{className:"itd"}));L.lastChild.append(mk("span",{textContent:wd+", "+dlabel(x.d)}),mk("small",{textContent:n>=1&&x.d<=(t.d2||"9999")?"Day "+n:""}));
+    }
+    const r=mk("div",{className:"iti"}),b=mk("div",{className:"bd"});
+    if(x.t)b.append(mk("div",{className:"tm",textContent:x.t}));
+    b.append(mk("b",{textContent:x.ti}));
+    if(x.pl)b.append(mk("div",{className:"pl",textContent:"📍 "+x.pl}));
+    if(x.n)b.append(mk("div",{className:"nt",textContent:x.n}));
+    const a=mk("a",{className:"itmap",href:itMapUrl(x,t),target:"_blank",rel:"noopener noreferrer",textContent:"🗺️ Open in Google Maps"});a.onclick=ev=>ev.stopPropagation();b.append(a);
+    r.append(mk("div",{className:"ic",textContent:ITK[x.k]||"📍"}),b);r.onclick=()=>itEdit(x);L.append(r);
+  });
+}
+function itOpen(){$("itv").hidden=false;document.body.style.overflow="hidden";$("itv").scrollTop=0;$("iteda").hidden=true;ITNEW=[];itRevRender();itSt("The PDF is read on your phone. Dates, times and places are picked out into a list that you can check and edit.");itRender();try{history.replaceState(null,"","#itinerary")}catch(e){}}
+function itClose(){$("itv").hidden=true;document.body.style.overflow=""}
+$("itopen").onclick=itOpen;$("itb").onclick=itClose;
+$("itpdf").onclick=()=>$("itfile").click();
+$("itfile").onchange=()=>{const f=$("itfile").files[0];$("itfile").value="";if(f)itImport(f)};
+$("itadd").onclick=()=>itEdit(null);$("itsave").onclick=itSaveEd;$("itcancel").onclick=()=>{$("iteda").hidden=true;ITED=null};
+$("itdel").onclick=()=>{const t=itTrip();if(!t||!ITED||!ITED.id)return;itStore(t,itList(t).filter(x=>x.id!==ITED.id));$("iteda").hidden=true;ITED=null;itRender();toast("Item deleted")};
+$("itsel").onchange=()=>{ITID=$("itsel").value;ITNEW=[];itRevRender();itRender()};
+$("itclr").onclick=()=>{const t=itTrip();if(!t)return;if(!ITSURE){ITSURE=true;$("itclr").textContent="Tap again to clear everything";setTimeout(()=>{ITSURE=false;$("itclr").textContent="Clear whole itinerary"},3000);return}ITSURE=false;$("itclr").textContent="Clear whole itinerary";itStore(t,[]);itRender();toast("Itinerary cleared")};
+
 /* ---------- pin a page (Card Transactions / Daily Expenses / Trip Summary) as a dashboard shortcut ---------- */
-const PGN={fp:["💳 Card Transactions",()=>fpOpen()],ca:["💵 Daily Expenses",()=>caOpen()],tr:["🧳 Trip Summary",()=>trOpen()],mo:["🎬 Movies",()=>moOpen()]};
+const PGN={fp:["💳 Card Transactions",()=>fpOpen()],ca:["💵 Daily Expenses",()=>caOpen()],tr:["🧳 Trip Summary",()=>trOpen()],mo:["🎬 Movies",()=>moOpen()],it:["🗺️ Itinerary",()=>itOpen()]};
 let PGP=lsGet("pgpins")||[];
 function pgKey(p){const t=scopeTrip();return p+"|"+(t?t.id:"all")}
 function pgPinned(p){return PGP.indexOf(pgKey(p))>=0}
 function pgToggle(p){const k=pgKey(p),i=PGP.indexOf(k);if(i>=0)PGP.splice(i,1);else PGP.push(k);lsSet("pgpins",PGP);dtRender();toast(i>=0?"Removed from the dashboard":"Pinned – it shows on the dashboard under Trips")}
-["fp","ca","tr","mo"].forEach(p=>$(p+"pin").onclick=()=>pgToggle(p));
+["fp","ca","tr","mo","it"].forEach(p=>$(p+"pin").onclick=()=>pgToggle(p));
 function dtRender(){
   const D=$("dtrips");if(!D)return;D.textContent="";
   D.append(mk("div",{className:"dtt",textContent:"Trips"}));
@@ -2407,7 +2624,7 @@ function dtRender(){
     b.append(mk("b",{textContent:PGN[p][0]}),mk("i",{textContent:"Open ›"}),mk("span",{textContent:t?tripName(t):"All trips"}));
     b.onclick=()=>{thOpen(id);PGN[p][1]()};D.append(b);
   });
-  ["fp","ca","tr","mo"].forEach(p=>{const e=$(p+"pin");if(e){const on=pgPinned(p);e.classList.toggle("on",on);e.title=on?"Pinned – tap to unpin":"Pin to dashboard"}});
+  ["fp","ca","tr","mo","it"].forEach(p=>{const e=$(p+"pin");if(e){const on=pgPinned(p);e.classList.toggle("on",on);e.title=on?"Pinned – tap to unpin":"Pin to dashboard"}});
 }
 /* ---------- Prayer times for the trip's city (AlAdhan) ---------- */
 const CAPS={"sri lanka":"Colombo","india":"New Delhi","thailand":"Bangkok","malaysia":"Kuala Lumpur","singapore":"Singapore","united arab emirates":"Dubai","uae":"Dubai","dubai":"Dubai","indonesia":"Jakarta","vietnam":"Hanoi","japan":"Tokyo","china":"Beijing","turkey":"Istanbul","nepal":"Kathmandu","bangladesh":"Dhaka","pakistan":"Islamabad","united kingdom":"London","uk":"London","england":"London","australia":"Sydney","philippines":"Manila","south korea":"Seoul","korea":"Seoul","saudi arabia":"Makkah","qatar":"Doha","egypt":"Cairo","germany":"Berlin","france":"Paris","italy":"Rome","spain":"Madrid","netherlands":"Amsterdam","greece":"Athens","switzerland":"Zurich","canada":"Toronto","new zealand":"Auckland","oman":"Muscat","kuwait":"Kuwait City","bahrain":"Manama","jordan":"Amman","sweden":"Stockholm","norway":"Oslo","denmark":"Copenhagen","hong kong":"Hong Kong","cambodia":"Phnom Penh","myanmar":"Yangon","south africa":"Cape Town","kenya":"Nairobi","mauritius":"Port Louis","seychelles":"Victoria"};
@@ -2563,10 +2780,10 @@ function thOpen(id){
   $("thub").hidden=false;document.body.style.overflow="hidden";thRender();tpRender();try{fxLoad(false)}catch(e){}cvMode();
 }
 function thClose(){$("thub").hidden=true;document.body.style.overflow=""}
-$("thb").onclick=thClose;$("thub").addEventListener("keydown",ev=>{if(ev.key==="Escape"&&$("fpv").hidden&&$("cav").hidden&&$("trv").hidden&&$("mov").hidden)thClose()});
+$("thb").onclick=thClose;$("thub").addEventListener("keydown",ev=>{if(ev.key==="Escape"&&$("fpv").hidden&&$("cav").hidden&&$("trv").hidden&&$("mov").hidden&&$("itv").hidden)thClose()});
 dtRender();
 /* ---------- phone Back button / swipe: close the open page or sheet instead of leaving the app ---------- */
-const NAVO=[["mv",()=>mvClose()],["ed",()=>closeEdit()],["tsh",()=>tpClose()],["dt",()=>closeDetail()],["cav",()=>caClose()],["fpv",()=>fpClose()],["trv",()=>trClose()],["mov",()=>moClose()],["smv",()=>smClose()],["thub",()=>thClose()]];
+const NAVO=[["mv",()=>mvClose()],["ed",()=>closeEdit()],["tsh",()=>tpClose()],["dt",()=>closeDetail()],["cav",()=>caClose()],["fpv",()=>fpClose()],["trv",()=>trClose()],["mov",()=>moClose()],["smv",()=>smClose()],["itv",()=>itClose()],["thub",()=>thClose()]];
 let NAVD=0,NAVSKIP=0;
 function navOpenCount(){return NAVO.filter(o=>$(o[0])&&!$(o[0]).hidden).length}
 function navSync(){
@@ -2630,7 +2847,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="110",APP_DATE="29 Nov 2026";
+const APP_VER="111",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=async()=>{toast("Checking for updates…");try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}setTimeout(()=>location.reload(),1200)};
