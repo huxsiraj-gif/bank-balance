@@ -798,7 +798,7 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
       <button id="fladd" class="ghost" style="flex:1 1 120px;border:1px solid var(--line)">＋ Add flight</button>
     </div>
     <input id="flfile" type="file" accept="application/pdf,.pdf" hidden>
-    <p class="mute sm" id="flst"></p>
+    <p class="mute sm" id="flst"></p><details id="flraw" hidden><summary class="mute sm">Show the text read from the PDF</summary><pre id="flrawt" style="white-space:pre-wrap;font-size:11px;max-height:220px;overflow:auto;user-select:text"></pre></details>
   </div>
   <div class="card itrv" id="flrv" hidden></div>
   <div class="card" id="flform" hidden>
@@ -2691,10 +2691,11 @@ async function flImport(file){
   flSt("Reading the ticket…");
   try{
     const lines=await itPdfLines(file);
+    $("flrawt").textContent=lines.slice(0,120).join("\n");$("flraw").hidden=!lines.length;
     if(!lines.length){flSt("This PDF has no readable text (it may be a scanned picture). Use the e-ticket PDF with selectable text, or tap ＋ Add flight.");return}
     const old=flList(t),has=x=>old.some(o=>o.no===x.no&&o.d1===x.d1&&o.fc===x.fc);
     FLNEW=flParse(lines,t).filter(x=>!has(x)).map(x=>Object.assign({on:true},x));
-    if(!FLNEW.length){flSt("I read the PDF ("+lines.length+" lines) but found no flight details. Tap ＋ Add flight to enter them by hand.");$("flrv").hidden=true;return}
+    if(!FLNEW.length){flSt("I read the PDF ("+lines.length+" lines) but could not recognise flight details. Open \"Show the text read from the PDF\" below to see what was read, or tap ＋ Add flight.");$("flrv").hidden=true;return}
     flSt("Found "+FLNEW.length+" flight"+(FLNEW.length>1?"s":"")+". Untick any that are wrong, then add. You can edit details afterwards.");flRevRender();
   }catch(e){const m=String(e&&e.message||e);flSt(/Failed to fetch|dynamically imported|import/i.test(m)?"The PDF reader could not load. Connect to the internet once and try again.":"Could not read this PDF: "+m.slice(0,100))}
 }
@@ -2755,7 +2756,7 @@ function flRender(){
     c.append(ac);c.onclick=()=>flEdit(x);L.append(c);
   });
 }
-function flOpen(){$("flv").hidden=false;document.body.style.overflow="hidden";$("flv").scrollTop=0;$("flform").hidden=true;FLNEW=[];flRevRender();flSt("The ticket is read on your phone. Flight numbers, airports, dates and times are picked out for you to check.");flRender();try{history.replaceState(null,"","#flights")}catch(e){}}
+function flOpen(){$("flraw").hidden=true;$("flv").hidden=false;document.body.style.overflow="hidden";$("flv").scrollTop=0;$("flform").hidden=true;FLNEW=[];flRevRender();flSt("The ticket is read on your phone. Flight numbers, airports, dates and times are picked out for you to check.");flRender();try{history.replaceState(null,"","#flights")}catch(e){}}
 function flClose(){$("flv").hidden=true;document.body.style.overflow=""}
 $("flopen").onclick=flOpen;$("flb").onclick=flClose;$("flpdf").onclick=()=>$("flfile").click();
 $("flfile").onchange=()=>{const f=$("flfile").files[0];$("flfile").value="";if(f)flImport(f)};
@@ -3013,7 +3014,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="112",APP_DATE="29 Nov 2026";
+const APP_VER="113",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=async()=>{toast("Checking for updates…");try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}setTimeout(()=>location.reload(),1200)};
