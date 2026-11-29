@@ -542,6 +542,20 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 .stat.big small{font-size:12.5px;letter-spacing:.2px;opacity:.92}
 .stat.big b{font-size:38px!important;margin-top:4px;display:block}
 .stat.big::after{top:16px;right:16px;background:rgba(255,255,255,.18)!important;color:#fff}
+/* compact tiles, no icons */
+.card>.grid>.stat:not(.big)::before{display:none!important}
+.card>.grid>.stat:not(.big){padding:10px 12px 11px;gap:0;border-radius:18px}
+.card>.grid>.stat:not(.big) small{padding-right:22px;font-size:11.5px}
+.card>.grid>.stat:not(.big) b{font-size:19px;margin-top:1px}
+.stat[data-d]::after{top:9px;right:9px;width:20px;height:20px;font-size:14px}
+.stat.big{padding:14px 16px 13px!important;border-radius:22px!important}
+.stat.big b{font-size:32px!important;margin-top:2px}
+.stat.big::after{top:12px;right:12px}
+.card>.grid>.stat:not(.big) small{padding-right:0!important}
+.stat[data-d]:not(.big)::after{top:auto;bottom:8px;right:10px;width:auto;height:auto;background:none;font-size:18px;opacity:.5}
+.stat[data-d] small{padding-right:0}
+.card>.grid>.stat:not(.big) b{padding-right:16px}
+.stat.big::after{top:auto!important;bottom:14px;right:16px;width:auto!important;height:auto!important;background:none!important;font-size:22px;opacity:.7}
 </style>
 </head>
 <body>
@@ -3090,7 +3104,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="119",APP_DATE="29 Nov 2026";
+const APP_VER="120",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=async()=>{toast("Checking for updates…");try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}setTimeout(()=>location.reload(),1200)};
