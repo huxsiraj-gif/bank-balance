@@ -2574,8 +2574,15 @@ function navSync(){
   while(NAVD<n){try{history.pushState({ov:NAVD+1},"",location.href)}catch(e){}NAVD++}
   if(NAVD>n){const k=NAVD-n;NAVD=n;NAVSKIP++;try{history.go(-k)}catch(e){NAVSKIP--}}
 }
+let ROOT=false,EXITT=0;
+try{history.replaceState({root:0},"",location.href);history.pushState({root:1},"",location.href);ROOT=true}catch(e){}
 window.addEventListener("popstate",()=>{
   if(NAVSKIP>0){NAVSKIP--;return}
+  /* Back on the main page: do not close the app on the first press */
+  if(ROOT&&NAVD===0&&navOpenCount()===0){
+    if(Date.now()-EXITT<2500){ROOT=false;try{history.back()}catch(e){}return}
+    EXITT=Date.now();try{history.pushState({root:1},"",location.href)}catch(e){}toast("Press back again to exit");return;
+  }
   if(NAVD>0)NAVD--;
   for(const o of NAVO){const e=$(o[0]);if(e&&!e.hidden){o[1]();break}}
   navSync();
@@ -2623,7 +2630,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="109",APP_DATE="29 Nov 2026";
+const APP_VER="110",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=async()=>{toast("Checking for updates…");try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}setTimeout(()=>location.reload(),1200)};
