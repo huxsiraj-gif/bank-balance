@@ -701,6 +701,14 @@ a.mmap svg{flex:none}a.mmap span{display:inline!important;opacity:1!important;fo
 .sset .pinrow{display:flex;gap:8px}
 #c3 .sset .grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px}
 #c3 #mrb{width:100%}
+/* Back on the right, title on the left; compact filter row */
+.card.fs>h2.tg .fsback{order:3;margin-left:10px}
+.card.fs>h2.tg .sum{margin-left:auto}
+.card.fs>h2.tg>span:first-of-type{order:1}
+.card.fs>h2.tg .sum{order:2}
+#c1 .fl{display:grid!important;grid-template-columns:auto 1fr;gap:8px}
+#c1 .fl #mon{width:auto;max-width:150px;font-size:13px;padding:9px 26px 9px 10px;text-overflow:ellipsis}
+#c1 .fl #q{min-width:0;font-size:14px;padding:9px 12px}
 </style>
 </head>
 <body>
@@ -1418,7 +1426,7 @@ function renderHist(){
   const keys=monthKeys(S.exp,S.inc);
   if(curMon===null||(curMon!=="all"&&!keys.includes(curMon)))curMon=keys.includes(tmk())?tmk():"all";
   const sel=$("mon");sel.textContent="";
-  sel.append(new Option("All time","all"));keys.forEach(k=>sel.append(new Option(mlabel(k),k)));sel.value=curMon;
+  sel.append(new Option("All time","all"));keys.forEach(k=>{const sh=(k==="0000")?"No date":new Date(+k.split("-")[0],+k.split("-")[1]-1,1).toLocaleDateString(undefined,{month:"short",year:"numeric"});sel.append(new Option(sh,k))});sel.value=curMon;sel.title=mlabel(curMon);
   const box=$("exp");box.textContent="";
   const list=sortedItems(S.exp,S.inc).filter(it=>matches(it.r,curMon,q,it.t==="e"));
   if(!list.length)box.append(mk("p",{className:"mute",textContent:(S.exp.length||S.inc.length)?"Nothing matches.":"No entries yet."}));
@@ -3361,7 +3369,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="159",APP_DATE="29 Nov 2026";
+const APP_VER="160",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
