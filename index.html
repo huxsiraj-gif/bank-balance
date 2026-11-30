@@ -1298,7 +1298,7 @@ function totals(){
   const tm=tmk(),spent=sum(S.exp),incd=sum(S.inc),up=sum(activeUp(S.up,tm));
   const bal=num(S.bank)+incd-spent,ab=bal-up,rb=ab+num(S.income);
   const msp=sum(S.exp.filter(r=>mkey(r.d)===tm));
-  const set=(id,v,box)=>{$(id).textContent=fmt(v);if(box)$(box).classList.toggle("neg",v<0)};
+  const set=(id,v,box)=>{$(id).textContent=fmt(v);$(id).dataset.v=v;if(box)$(box).classList.toggle("neg",v<0)};
   $("mlab").textContent="Spent this month"+(eday()>=29?"":" · "+rlabel(tm));
   set("spent",spent);set("incd",num(S.bank)+incd);set("bal",bal,"balBox");set("ab",ab,"abBox");set("rb",rb,"rbBox");
   set("upt",up);set("upt2",up);set("msp",msp);set("s1",spent);set("s2",up);set("bb",bal);set("br",rb);
@@ -3242,7 +3242,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="145",APP_DATE="29 Nov 2026";
+const APP_VER="146",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
@@ -3256,7 +3256,7 @@ window.introFx=function(){
   document.querySelectorAll(".card>.grid>.stat").forEach((c,i)=>c.style.setProperty("--j",i));
   document.body.classList.add("intro");
   ["bal","spent","incd","ab","rb","upt","msp","bb","br"].forEach((id,k)=>{
-    const el=$(id);if(!el)return;const txt=el.textContent.replace(/[^0-9.\-]/g,"");const v=parseFloat(txt);if(!isFinite(v)||v===0)return;
+    const el=$(id);if(!el)return;const v=parseFloat(el.dataset.v);if(!isFinite(v)||v===0)return;   /* real number from the data, not parsed from the formatted text (other phone languages use , for decimals) */
     const t0=performance.now()+250+k*40,D=1000;
     const step=now=>{
       if(now<t0){el.textContent=fmt(0);requestAnimationFrame(step);return}
