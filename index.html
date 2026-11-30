@@ -1007,7 +1007,6 @@ body,button,input,select,textarea{font-family:var(--ff)}
   <div class="thh"><div class="tr"><button class="ghost" id="thb" aria-label="Back to dashboard">‹ Back</button><h1 id="tht">Trip</h1><span></span></div>
     <small id="thd"></small><b id="thT"></b><em id="thi"></em><div id="thtime" style="display:none"></div></div>
   <div class="pages thp"><button id="fpopen" class="pg">💳 Card Transactions</button><button id="caopen" class="pg">💵 Daily Expenses</button><button id="tropen" class="pg wide">🧳 Trip Summary</button><button id="moopen" class="pg wide">🎬 Movies</button><button id="flopen" class="pg wide">✈️ Flight itinerary</button><button id="itopen" class="pg wide">🗺️ Travel itinerary</button></div>
-  <div class="card" id="wxcard" style="display:none"><h2 id="wxh">🌤 Weather</h2><div id="wxb"></div></div>
   <div class="card" id="cvcard">
     <h2>Currency converter</h2>
     <div class="seg cvs"><button id="cvlive" class="on">Live rates</button><button id="cvman">Manual rates</button></div>
@@ -1030,6 +1029,7 @@ body,button,input,select,textarea{font-family:var(--ff)}
     <p class="mute sm" id="ptnote"></p>
   </div>
   <p class="mute sm" style="text-align:center">Everything in these three pages shows only this trip.</p>
+  <div class="card" id="wxcard" style="display:none"><h2 id="wxh">🌤 Weather</h2><div id="wxb"></div></div>
 </div></div>
 <div id="fpv" hidden role="dialog" aria-modal="true" aria-label="Card transactions">
 <div class="wrap">
@@ -3633,7 +3633,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="181",APP_DATE="29 Nov 2026";
+const APP_VER="182",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
