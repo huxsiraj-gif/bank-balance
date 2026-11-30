@@ -818,6 +818,9 @@ body,button,input,select,textarea{font-family:var(--ff)}
 .wxr{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.wxr::-webkit-scrollbar{display:none}
 .wxd{flex:0 0 64px;text-align:center;padding:8px 4px;border-radius:14px;border:1px solid var(--line);background:var(--chip);display:flex;flex-direction:column;gap:2px}
 .wxd span{font-size:22px}.wxd b{font-size:15px}.wxd small{font-size:11px;color:var(--mute)}.wxd .wxp{color:var(--accent);min-height:13px}
+.flb{margin:12px 0;border:1px solid var(--line);border-radius:14px;padding:4px 12px;background:var(--chip)}
+.flb summary{cursor:pointer;font-weight:700;padding:10px 0}
+.fbr{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px dashed var(--line)}
 </style>
 </head>
 <body>
@@ -3306,9 +3309,27 @@ function flRender(){
     const lk=(txt,url)=>{const a=mk("a",{className:"itmap",href:url,target:"_blank",rel:"noopener noreferrer",textContent:txt});a.onclick=ev=>ev.stopPropagation();ac.append(a)};
     if(x.fc||x.fn)lk("🗺️ "+(x.fc||"From"),mp(flApName(x.fc,x.fn)));
     if(x.tc||x.tn)lk("🗺️ "+(x.tc||"To"),mp(flApName(x.tc,x.tn)));
-    if(x.no)lk("🔎 Flight status","https://www.google.com/search?q="+encodeURIComponent("flight "+x.no.replace(/\s/g,"")+(x.d1?" "+x.d1:"")));
+    const fno=x.no?x.no.replace(/\s/g,""):"";
+    if(fno){
+      lk("🔎 Status","https://www.google.com/search?q="+encodeURIComponent("flight "+fno+(x.d1?" "+x.d1:"")+" status"));
+      lk("📡 Flightradar24","https://www.flightradar24.com/data/flights/"+encodeURIComponent(fno.toLowerCase()));
+      lk("🛰️ FlightAware","https://www.flightaware.com/live/flight/"+encodeURIComponent(fno.toUpperCase()));
+    }
+    if(x.fc&&x.tc)lk("🗓️ Schedule "+x.fc+"→"+x.tc,"https://www.google.com/travel/flights?q="+encodeURIComponent("Flights from "+x.fc+" to "+x.tc+(x.d1?" on "+x.d1:"")));
     c.append(ac);c.onclick=()=>flEdit(x);L.append(c);
   });
+  const codes=[];fl.forEach(x=>[x.fc,x.tc].forEach(k=>{if(k&&/^[A-Za-z]{3}$/.test(k)&&!codes.includes(k.toUpperCase()))codes.push(k.toUpperCase())}));
+  if(codes.length){
+    const dt=mk("details",{className:"flb"});dt.append(mk("summary",{textContent:"🛬 Live airport boards (delays, gates, changes)"}));
+    codes.forEach(k=>{
+      const r=mk("div",{className:"fbr"});r.append(mk("b",{textContent:k+" · "+(flApName(k,"")||"airport")}));
+      const a=mk("div",{style:"display:flex;gap:6px;flex-wrap:wrap"});
+      [["🛫 Departures","departures"],["🛬 Arrivals","arrivals"]].forEach(z=>a.append(mk("a",{className:"itmap",href:"https://www.flightradar24.com/data/airports/"+k.toLowerCase()+"/"+z[1],target:"_blank",rel:"noopener noreferrer",textContent:z[0]})));
+      r.append(a);dt.append(r);
+    });
+    dt.append(mk("p",{className:"mute sm",textContent:"These open live boards on Flightradar24. Delays and schedule changes show there; check the airline app or your booking before you leave."}));
+    L.append(dt);
+  }
 }
 function flOpen(){$("flraw").hidden=true;$("flv").hidden=false;document.body.style.overflow="hidden";$("flv").scrollTop=0;$("flform").hidden=true;FLNEW=[];flRevRender();flSt("The ticket is read on your phone. Flight numbers, airports, dates and times are picked out for you to check.");flRender();try{history.replaceState(null,"","#flights")}catch(e){}}
 function flClose(){$("flv").hidden=true;document.body.style.overflow=""}
@@ -3633,7 +3654,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="182",APP_DATE="29 Nov 2026";
+const APP_VER="183",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
