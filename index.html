@@ -685,12 +685,12 @@ a.mmap svg{flex:none}a.mmap span{display:inline!important;opacity:1!important;fo
 </style>
 </head>
 <body>
-<div id="splash"><div class="lg"><img src="icon-512.png" alt=""></div><div class="tt">My Money &amp; Trips</div><div class="sb">Hussain Siraj</div><div class="bar"><i></i></div></div>
+<div id="splash"><div class="lg"><img src="logo.png" alt=""></div><div class="tt">My Money &amp; Trips</div><div class="bar"><i></i></div></div>
 <script>(function(){var t=Date.now();window.hideSplash=function(){var s=document.getElementById("splash");if(!s)return;var w=Math.max(0,1900-(Date.now()-t));setTimeout(function(){s.classList.add("out");try{window.introFx&&window.introFx()}catch(e){}setTimeout(function(){s.remove()},700)},w)};setTimeout(window.hideSplash,3500)})();</script>
 <div id="fsx" hidden></div>
 <div id="lock" hidden role="dialog" aria-modal="true" aria-label="Unlock My Money &amp; Trips">
   <div class="lk-wrap">
-    <img class="lk-logo" src="icon-512.png" alt="">
+    <img class="lk-logo" src="logo.png" alt="">
     <h1>Welcome back</h1>
     <p class="lk-sub" id="lksub">Enter your PIN to open My Money &amp; Trips</p>
     <button type="button" id="lkring" class="lk-ring" aria-label="Scan fingerprint"><svg class="fps" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg><svg class="chk" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></button>
@@ -919,7 +919,7 @@ a.mmap svg{flex:none}a.mmap span{display:inline!important;opacity:1!important;fo
   <p class="mute sm" style="text-align:center">This page is separate: nothing here changes your balance, expenses or income.</p>
 </div>
 </div>
-<div id="foot"><span id="who"></span><br><button id="ver" type="button" class="ghost" style="min-height:0;padding:4px 8px;font-size:12px;box-shadow:none;background:transparent" title="Tap to check for an update"></button></div>
+<div id="foot"><span id="who">Hussain Siraj | huxsiraj@gmail.com | 7652298</span><br><button id="ver" type="button" class="ghost" style="min-height:0;padding:4px 8px;font-size:12px;box-shadow:none;background:transparent" title="Tap to check for an update"></button></div>
 </div>
 </main>
 
@@ -3332,14 +3332,13 @@ $("lk").onclick=async()=>{
   lock()};
 
 function start(){
-  $("who").textContent="huxsiraj@gmail.com";
   $("setup").hidden=true;$("appwrap").hidden=false;
   const c=lsGet("cache");if(c){S=Object.assign(blank(),c);S.inc=c.inc||[];setClosed(null);render();totals()}
   load();
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="155",APP_DATE="29 Nov 2026";
+const APP_VER="156",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
