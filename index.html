@@ -636,25 +636,22 @@ a.mmap svg{flex:none}a.mmap span{display:inline!important;opacity:1!important;fo
 .card:not(.fs) .tg i{font-size:0;transform:none!important}
 .card:not(.fs) .tg i::before{content:"›";font-size:22px;font-style:normal;line-height:1}
 .card.fs #exp{max-height:none;overflow:visible}
-/* Expenses ahead: card rows */
-.ur{display:block!important;padding:12px!important;margin:0 0 10px!important;border:1px solid var(--line)!important;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02))}
-.ur .ut{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px}
-.ur .ut input{min-width:0;margin:0}
-.ur .ut input:first-child{font-weight:700;font-size:16px}
-.ur .ut input[type=number]{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
-.ur .ub{display:flex;align-items:center;gap:8px;margin-top:10px}
-.ur .usp{flex:1}
-.ur .rp{font-size:13px;font-weight:700;padding:8px 12px;border-radius:999px;opacity:1;background:transparent;border:1px dashed var(--line);color:var(--mute)}
+/* Expenses ahead: list rows (like History) */
+.ur{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:12px 0!important;margin:0!important;border:0!important;border-bottom:1px solid var(--line)!important}
+.ur>:first-child{grid-column:auto!important}
+.ur .uav{grid-row:1/3;align-self:start;width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--chip);border:1px solid var(--line)}
+.ur .umid{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.ur .umid input,.ur .urt input{background:transparent!important;border:0!important;border-radius:8px;box-shadow:none!important;padding:2px 6px!important;margin:0 0 0 -6px;min-height:0;width:100%}
+.ur .umid input{font-weight:700;font-size:15.5px}
+.ur .urt{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ur .urt input{width:110px;text-align:right;font-weight:800;font-size:15.5px;font-variant-numeric:tabular-nums;margin:0 -6px 0 0}
+.ur .umid input:focus,.ur .urt input:focus{background:var(--chip)!important;outline:1px solid var(--accent)}
+.ur .rp{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;opacity:1;background:transparent;border:1px dashed var(--line);color:var(--mute);min-height:0;box-shadow:none}
 .ur .rp.on{background:var(--chip);border:1px solid var(--line);color:var(--accent)}
-.ur button.paid{padding:9px 16px;border-radius:999px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0}
-@media (prefers-color-scheme:dark){:where(:root:not([data-theme=light])) .ur button.paid{color:#04302d}}
-:where(:root[data-theme=dark]) .ur button.paid{color:#04302d}
-.ur .pd{padding:8px 12px;border-radius:999px;background:rgba(91,227,169,.14)}
-.ur .ub>button.ghost:last-child{width:36px;height:36px;padding:0;border-radius:12px;min-height:0;display:flex;align-items:center;justify-content:center;opacity:.7}
-#c2 .f{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--chip);display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px}
-#c2 .f #un{grid-column:1}#c2 .f #ua{grid-column:2;text-align:right}
-#c2 .f .ck,#c2 .f #uadd{grid-column:1/-1}
-#c2 .f #uadd::before{content:"＋ "}
+.ur .uact{display:flex;align-items:center;gap:6px}
+.ur button.paid{padding:0 14px;height:32px;min-height:0;line-height:1;border-radius:999px;font-weight:800;font-size:13px}
+.ur .pd{font-size:12.5px;padding:5px 10px;border-radius:999px;background:rgba(91,227,169,.14)}
+.ur .uact>button.ghost{width:30px;height:30px;padding:0;min-height:0;border-radius:10px;opacity:.65;display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
@@ -1429,20 +1426,21 @@ function renderUp(){
   const u=$("up");u.textContent="";const tm=tmk();
   S.up.forEach((r,i)=>{
     const paid=r.rep&&r.last===tm,d=mk("div",{className:"ur"});
-    const top=mk("div",{className:"ut"}),bot=mk("div",{className:"ub"});
-    top.append(inp(r.n,"","Name",v=>r.n=v),inp(r.a,"number","0.00",v=>r.a=v));
-    const rp=mk("button",{className:"ghost rp"+(r.rep?" on":""),textContent:r.rep?"🔁 Monthly":"Once",title:"Tap to switch between monthly and once"});
+    const av=mk("div",{className:"uav"+(r.rep?" rep":""),textContent:r.rep?"🔁":"🗓️"}),mid=mk("div",{className:"umid"}),rt=mk("div",{className:"urt"}),act=mk("div",{className:"uact"});
+    av.setAttribute("aria-hidden","true");
+    mid.append(inp(r.n,"","Name",v=>r.n=v));rt.append(inp(r.a,"number","0.00",v=>r.a=v));
+    const rp=mk("button",{className:"ghost rp"+(r.rep?" on":""),textContent:r.rep?"Monthly":"Once",title:"Tap to switch between monthly and once"});
     rp.onclick=()=>{r.rep=!r.rep;if(!r.rep)r.last="";renderUp();totals();persist()};
     let p;
     if(paid)p=mk("span",{className:"pd",textContent:"✓ Paid"});
-    else{p=mk("button",{className:"paid",textContent:"✓ Mark paid"});p.onclick=()=>{
+    else{p=mk("button",{className:"paid",textContent:"Paid"});p.onclick=()=>{
       const it={n:r.n,t:"",a:r.a,c:"Bills",d:todayISO(),id:uid()};S.exp.push(it);PEND.push(it);
       if(r.rep)r.last=tm;else S.up.splice(i,1);
       render();totals();persist();toast("Moved to Expenses")}}
     const x=mk("button",{className:"ghost",textContent:"✕",title:"Delete"});
     x.onclick=()=>{const gone=S.up.splice(i,1)[0];renderUp();totals();persist();
       toast("Removed "+(gone.n||"item"),()=>{S.up.splice(i,0,gone);renderUp();totals();persist()})};
-    bot.append(rp,mk("span",{className:"usp"}),p,x);d.append(top,bot);u.append(d);
+    mid.append(rp);act.append(p,x);rt.append(act);d.append(av,mid,rt);u.append(d);
   });
 }
 function render(){
@@ -3312,7 +3310,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="151",APP_DATE="29 Nov 2026";
+const APP_VER="152",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
