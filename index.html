@@ -624,11 +624,24 @@ a.mmap svg{flex:none}a.mmap span{display:inline!important;opacity:1!important;fo
 .h.hv2.tap .ha::after{content:none}
 .hv2 .hdel{width:34px;height:34px;min-height:0;padding:0;border-radius:11px;font-size:15px;opacity:.6;display:flex;align-items:center;justify-content:center}
 .hv2 .hdel.sure{width:auto;padding:0 8px;font-size:12px;opacity:1;grid-column:auto}
+/* full-screen section pages */
+.card.fs{position:fixed;inset:0;z-index:25;margin:0!important;border-radius:0!important;border:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 14px calc(48px + env(safe-area-inset-bottom,0px));animation:fs-in .3s cubic-bezier(.2,.9,.3,1)!important}
+@keyframes fs-in{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.card.fs>h2.tg{position:sticky;top:0;z-index:3;margin:0 -14px 14px!important;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 14px;background:linear-gradient(135deg,#0b8f86,#064a49);color:#fff;border-radius:0 0 24px 24px;display:flex;align-items:center;gap:10px;font-size:18px;letter-spacing:0;text-transform:none;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.card.fs>h2.tg>span:first-of-type i{display:none}
+.card.fs>h2.tg .sum{margin-left:auto;font-size:13px;opacity:.92;color:#fff}
+.fsback{flex:none;background:rgba(255,255,255,.18)!important;color:#fff!important;border:0;border-radius:14px;padding:9px 13px;font-weight:700;font-size:14px;min-height:0;box-shadow:none!important}
+.fsback:active{background:rgba(255,255,255,.3)!important}
+.card:not(.fs)>.tg{cursor:pointer}
+.card:not(.fs) .tg i{font-size:0;transform:none!important}
+.card:not(.fs) .tg i::before{content:"›";font-size:22px;font-style:normal;line-height:1}
+.card.fs #exp{max-height:none;overflow:visible}
 </style>
 </head>
 <body>
 <div id="splash"><div class="lg"><img src="icon-512.png" alt=""></div><div class="tt">My Money &amp; Trips</div><div class="sb">Hussain Siraj</div><div class="bar"><i></i></div></div>
 <script>(function(){var t=Date.now();window.hideSplash=function(){var s=document.getElementById("splash");if(!s)return;var w=Math.max(0,1900-(Date.now()-t));setTimeout(function(){s.classList.add("out");try{window.introFx&&window.introFx()}catch(e){}setTimeout(function(){s.remove()},700)},w)};setTimeout(window.hideSplash,3500)})();</script>
+<div id="fsx" hidden></div>
 <div id="lock" hidden role="dialog" aria-modal="true" aria-label="Unlock My Money &amp; Trips">
   <div class="lk-wrap">
     <img class="lk-logo" src="icon-512.png" alt="">
@@ -1420,8 +1433,24 @@ function render(){
   $("sdn").textContent="Current month: "+mlabel(tmk())+(eday()>=29?"":". It starts the day after the previous month ended.");
   applyClosed();
 }
-function applyClosed(){const c=S.closed||{};KEYS.forEach(k=>$(k).classList.toggle("closed",!!c[k]))}
-document.querySelectorAll(".tg:not(.tg2)").forEach(h=>h.addEventListener("click",()=>{S.closed=S.closed||{};const k=h.dataset.k;S.closed[k]=!S.closed[k];applyClosed()}));
+function applyClosed(){const c=S.closed||{};KEYS.forEach(k=>{const e=$(k);if(!e.classList.contains("fs"))e.classList.toggle("closed",!!c[k])})}
+/* Tap a section title (History, Settings…): it opens as a full-screen page with a Back button. */
+function fsOpen(card){
+  if(!card||card.classList.contains("fs"))return;
+  const k=card.id;S.closed=S.closed||{};S.closed[k]=false;
+  card.classList.remove("closed");card.classList.add("fs");
+  const h=card.querySelector(":scope>h2.tg");
+  if(h&&!h.querySelector(".fsback")){const b=document.createElement("button");b.type="button";b.className="fsback";b.textContent="‹ Back";b.setAttribute("aria-label","Back");b.onclick=ev=>{ev.stopPropagation();fsClose()};h.prepend(b)}
+  card.scrollTop=0;document.body.style.overflow="hidden";$("fsx").hidden=false;
+}
+function fsClose(){
+  const card=document.querySelector(".card.fs");
+  if(card){card.classList.remove("fs");card.classList.add("closed");S.closed=S.closed||{};S.closed[card.id]=true;const b=card.querySelector(".fsback");if(b)b.remove()}
+  $("fsx").hidden=true;
+  if(!document.querySelector("#mv:not([hidden]),#ed:not([hidden]),#dt:not([hidden])"))document.body.style.overflow="";
+}
+document.querySelectorAll(".tg:not(.tg2)").forEach(h=>h.addEventListener("click",()=>fsOpen(h.parentElement)));
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&$("ed").hidden&&$("dt").hidden&&$("mv").hidden)fsClose()});
 $("mon").onchange=e=>{curMon=e.target.value;renderHist();renderChart()};
 $("q").oninput=e=>{q=e.target.value.trim().toLowerCase();renderHist()};
 $("bank").oninput=e=>{S.bank=e.target.value;totals();persist()};
@@ -3191,7 +3220,7 @@ function thClose(){$("thub").hidden=true;document.body.style.overflow=""}
 $("thb").onclick=thClose;$("thub").addEventListener("keydown",ev=>{if(ev.key==="Escape"&&$("fpv").hidden&&$("cav").hidden&&$("trv").hidden&&$("mov").hidden&&$("itv").hidden&&$("flv").hidden)thClose()});
 dtRender();
 /* ---------- phone Back button / swipe: close the open page or sheet instead of leaving the app ---------- */
-const NAVO=[["mv",()=>mvClose()],["ed",()=>closeEdit()],["tsh",()=>tpClose()],["dt",()=>closeDetail()],["cav",()=>caClose()],["fpv",()=>fpClose()],["trv",()=>trClose()],["mov",()=>moClose()],["smv",()=>smClose()],["qv",()=>setTab("")],["itv",()=>itClose()],["flv",()=>flClose()],["thub",()=>thClose()]];
+const NAVO=[["mv",()=>mvClose()],["ed",()=>closeEdit()],["tsh",()=>tpClose()],["dt",()=>closeDetail()],["cav",()=>caClose()],["fpv",()=>fpClose()],["trv",()=>trClose()],["mov",()=>moClose()],["smv",()=>smClose()],["qv",()=>setTab("")],["itv",()=>itClose()],["flv",()=>flClose()],["thub",()=>thClose()],["fsx",()=>fsClose()]];
 let NAVD=0,NAVSKIP=0;
 function navOpenCount(){return NAVO.filter(o=>$(o[0])&&!$(o[0]).hidden).length}
 function navSync(){
@@ -3263,7 +3292,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="149",APP_DATE="29 Nov 2026";
+const APP_VER="150",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
