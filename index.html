@@ -803,6 +803,12 @@ body,button,input,select,textarea{font-family:var(--ff)}
 .fnt button{flex:1 1 40%;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 6px;font-weight:600;box-shadow:none}
 .fnt button.on{background:var(--accent);color:#fff;border-color:transparent}
 .fnt button[data-fn=poppins]{font-family:"Poppins",sans-serif}.fnt button[data-fn=dmsans]{font-family:"DM Sans",sans-serif}.fnt button[data-fn=inter]{font-family:"Inter",sans-serif}.fnt button[data-fn=system]{font-family:system-ui,sans-serif}
+#tparc{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:4px 12px;background:var(--chip)}
+#tparc summary{cursor:pointer;font-weight:700;padding:10px 0;list-style:none}
+#tparc summary::-webkit-details-marker{display:none}
+#tparc summary::after{content:"›";float:right;transition:transform .2s}
+#tparc[open] summary::after{transform:rotate(90deg)}
+#tparc .tpr .act{display:flex;gap:6px}
 </style>
 </head>
 <body>
@@ -964,6 +970,7 @@ body,button,input,select,textarea{font-family:var(--ff)}
   <div class="sset" id="tripset"><h3><span class="ico">🧳</span>Trips</h3>
     <div id="tplist"></div>
     <button id="tpnew" class="ghost" style="width:100%;border:1px solid var(--line);margin-top:6px">＋ Create trip</button>
+    <details id="tparc" hidden><summary>🗄 Archived trips <span id="tarcn"></span></summary><div id="tparcl"></div><p class="hint">A trip is archived automatically one day after its end date and then hidden from the main page. Tap Open to view it, or Restore to bring it back.</p></details>
     <p class="mute sm" id="tpnote">Create a trip with the country, dates and the cash you take. That cash becomes the trip's cash budget; card payments are tracked separately.</p>
   </div>
   <div class="sset"><h3><span class="ico">🎨</span>Appearance</h3>
@@ -2501,10 +2508,31 @@ function tpBudgetMvr(t){                       // value of the opening cash in M
   const lc=tripCur(t),mu=caMvrUsd(),rt=caRateEff(lc,CA.filter(x=>inTrip(t.id?t:null,x.d))).v,c=t.cash||{};
   return (c.USD?num(c.USD.a)*mu:0)+(c[lc]&&rt>0?num(c[lc].a)*mu/rt:0);
 }
+function tripArchived(t){
+  const f=t.cash&&t.cash._arc;if(f===1||f==="1")return true;if(f===0||f==="0")return false;
+  if(!t.d2)return false;const x=new Date(t.d2+"T12:00:00");if(isNaN(x))return false;x.setDate(x.getDate()+1);
+  const lim=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+  return todayISO()>lim;
+}
+function tpSetArc(t,v){
+  t.cash=Object.assign({},t.cash||{},{_arc:v});TRIPS=TRIPS.map(x=>x.id===t.id?t:x);tpPush({k:"s",r:t});
+}
 function tpRender(){
   const L=$("tplist");if(!L)return;L.textContent="";
   const act=activeTrip();
-  TRIPS.slice().sort((a,b)=>String(b.d1||"").localeCompare(String(a.d1||""))).forEach(t=>{
+  const arcL=TRIPS.filter(tripArchived).sort((a,b)=>String(b.d2||"").localeCompare(String(a.d2||"")));
+  const AL=$("tparcl");if(AL){
+    AL.textContent="";$("tparc").hidden=!arcL.length;$("tarcn").textContent=arcL.length?"("+arcL.length+")":"";
+    arcL.forEach(t=>{
+      const row=mk("div",{className:"tpr"});row.tabIndex=0;row.setAttribute("role","button");
+      row.append(mk("div",{className:"n",textContent:"🗄 "+tripName(t)}));
+      const a=mk("div",{className:"act"}),ob=mk("button",{className:"ghost use",textContent:"Open ›"}),rb=mk("button",{className:"ghost use",textContent:"Restore"});
+      ob.onclick=ev=>{ev.stopPropagation();thOpen(t.id)};rb.onclick=ev=>{ev.stopPropagation();tpSetArc(t,0);toast("Restored – shown on the main page again")};
+      a.append(ob,rb);row.append(a,mk("div",{className:"m",textContent:dlabel(t.d1)+" → "+dlabel(t.d2)+" · cash: "+tpCashText(t)}));
+      row.onclick=()=>tpOpen(t);row.onkeydown=ev=>{if(ev.key==="Enter")tpOpen(t)};AL.append(row);
+    });
+  }
+  TRIPS.filter(t=>!tripArchived(t)).sort((a,b)=>String(b.d1||"").localeCompare(String(a.d1||""))).forEach(t=>{
     const row=mk("div",{className:"tpr"});row.tabIndex=0;row.setAttribute("role","button");
     row.append(mk("div",{className:"n",textContent:"🧳 "+tripName(t)}));
     const a=mk("div",{className:"act"}),ob=mk("button",{className:"ghost use",textContent:"Open ›"});ob.onclick=ev=>{ev.stopPropagation();thOpen(t.id)};a.append(ob);
@@ -2512,7 +2540,7 @@ function tpRender(){
     row.onclick=()=>tpOpen(t);row.onkeydown=ev=>{if(ev.key==="Enter")tpOpen(t)};
     L.append(row);
   });
-  if(!TRIPS.length)L.append(mk("p",{className:"mute sm",textContent:"No trips yet."}));
+  if(!TRIPS.length)L.append(mk("p",{className:"mute sm",textContent:"No trips yet."}));else if(!TRIPS.some(t=>!tripArchived(t)))L.append(mk("p",{className:"mute sm",textContent:"No current trips. Finished trips are in the archive below."}));
   try{dtRender();thRender()}catch(e){}
 }
 async function tpFlush(){
@@ -2556,8 +2584,8 @@ function tpSave(){
   if(!d2){toast("Enter the arrival date");$("tpd2").focus();return}
   if(d2<d1){toast("Arrival date must be after the departure date");$("tpd2").focus();return}
   const lc=$("tpcu").value,prev=tpEdit&&tpEdit.cash||{},cash={_c:lc},amts={USD:num($("tpu").value)};amts[lc]=num($("tpl").value);
-  cash._city=$("tpcity").value.trim();if(prev._it)cash._it=prev._it;if(prev._fl)cash._fl=prev._fl;
-  Object.keys(prev).forEach(k=>{if(k!=="_c"&&k!=="_city"&&k!=="_it"&&k!=="_fl"&&k!=="USD"&&k!==lc&&prev[k]&&prev[k].id){CA=CA.filter(x=>x.id!==prev[k].id);caPush({k:"d",id:prev[k].id})}});
+  cash._city=$("tpcity").value.trim();if(prev._it)cash._it=prev._it;if(prev._fl)cash._fl=prev._fl;if(prev._arc!==undefined)cash._arc=prev._arc;
+  Object.keys(prev).forEach(k=>{if(k!=="_c"&&k!=="_city"&&k!=="_it"&&k!=="_fl"&&k!=="_arc"&&k!=="USD"&&k!==lc&&prev[k]&&prev[k].id){CA=CA.filter(x=>x.id!==prev[k].id);caPush({k:"d",id:prev[k].id})}});
   ["USD",lc].forEach(cur=>{
     const a=Math.round(amts[cur]*100)/100,pid=prev[cur]&&prev[cur].id,ex=pid?CA.find(x=>x.id===pid):null;
     if(a>0){
@@ -3261,14 +3289,15 @@ function dtRender(){
   const D=$("dtrips");if(!D)return;D.textContent="";
   D.append(mk("div",{className:"dtt",textContent:"Trips"}));
   const today=todayISO();
-  TRIPS.filter(isPinned).sort((a,b)=>String(b.d1).localeCompare(String(a.d1))).forEach(t=>{
+  const live=TRIPS.filter(t=>!tripArchived(t));
+  live.filter(isPinned).sort((a,b)=>String(b.d1).localeCompare(String(a.d1))).forEach(t=>{
     const X=trCalc(t),b=mk("button",{className:"pg"});
     b.append(mk("b",{textContent:"🧳 "+tripName(t)}),mk("span",{textContent:dlabel(t.d1)+" → "+dlabel(t.d2)+" · MVR "+fmt(Math.round(X.total*100)/100)+" spent"}),
       mk("i",{textContent:t.d2<today?"Finished ›":t.d1>today?"Upcoming ›":"In progress ›"}));
     b.onclick=()=>thOpen(t.id);D.append(b);
   });
-  if(!TRIPS.length)D.append(mk("p",{className:"mute sm",textContent:"No trips yet. Create one in Settings → Trips."}));
-  if(TRIPS.length>1){const ab=mk("button",{className:"pg",textContent:"All trips together"});ab.style.textAlign="center";ab.onclick=()=>thOpen("all");D.append(ab)}
+  if(!live.length)D.append(mk("p",{className:"mute sm",textContent:TRIPS.length?"No current trips. Finished trips are in Settings → Trips → Archived.":"No trips yet. Create one in Settings → Trips."}));
+  if(live.length>1){const ab=mk("button",{className:"pg",textContent:"All trips together"});ab.style.textAlign="center";ab.onclick=()=>thOpen("all");D.append(ab)}
   PGP=PGP.filter(k=>{const id=k.split("|")[1];if(!PGN[k.split("|")[0]])return false;return id==="all"||TRIPS.some(t=>t.id===id)});
   if(PGP.length)D.append(mk("div",{className:"dtt",textContent:"Pinned",style:"margin-top:6px"}));
   PGP.forEach(k=>{
@@ -3506,7 +3535,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="177",APP_DATE="29 Nov 2026";
+const APP_VER="178",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
