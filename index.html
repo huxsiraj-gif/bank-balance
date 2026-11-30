@@ -652,6 +652,32 @@ a.mmap svg{flex:none}a.mmap span{display:inline!important;opacity:1!important;fo
 .ur button.paid{padding:0 14px;height:32px;min-height:0;line-height:1;border-radius:999px;font-weight:800;font-size:13px}
 .ur .pd{font-size:12.5px;padding:5px 10px;border-radius:999px;background:rgba(91,227,169,.14)}
 .ur .uact>button.ghost{width:30px;height:30px;padding:0;min-height:0;border-radius:10px;opacity:.65;display:flex;align-items:center;justify-content:center}
+/* Expenses ahead: one line per item */
+.ur{grid-template-columns:36px minmax(0,1fr) 78px auto!important;gap:6px!important;padding:9px 0!important}
+.ur .uav{grid-row:auto!important;align-self:center;width:36px;height:36px;min-height:0;padding:0;border-radius:12px;font-size:17px;font-weight:800;color:var(--mute);opacity:1;display:flex;align-items:center;justify-content:center;background:transparent;border:1px dashed var(--line)}
+.ur .uav.on{background:var(--chip);border:1px solid var(--line);color:var(--accent)}
+.ur .umid{display:block}
+.ur .urt{display:block}
+.ur .umid input{font-size:14.5px}
+.ur .urt input{width:100%;font-size:14.5px;margin:0}
+.ur .uact{gap:4px}
+.ur button.paid{padding:0 11px;height:30px;font-size:12.5px}
+.ur .pd{font-size:11.5px;padding:5px 8px;white-space:nowrap}
+.ur .uact>button.ghost{width:26px;height:30px;border-radius:9px}
+/* Expenses ahead: clean view */
+.ur{grid-template-columns:28px minmax(0,1fr) 74px auto!important;padding:11px 0!important;border-bottom:1px solid var(--line)!important}
+.ur .uav{width:28px!important;height:30px!important;border:0!important;background:transparent!important;font-size:17px!important;opacity:.28;filter:grayscale(1)}
+.ur .uav.on{opacity:1;filter:none}
+.ur .umid input,.ur .urt input{font-size:15px!important}
+.ur .urt input{font-weight:700!important}
+.ur .uact>button.ghost{opacity:.45;background:transparent!important;border:0!important}
+.ur button.paid{background:transparent!important;border:1px solid var(--accent)!important;color:var(--accent)!important}
+.ur .pd{background:transparent!important;color:var(--good)}
+#c2 .f{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:8px;margin-top:16px}
+#c2 .f #un{grid-column:1;margin:0}#c2 .f #ua{grid-column:2;margin:0;text-align:right}
+#c2 .f .ck{grid-column:1;margin:0;font-size:13px;color:var(--mute)}
+#c2 .f #uadd{grid-column:2;margin:0;min-height:40px;padding:0 8px;border-radius:14px;white-space:nowrap;font-size:14px}
+#c2 .tot{margin-top:14px}
 </style>
 </head>
 <body>
@@ -1426,10 +1452,9 @@ function renderUp(){
   const u=$("up");u.textContent="";const tm=tmk();
   S.up.forEach((r,i)=>{
     const paid=r.rep&&r.last===tm,d=mk("div",{className:"ur"});
-    const av=mk("div",{className:"uav"+(r.rep?" rep":""),textContent:r.rep?"🔁":"🗓️"}),mid=mk("div",{className:"umid"}),rt=mk("div",{className:"urt"}),act=mk("div",{className:"uact"});
-    av.setAttribute("aria-hidden","true");
+    const mid=mk("div",{className:"umid"}),rt=mk("div",{className:"urt"}),act=mk("div",{className:"uact"});
     mid.append(inp(r.n,"","Name",v=>r.n=v));rt.append(inp(r.a,"number","0.00",v=>r.a=v));
-    const rp=mk("button",{className:"ghost rp"+(r.rep?" on":""),textContent:r.rep?"Monthly":"Once",title:"Tap to switch between monthly and once"});
+    const rp=mk("button",{className:"ghost rp uav"+(r.rep?" on":""),textContent:"🔁",title:r.rep?"Repeats every month – tap to make it one time":"One time – tap to repeat every month"});rp.setAttribute("aria-label",r.rep?"Repeats monthly":"One time only");
     rp.onclick=()=>{r.rep=!r.rep;if(!r.rep)r.last="";renderUp();totals();persist()};
     let p;
     if(paid)p=mk("span",{className:"pd",textContent:"✓ Paid"});
@@ -1440,7 +1465,7 @@ function renderUp(){
     const x=mk("button",{className:"ghost",textContent:"✕",title:"Delete"});
     x.onclick=()=>{const gone=S.up.splice(i,1)[0];renderUp();totals();persist();
       toast("Removed "+(gone.n||"item"),()=>{S.up.splice(i,0,gone);renderUp();totals();persist()})};
-    mid.append(rp);act.append(p,x);rt.append(act);d.append(av,mid,rt);u.append(d);
+    act.append(p,x);d.append(rp,mid,rt,act);u.append(d);
   });
 }
 function render(){
@@ -3310,7 +3335,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="152",APP_DATE="29 Nov 2026";
+const APP_VER="153",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
