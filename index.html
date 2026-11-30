@@ -51,7 +51,7 @@ button.paid{background:var(--chip);color:var(--accent);font-size:13px}
 .card:not(.closed)>.tg{margin-bottom:8px}
 .tg .sum{display:none;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none;font-size:15px;font-weight:600}
 .tg i{display:inline-block;font-style:normal;transition:transform .15s;margin-right:6px}
-.card.closed>:not(h2){display:none}
+.card.closed>:not(h2){display:none!important}
 .card.closed>#st{display:none}
 .card.closed .tg .sum{display:inline}
 #c3 .sum{display:none!important}
@@ -3335,7 +3335,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="153",APP_DATE="29 Nov 2026";
+const APP_VER="154",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
