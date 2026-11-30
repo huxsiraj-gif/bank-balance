@@ -872,7 +872,7 @@ body.intro #bal{animation:none}
   <div class="card">
     <textarea id="smt" placeholder="Paste one or more bank SMS here (leave a blank line between messages)"></textarea>
     <div class="sb" style="display:flex;gap:8px;margin-top:8px"><button id="smpaste" class="ghost" style="flex:1">📋 Paste &amp; read</button><button id="smread" style="flex:1">Read messages</button></div>
-    <p class="mute sm">Tip: in Messages, long-press the bank SMS and tap <b>Copy</b>, then open this window. The copied SMS is read automatically, or tap <b>Paste &amp; read</b>. (Some phones also list this app under Share.)</p>
+    <p class="mute sm">Tip: in Messages, long-press the bank SMS and tap <b>Copy</b>, then open this window. The copied SMS is also read automatically when you switch back to the app. Or tap <b>Paste &amp; read</b>. (Some phones also list this app under Share.)</p>
   </div>
   <div id="smlist"></div>
   <div class="card" id="smhc" style="display:none"><h2>Already handled</h2><div id="smh" class="mute sm"></div><button id="smclr" class="ghost" style="width:100%;margin-top:8px">Clear handled list</button></div>
@@ -2594,6 +2594,15 @@ function smSave(it){
 function smOpen(t){$("smv").hidden=false;document.body.style.overflow="hidden";$("smv").scrollTop=0;if(t)$("smt").value=t;smRender();if(t)smRead()}
 $("smv").addEventListener("click",e=>{if(e.target===$("smv"))$("smb").click()});
 function smClose(){$("smv").hidden=true;document.body.style.overflow=""}
+/* when you come back to the app after copying a bank SMS, open the Bank SMS window with it already read */
+let smBusy=false;
+async function smAuto(){
+  if(smBusy||document.hidden||!$("lock").hidden||!$("smv").hidden)return;smBusy=true;
+  try{const t=await navigator.clipboard.readText();
+    if(t&&t.length<3000&&/(MVR|MRF|Rf|USD|LKR|debited|credited|purchase|transaction|txn|card)/i.test(t)&&/\d/.test(t)&&t!==lsGet("smlastclip")){lsSet("smlastclip",t);smOpen();$("smt").value=t;smRead();toast("Read the copied bank SMS")}
+  }catch(e){}
+  smBusy=false}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(smAuto,500)});
 $("smopen").onclick=async()=>{smOpen();
   /* if a bank SMS was just copied, pick it up straight away (the phone may ask once to allow clipboard access) */
   try{const t=await navigator.clipboard.readText();
@@ -3189,7 +3198,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="135",APP_DATE="29 Nov 2026";
+const APP_VER="136",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=async()=>{toast("Checking for updates…");try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}setTimeout(()=>location.reload(),1200)};
