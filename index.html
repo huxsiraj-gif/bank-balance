@@ -611,6 +611,19 @@ a.mmap svg{flex:none}a.mmap span{display:inline!important;opacity:1!important;fo
 #rf:active{transform:scale(.97)}
 #rf.spin{animation:rfpulse .9s ease-in-out infinite;pointer-events:none}
 @keyframes rfpulse{50%{opacity:.45}}
+/* history rows: avatar · name/meta · amount/date · delete */
+.h.hv2{display:grid;grid-template-columns:40px minmax(0,1fr) auto 34px;align-items:center;gap:10px;padding:11px 0}
+.hv2 .hav{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--chip);border:1px solid var(--line)}
+.hv2 .hav.in{background:rgba(91,227,169,.12)}
+.hv2 .hn{min-width:0}
+.hv2 .hnm{display:block;font-weight:700;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hv2 .hn small{display:block;margin-top:2px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hv2 .hr{text-align:right;min-width:0}
+.hv2 .hr .ha{font-size:15px;font-weight:800}
+.hv2 .hr small{display:block;margin-top:2px;font-size:11.5px;color:var(--mute);white-space:nowrap}
+.h.hv2.tap .ha::after{content:none}
+.hv2 .hdel{width:34px;height:34px;min-height:0;padding:0;border-radius:11px;font-size:15px;opacity:.6;display:flex;align-items:center;justify-content:center}
+.hv2 .hdel.sure{width:auto;padding:0 8px;font-size:12px;opacity:1;grid-column:auto}
 </style>
 </head>
 <body>
@@ -1327,13 +1340,16 @@ function renderHist(){
   const box=$("exp");box.textContent="";
   const list=sortedItems(S.exp,S.inc).filter(it=>matches(it.r,curMon,q,it.t==="e"));
   if(!list.length)box.append(mk("p",{className:"mute",textContent:(S.exp.length||S.inc.length)?"Nothing matches.":"No entries yet."}));
+  const CIC={Bills:"🧾",Food:"🍽️",Shop:"🛍️",Hotel:"🏨",Transport:"🚕",Fuel:"⛽",Health:"💊",Withdrawal:"🏧",Transfer:"🔁",Foreign:"🌍",Other:"🧩"};
   list.forEach(it=>{
-    const r=it.r,d=mk("div",{className:"h"}),l=mk("div",{className:"hn"}),meta=mk("small");
-    l.append(mk("span",{textContent:r.n||"(no name)"}));
-    meta.append(mk("em",{className:"chip"+(it.t==="i"?" in":""),textContent:it.t==="i"?"Income":catOf(r)}));
-    meta.append(document.createTextNode([r.t,(r.cur?fmt(num(r.o))+" "+r.cur+" @ "+r.r:""),dlabel(r.d)].filter(Boolean).join(" · ")));
+    const r=it.r,inc=it.t==="i",cat=inc?"Income":catOf(r),d=mk("div",{className:"h hv2"});
+    const av=mk("div",{className:"hav"+(inc?" in":""),textContent:inc?"💰":(CIC[cat]||"🧩")});av.setAttribute("aria-hidden","true");
+    const l=mk("div",{className:"hn"}),meta=mk("small");
+    l.append(mk("span",{className:"hnm",textContent:r.n||"(no name)"}));
+    meta.textContent=[cat,(r.t&&String(r.t).toLowerCase()!==cat.toLowerCase()?r.t:""),(r.cur?fmt(num(r.o))+" "+r.cur+" @ "+r.r:"")].filter(Boolean).join(" · ");
     l.append(meta);
-    d.append(l,mk("div",{className:"ha"+(it.t==="i"?" in":""),textContent:(it.t==="i"?"+":"−")+fmt(num(r.a))}),rowDel(it.t,r));
+    const rt=mk("div",{className:"hr"});rt.append(mk("div",{className:"ha"+(inc?" in":""),textContent:(inc?"+":"−")+fmt(num(r.a))}),mk("small",{textContent:dlabel(r.d)}));
+    d.append(av,l,rt,rowDel(it.t,r));
     d.classList.add("tap");d.tabIndex=0;d.setAttribute("role","button");d.onclick=()=>openEdit(it.t,r);d.onkeydown=ev=>{if(ev.key==="Enter")openEdit(it.t,r)};
     box.append(d);
   });
@@ -3247,7 +3263,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="148",APP_DATE="29 Nov 2026";
+const APP_VER="149",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
