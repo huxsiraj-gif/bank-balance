@@ -3325,6 +3325,7 @@ function flRender(){
       const r=mk("div",{className:"fbr"});r.append(mk("b",{textContent:k+" · "+(flApName(k,"")||"airport")}));
       const a=mk("div",{style:"display:flex;gap:6px;flex-wrap:wrap"});
       [["🛫 Departures","departures"],["🛬 Arrivals","arrivals"]].forEach(z=>a.append(mk("a",{className:"itmap",href:"https://www.flightradar24.com/data/airports/"+k.toLowerCase()+"/"+z[1],target:"_blank",rel:"noopener noreferrer",textContent:z[0]})));
+      if(k==="CMB")[["🏛️ Official departures (airport.lk)","https://www.airport.lk/flight_info/departure"],["🏛️ Official arrivals (airport.lk)","https://www.airport.lk/flight_info/arrival"]].forEach(z=>a.prepend(mk("a",{className:"itmap",href:z[1],target:"_blank",rel:"noopener noreferrer",textContent:z[0]})));
       r.append(a);dt.append(r);
     });
     dt.append(mk("p",{className:"mute sm",textContent:"These open live boards on Flightradar24. Delays and schedule changes show there; check the airline app or your booking before you leave."}));
@@ -3654,7 +3655,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="183",APP_DATE="29 Nov 2026";
+const APP_VER="184",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
