@@ -809,6 +809,7 @@ body,button,input,select,textarea{font-family:var(--ff)}
 #tparc summary::after{content:"›";float:right;transition:transform .2s}
 #tparc[open] summary::after{transform:rotate(90deg)}
 #tparc .tpr .act{display:flex;gap:6px}
+#tpdel.locked{opacity:.65;border-style:dashed}
 </style>
 </head>
 <body>
@@ -2568,7 +2569,7 @@ function tpOpen(t){
   $("tpt").textContent=t?"Edit trip":"Create trip";
   $("tpc").value=t?t.c:"";$("tpcity").value=t&&t.cash&&t.cash._city||"";delete $("tpcity").dataset.u;$("tpd1").value=t?t.d1||"":"";$("tpd2").value=t?t.d2||"":"";
   const c=(t&&t.cash)||{},lc=t?tripCur(t):"LKR";tpCurSet(lc);$("tpu").value=c.USD?c.USD.a:"";$("tpl").value=c[lc]?c[lc].a:"";
-  const b=$("tpdel");b.style.display=t?"":"none";b.textContent="Delete trip";b.classList.remove("sure");
+  const b=$("tpdel");b.style.display=t?"":"none";b.textContent="Delete trip";b.classList.remove("sure");b.classList.remove("locked");if(t)tpDelNote();
   tpBud();tpCitySugg();$("tsh").hidden=false;
 }
 function tpCurSet(c){const e=$("tpcu");if(!e.options.length)CURLIST.forEach(x=>e.append(mk("option",{value:x,textContent:x})));if(!CURLIST.includes(c)){e.append(mk("option",{value:c,textContent:c}))}e.value=c;$("tpll").textContent=c}
@@ -2601,8 +2602,23 @@ function tpSave(){
   try{localStorage.setItem("tripact",t.id)}catch(e){}
   tpPush({k:"s",r:t});tpClose();trRender();toast(tpEdit?"Trip updated":"Trip created – cash added to Daily Expenses");
 }
+function tripTx(t){
+  const f=FP.filter(r=>inTrip(t,r.d)),c=CA.filter(r=>inTrip(t,r.d)&&!tpLinked(r.id));
+  return {card:f.length,cash:c.length,n:f.length+c.length};
+}
+function tpDelNote(){
+  const b=$("tpdel");if(!tpEdit){return}
+  const X=tripTx(tpEdit);b.classList.toggle("locked",X.n>0);
+  b.textContent=X.n?"Delete trip (delete its "+X.n+" transaction"+(X.n>1?"s":"")+" first)":"Delete trip";
+}
 function tpDelete(){
   if(!tpEdit)return;
+  const X=tripTx(tpEdit);
+  if(X.n>0){
+    tpSure=false;$("tpdel").classList.remove("sure");tpDelNote();
+    toast("Can't delete yet: "+tripName(tpEdit)+" still has "+[X.card?X.card+" card payment"+(X.card>1?"s":""):"",X.cash?X.cash+" cash entr"+(X.cash>1?"ies":"y"):""].filter(Boolean).join(" and ")+". Delete them first (Expense-Foreign / Daily Expenses).");
+    return;
+  }
   if(!tpSure){tpSure=true;const b=$("tpdel");b.textContent="Tap again to delete";b.classList.add("sure");return}
   const t=tpEdit;TRIPS=TRIPS.filter(x=>x.id!==t.id);tpPush({k:"d",id:t.id});tpClose();trRender();toast("Trip deleted – its cash entries stay in Daily Expenses");
 }
@@ -3535,7 +3551,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="178",APP_DATE="29 Nov 2026";
+const APP_VER="179",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
