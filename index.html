@@ -737,6 +737,10 @@ body.intro #bal{animation:none}
       <div><label for="bud2">Monthly spending budget</label><input id="bud2" type="number" step="0.01" inputmode="decimal"><p class="hint">Set 0 to turn the budget off.</p></div>
       <div><label for="eday">Month ends on day</label><input id="eday" type="number" min="1" max="31" step="1" inputmode="numeric"><p class="hint">1–28, or 31 for the calendar month.</p></div>
     </div>
+    <div id="mrw" style="margin-top:10px"><label for="mra">Expected income received?</label>
+      <div style="display:flex;gap:8px;align-items:center"><input id="mra" type="number" step="0.01" inputmode="decimal" placeholder="Amount received" style="flex:1"><input id="mrn" type="text" placeholder="Name (optional)" style="flex:1"></div>
+      <button id="mrb" class="w" style="margin-top:8px">✓ Mark as received</button>
+      <p class="hint">Adds it as an income entry (today) and takes it off “Income still expected”. Leave the amount empty to use all of it.</p></div>
     <p class="mute sm" id="sdn"></p>
   </div>
   <div class="sset" id="tripset"><h3>🧳 Trips</h3>
@@ -1359,6 +1363,16 @@ $("mon").onchange=e=>{curMon=e.target.value;renderHist();renderChart()};
 $("q").oninput=e=>{q=e.target.value.trim().toLowerCase();renderHist()};
 $("bank").oninput=e=>{S.bank=e.target.value;totals();persist()};
 $("inc").oninput=e=>{S.income=e.target.value;totals();persist()};
+$("mrb").onclick=()=>{
+  const exp=num(S.income);let a=$("mra").value.trim()===""?exp:num($("mra").value);
+  if(!(a>0)){toast("No expected income to mark");return}
+  if(a>exp+0.004&&exp>0&&!confirm("That is more than the expected "+fmt(exp)+". Add it anyway?"))return;
+  const it={n:$("mrn").value.trim()||"Expected income",a:String(a),d:todayISO(),id:uid()};
+  S.inc.push(it);PENDI.push(it);
+  const left=Math.max(0,Math.round((exp-a)*100)/100);S.income=String(left);$("inc").value=left;
+  $("mra").value="";$("mrn").value="";
+  render();totals();persist();toast("Marked as received: "+fmt(a));
+};
 $("bud2").oninput=e=>{S.budget=e.target.value;totals();persist()};
 $("eday").oninput=e=>{const v=parseInt(e.target.value,10);if(v>=1&&v<=31){S.end=v;curMon=null;render();totals();persist()}};
 $("eday").onchange=e=>{e.target.value=eday()};
@@ -3171,7 +3185,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="133",APP_DATE="29 Nov 2026";
+const APP_VER="134",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=async()=>{toast("Checking for updates…");try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}setTimeout(()=>location.reload(),1200)};
