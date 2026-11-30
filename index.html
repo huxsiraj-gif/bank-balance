@@ -682,6 +682,8 @@ a.mmap svg{flex:none}a.mmap span{display:inline!important;opacity:1!important;fo
 #thtg svg{display:block}
 #thtg.spin svg{animation:thspin .5s cubic-bezier(.2,.9,.3,1)}
 @keyframes thspin{from{transform:rotate(-90deg) scale(.5);opacity:0}to{transform:none;opacity:1}}
+/* all trip pages share the same teal header */
+.trh,#itv .trh,#flv .trh,#mov .trh,.fph,.cah,.thh{background:linear-gradient(135deg,#0b8f86,#064a49)!important;box-shadow:0 8px 22px rgba(0,0,0,.22)!important}
 </style>
 </head>
 <body>
@@ -3338,7 +3340,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="157",APP_DATE="29 Nov 2026";
+const APP_VER="158",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
