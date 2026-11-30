@@ -2623,7 +2623,7 @@ function isPinned(t){return true}
 const ITK={flight:"✈️",hotel:"🏨",transport:"🚕",food:"🍽️",act:"📍"};
 let ITID="",ITNEW=[],ITED=null,ITSURE=false;
 function itTrip(){const s=scopeTrip();if(s)return s;return TRIPS.find(t=>t.id===ITID)||TRIPS[0]||null}
-function itList(t){return t&&t.cash&&Array.isArray(t.cash._it)?t.cash._it:[]}
+function itList(t){const l=t&&t.cash&&Array.isArray(t.cash._it)?t.cash._it:[];l.forEach(x=>{if(x&&!x.id)x.id=uid()});return l}
 function itStore(t,list){t.cash=Object.assign({},t.cash||{},{_it:list});tpPush({k:"s",r:Object.assign({},t)})}
 function itMapUrl(it,t){
   let q=(it.pl||it.ti||"").trim();
@@ -2752,7 +2752,7 @@ function itSaveEd(){
   const v={d:$("itd").value,t:$("itt").value,k:$("itk").value,ti:$("itti").value.trim(),pl:$("itpl").value.trim(),n:$("itn").value.trim()};
   if(!v.d){toast("Pick a date");return}if(!v.ti){toast("Enter what it is");$("itti").focus();return}
   const L=itList(t).slice();
-  if(ITED&&ITED.id){const i=L.findIndex(x=>x.id===ITED.id);if(i>=0)L[i]=Object.assign({id:ITED.id},v)}else L.push(Object.assign({id:uid()},v));
+  if(ITED&&(ITED.id||L.includes(ITED))){let i=ITED.id?L.findIndex(x=>x.id===ITED.id):-1;if(i<0)i=L.indexOf(ITED);if(i>=0)L[i]=Object.assign({id:ITED.id||L[i].id||uid()},v);else L.push(Object.assign({id:uid()},v))}else L.push(Object.assign({id:uid()},v));
   itStore(t,L);$("iteda").hidden=true;ITED=null;itRender();toast("Saved");
 }
 function itRender(){
@@ -2800,7 +2800,7 @@ const FLAP={};FLAPL.forEach(a=>{FLAP[a[0]]=a[1]+", "+a[2]});
 const FLNO=new RegExp("\\b("+Object.keys(FLAIR).join("|")+")\\s?-?(\\d{2,4})\\b");
 const FLNO2=/flight\s*(?:no\.?|number|#)?\s*:?\s*([A-Z0-9]{2})\s?-?(\d{2,4})\b/i;
 let FLNEW=[],FLED=null,FLSURE=false;
-function flList(t){return t&&t.cash&&Array.isArray(t.cash._fl)?t.cash._fl:[]}
+function flList(t){const l=t&&t.cash&&Array.isArray(t.cash._fl)?t.cash._fl:[];l.forEach(x=>{if(x&&!x.id)x.id=uid()});return l}
 function flStore(t,list){t.cash=Object.assign({},t.cash||{},{_fl:list});tpPush({k:"s",r:Object.assign({},t)})}
 function flAll(ln,fn){const out=[];let x=ln,m;for(let i=0;i<4;i++){m=fn(x);if(!m)break;out.push(m);x=x.replace(m.m," ")}return out}
 function flParse(lines,t){
@@ -2902,7 +2902,7 @@ function flSaveEd(){
   if(!v.d1){toast("Enter the departure date");return}if(!v.fc&&!v.tc&&!v.no){toast("Enter the flight number or the airports");return}
   if(!v.d2)v.d2=v.d1;
   const L=flList(t).slice();
-  if(FLED&&FLED.id){const i=L.findIndex(x=>x.id===FLED.id);if(i>=0)L[i]=Object.assign({id:FLED.id},v)}else L.push(Object.assign({id:uid()},v));
+  if(FLED&&(FLED.id||L.includes(FLED))){let i=FLED.id?L.findIndex(x=>x.id===FLED.id):-1;if(i<0)i=L.indexOf(FLED);if(i>=0)L[i]=Object.assign({id:FLED.id||L[i].id||uid()},v);else L.push(Object.assign({id:uid()},v))}else L.push(Object.assign({id:uid()},v));
   flStore(t,L);$("flform").hidden=true;FLED=null;flRender();toast("Saved");
 }
 function flRender(){
@@ -3198,7 +3198,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="136",APP_DATE="29 Nov 2026";
+const APP_VER="137",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=async()=>{toast("Checking for updates…");try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}setTimeout(()=>location.reload(),1200)};
