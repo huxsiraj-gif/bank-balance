@@ -420,7 +420,7 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 .mfm .mt{display:flex;gap:8px;margin-top:5px;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}.mfm .mt b{flex:0 0 76px;opacity:.7;font-weight:600}
 .mbd{display:table;margin:4px 0 2px;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#2f9e5f;color:#fff;vertical-align:middle}
 .mbd.s{background:#7a2fd0}
-.mcin a{display:block;padding:8px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:14px}.mcin a:first-of-type{border-top:0}.mcin a span{display:block;font-size:12px;opacity:.7}
+.mcin .mrow,#monow .mrow{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line)}.mcin .mrow:first-of-type{border-top:0}.mcin .mrow>a:first-child{flex:1;border:0}#monow .mrow>a:first-child{flex:1}a.mmap{flex:none;display:block;border:1px solid var(--line)!important;border-radius:14px;padding:6px 11px;color:var(--accent);font-weight:700;font-size:13px;text-decoration:none}.mcin a{display:block;padding:8px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:14px}.mcin a:first-of-type{border-top:0}.mcin a span{display:block;font-size:12px;opacity:.7}
 #trv[hidden]{display:none}
 #trv::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(246,245,241,.45),rgba(246,245,241,.45)),url(bg.jpg) center/cover no-repeat}
 @media (prefers-color-scheme:dark){#trv::before{background:linear-gradient(rgba(6,18,19,.82),rgba(6,18,19,.82)),url(bg.jpg) center/cover no-repeat}}
@@ -2435,13 +2435,14 @@ const MOV_SOON=[
  {n:"Jumanji: Open World",s:"jumanji-open-world",d:"2026-12-25",l:"English",w:"Colombo cinemas (list not announced yet)",f:""}
 ];
 const MOV_CIN=[
- ["Scope Cinemas – Colombo City Centre","137 Sir James Pieris Mawatha, Colombo 2 · Gold Class, Dolby Atmos, 3D","https://fdfs.lk/theatres/scope-cinemas-colombo-city-centre"],
- ["Scope Cinemas – Havelock City Mall &amp; IMAX","Colombo 5 · IMAX with Laser, Dolby Atmos","https://fdfs.lk/theatres/scope-cinemas-havelock-city-mall"],
- ["Liberty by Scope Cinemas – Colpetty","Kollupitiya, Colombo 3","https://fdfs.lk/theatres/scope-cinemas-colpetty"],
- ["PVR Cinemas – One Galle Face","One Galle Face Mall, Colombo 1 · LUXE and PlayHouse screens","https://fdfs.lk/theatres/pvr-cinemas-one-galle-face"],
- ["Majestic Cineplex","Majestic City, Colombo 4","https://fdfs.lk/theatres/majestic-city"],
- ["Savoy 3D Dolby Atmos","Wellawatte, Colombo 6","https://fdfs.lk/theatres/savoy-3d-dolby-atmos-wellawatte"]
+ ["Scope Cinemas – Colombo City Centre","137 Sir James Pieris Mawatha, Colombo 2 · Gold Class, Dolby Atmos, 3D","https://fdfs.lk/theatres/scope-cinemas-colombo-city-centre","Scope Cinemas Colombo City Centre, 137 Sir James Pieris Mawatha, Colombo"],
+ ["Scope Cinemas – Havelock City Mall &amp; IMAX","Colombo 5 · IMAX with Laser, Dolby Atmos","https://fdfs.lk/theatres/scope-cinemas-havelock-city-mall","Scope Cinemas Havelock City Mall, Colombo 5"],
+ ["Liberty by Scope Cinemas – Colpetty","Kollupitiya, Colombo 3","https://fdfs.lk/theatres/scope-cinemas-colpetty","Liberty by Scope Cinemas Colpetty, Colombo 3"],
+ ["PVR Cinemas – One Galle Face","One Galle Face Mall, Colombo 1 · LUXE and PlayHouse screens","https://fdfs.lk/theatres/pvr-cinemas-one-galle-face","PVR Cinemas One Galle Face Mall, Colombo 1"],
+ ["Majestic Cineplex","Majestic City, Colombo 4","https://fdfs.lk/theatres/majestic-city","Majestic Cineplex, Majestic City, Colombo 4"],
+ ["Savoy 3D Dolby Atmos","Wellawatte, Colombo 6","https://fdfs.lk/theatres/savoy-3d-dolby-atmos-wellawatte","Savoy Cinema Wellawatte, Colombo 6"]
 ];
+const moMap=q=>mk("a",{href:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q),target:"_blank",rel:"noopener noreferrer",className:"mmap",textContent:"📍 Map",title:"Open in Google Maps"});
 function moRange(a,b){return b&&b!==a?dlabel(a)+" – "+dlabel(b):dlabel(a)}
 let MOALL=false;
 function moPoster(m){
@@ -2453,8 +2454,8 @@ function moPoster(m){
 }
 const MOV_KOCHI=[
  ["English movies in Kochi (District)","All English-language films now showing in Kochi, with cinemas and times","https://www.district.in/movies/english-movies-tickets-in-kochi"],
- ["PVR Lulu – Lulu Mall, Edappally","IMAX, 4DX, LUXE · Kochi's biggest multiplex","https://www.district.in/movies/pvr-lulu-lulu-international-shopping-mall-kochi-in-kochi-CD1022294"],
- ["Cinepolis Centre Square Mall","MG Road, Ernakulam","https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-in-kochi-CD122"],
+ ["PVR Lulu – Lulu Mall, Edappally","IMAX, 4DX, LUXE · Kochi's biggest multiplex","https://www.district.in/movies/pvr-lulu-lulu-international-shopping-mall-kochi-in-kochi-CD1022294","PVR Lulu Mall Edappally, Kochi"],
+ ["Cinepolis Centre Square Mall","MG Road, Ernakulam","https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-in-kochi-CD122","Cinepolis Centre Square Mall, MG Road, Kochi"],
  ["All movies in Kochi (District)","Every language, every cinema – pick the date of your trip","https://www.district.in/movies/kochi-movie-tickets"]
 ];
 function moOther(t,city){
@@ -2466,7 +2467,7 @@ function moOther(t,city){
   const W=$("monow");W.textContent="";
   const q=encodeURIComponent("english movies in "+(city||t.c)+" showtimes");
   const L=kochi?MOV_KOCHI:[["Movies in "+(city||t.c)+" – Google","Films, cinemas and showtimes near the trip city","https://www.google.com/search?q="+q]];
-  L.forEach(x=>{const a=mk("a",{href:x[2],target:"_blank",rel:"noopener noreferrer",className:"nwi"});a.append(mk("b",{textContent:x[0]+" ↗"}),mk("span",{textContent:x[1]}));W.append(a)});
+  L.forEach(x=>{const a=mk("a",{href:x[2],target:"_blank",rel:"noopener noreferrer",className:"nwi"});a.append(mk("b",{textContent:x[0]+" ↗"}),mk("span",{textContent:x[1]}));if(x[3]){const r=mk("div",{className:"mrow"});r.append(a,moMap(x[3]));W.append(r)}else W.append(a)});
   $("mosoonc").style.display="none";$("mocin").textContent="";$("mocin").parentElement.style.display="none";
   const e=$("mopin");if(e){const on=pgPinned("mo");e.classList.toggle("on",on);e.title=on?"Pinned – tap to unpin":"Pin to dashboard"}
 }
@@ -2506,7 +2507,7 @@ function moRender(){
   if(tw&&!nowOn){const b=mk("button",{className:"ghost",style:"width:100%;margin-top:8px",textContent:MOALL?"Hide films outside my trip dates":"Show current films ("+MOV_NOW.list.length+", until "+dlabel(MOV_NOW.to)+")"});b.onclick=()=>{MOALL=!MOALL;moRender()};W.append(b)}
   $("mosoonc").style.display="none";
   const C=$("mocin");C.textContent="";
-  MOV_CIN.forEach(x=>{const a=mk("a",{href:x[2],target:"_blank",rel:"noopener noreferrer"});a.innerHTML=x[0]+"<span>"+x[1]+"</span>";C.append(a)});
+  MOV_CIN.forEach(x=>{const r=mk("div",{className:"mrow"}),a=mk("a",{href:x[2],target:"_blank",rel:"noopener noreferrer"});a.innerHTML=x[0]+"<span>"+x[1]+"</span>";r.append(a,moMap(x[3]));C.append(r)});
   const e=$("mopin");if(e){const on=pgPinned("mo");e.classList.toggle("on",on);e.title=on?"Pinned – tap to unpin":"Pin to dashboard"}
 }
 function moOpen(){$("mov").hidden=false;document.body.style.overflow="hidden";$("mov").scrollTop=0;moRender();try{history.replaceState(null,"","#movies")}catch(e){}}
@@ -3198,7 +3199,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="138",APP_DATE="29 Nov 2026";
+const APP_VER="139",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=async()=>{toast("Checking for updates…");try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}setTimeout(()=>location.reload(),1200)};
