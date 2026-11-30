@@ -3182,7 +3182,8 @@ const FLNO=new RegExp("\\b("+Object.keys(FLAIR).join("|")+")\\s?-?(\\d{2,4})\\b"
 const FLNO2=/flight\s*(?:no\.?|number|#)?\s*:?\s*([A-Z0-9]{2})\s?-?(\d{2,4})\b/i;
 let FLNEW=[],FLED=null,FLSURE=false;
 function flList(t){const l=t&&t.cash&&Array.isArray(t.cash._fl)?t.cash._fl:[];l.forEach(x=>{if(x&&!x.id)x.id=uid()});return l}
-function flStore(t,list){t.cash=Object.assign({},t.cash||{},{_fl:list});tpPush({k:"s",r:Object.assign({},t)})}
+function flBack(t,list){try{const old=flList(t),gone=old.filter(o=>!list.some(n=>n.id===o.id));if(!gone.length)return;const b=(lsGet("fldel")||[]).concat(gone.map(x=>({tid:t.id,x:x,at:Date.now()})));lsSet("fldel",b.slice(-40))}catch(e){}}
+function flStore(t,list){flBack(t,list);t.cash=Object.assign({},t.cash||{},{_fl:list});tpPush({k:"s",r:Object.assign({},t)})}
 function flAll(ln,fn){const out=[];let x=ln,m;for(let i=0;i<4;i++){m=fn(x);if(!m)break;out.push(m);x=x.replace(m.m," ")}return out}
 function flParse(lines,t){
   const out=[];let cur=null,mode="",pnr="";
@@ -3333,7 +3334,22 @@ function flRender(){
     dt.append(mk("p",{className:"mute sm",textContent:"Malé status above comes live from the Velana board (fis.com.mv) and refreshes every minute while this page is open. Colombo's airport.lk site can't be read inside the app (its security certificate is faulty), so use its link or Flightradar24 for Colombo. Always confirm with your airline."}));
     L.append(dt);
   }
+  flDelUi(t,L);
   flLive(false);
+}
+function flDelUi(t,L){
+  const gone=(lsGet("fldel")||[]).filter(z=>z.tid===t.id);if(!gone.length)return;
+  const dt=mk("details",{className:"flb"});dt.append(mk("summary",{textContent:"↩️ Recently deleted flights ("+gone.length+")"}));
+  gone.slice().reverse().forEach(z=>{
+    const x=z.x,r=mk("div",{className:"fbr",style:"display:flex;justify-content:space-between;align-items:center;gap:8px"});
+    r.append(mk("span",{textContent:[x.al,x.no].filter(Boolean).join(" ")+" · "+(x.fc||"?")+"→"+(x.tc||"?")+(x.d1?" · "+dlabel(x.d1):"")}));
+    const b=mk("button",{className:"ghost",textContent:"Restore",style:"border:1px solid var(--line)"});
+    b.onclick=()=>{const all=(lsGet("fldel")||[]).filter(q=>q!==z&&!(q.tid===z.tid&&q.x.id===x.id));lsSet("fldel",all);
+      const cur=flList(t);flStore(t,cur.some(q=>q.id===x.id)?cur:cur.concat([x]));flRender();toast("Flight restored")};
+    r.append(b);dt.append(r);
+  });
+  dt.append(mk("p",{className:"mute sm",textContent:"Kept on this phone for deleted flights, so you can bring them back."}));
+  L.append(dt);
 }
 let FLBD=null,FLBT=0,FLTM=null;
 async function flBoard(force){
@@ -3369,7 +3385,8 @@ function flClose(){clearInterval(FLTM);$("flv").hidden=true;document.body.style.
 flAcWire();$("flopen").onclick=flOpen;$("flb").onclick=flClose;$("flpdf").onclick=()=>$("flfile").click();
 $("flfile").onchange=()=>{const f=$("flfile").files[0];$("flfile").value="";if(f)flImport(f)};
 $("fladd").onclick=()=>flEdit(null);$("flsave").onclick=flSaveEd;$("flcancel").onclick=()=>{$("flform").hidden=true;FLED=null};
-$("fldel").onclick=()=>{const t=itTrip();if(!t||!FLED||!FLED.id)return;flStore(t,flList(t).filter(x=>x.id!==FLED.id));$("flform").hidden=true;FLED=null;flRender();toast("Flight deleted")};
+let FLDS=false;
+$("fldel").onclick=()=>{const t=itTrip();if(!t||!FLED||!FLED.id)return;const bt=$("fldel");if(!FLDS){FLDS=true;bt.dataset.o=bt.textContent;bt.textContent="Sure? Tap again";bt.style.flex="1 1 auto";setTimeout(()=>{FLDS=false;if(bt.dataset.o){bt.textContent=bt.dataset.o;bt.style.flex=""}},3500);return}FLDS=false;bt.textContent=bt.dataset.o||bt.textContent;bt.style.flex="";flStore(t,flList(t).filter(x=>x.id!==FLED.id));$("flform").hidden=true;FLED=null;flRender();toast("Flight deleted")};
 $("flsel").onchange=()=>{ITID=$("flsel").value;FLNEW=[];flRevRender();flRender()};
 $("flclr").onclick=()=>{const t=itTrip();if(!t)return;if(!FLSURE){FLSURE=true;$("flclr").textContent="Tap again to clear all flights";setTimeout(()=>{FLSURE=false;$("flclr").textContent="Clear all flights"},3000);return}FLSURE=false;$("flclr").textContent="Clear all flights";flStore(t,[]);flRender();toast("Flights cleared")};
 
@@ -3687,7 +3704,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="186",APP_DATE="29 Nov 2026";
+const APP_VER="187",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
