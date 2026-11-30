@@ -1527,7 +1527,7 @@ function fsClose(){
   $("fsx").hidden=true;
   if(!document.querySelector("#mv:not([hidden]),#ed:not([hidden]),#dt:not([hidden])"))document.body.style.overflow="";
 }
-document.querySelectorAll(".tg:not(.tg2)").forEach(h=>h.addEventListener("click",()=>fsOpen(h.parentElement)));
+document.querySelectorAll(".tg:not(.tg2)").forEach(h=>h.addEventListener("click",()=>{const c=h.parentElement;if(c.classList.contains("fs"))fsClose();else fsOpen(c)}));
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&$("ed").hidden&&$("dt").hidden&&$("mv").hidden)fsClose()});
 $("mon").onchange=e=>{curMon=e.target.value;renderHist();renderChart()};
 $("q").oninput=e=>{q=e.target.value.trim().toLowerCase();renderHist()};
@@ -3369,7 +3369,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="160",APP_DATE="29 Nov 2026";
+const APP_VER="161",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
