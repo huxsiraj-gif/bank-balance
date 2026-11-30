@@ -3316,6 +3316,7 @@ function flRender(){
       lk("🛰️ FlightAware","https://www.flightaware.com/live/flight/"+encodeURIComponent(fno.toUpperCase()));
     }
     if(x.fc&&x.tc)lk("🗓️ Schedule "+x.fc+"→"+x.tc,"https://www.google.com/travel/flights?q="+encodeURIComponent("Flights from "+x.fc+" to "+x.tc+(x.d1?" on "+x.d1:"")));
+    if(fno&&(x.fc==="MLE"||x.tc==="MLE")){const sb=mk("div",{className:"flst",style:"margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.12);font-size:13px;line-height:1.4"});sb._x=x;sb.textContent="Checking the Malé airport board…";sb.onclick=ev=>ev.stopPropagation();c.append(sb)}
     c.append(ac);c.onclick=()=>flEdit(x);L.append(c);
   });
   const codes=[];fl.forEach(x=>[x.fc,x.tc].forEach(k=>{if(k&&/^[A-Za-z]{3}$/.test(k)&&!codes.includes(k.toUpperCase()))codes.push(k.toUpperCase())}));
@@ -3329,12 +3330,42 @@ function flRender(){
       if(k==="CMB")[["🏛️ Official departures (airport.lk)","https://www.airport.lk/flight_info/departure"],["🏛️ Official arrivals (airport.lk)","https://www.airport.lk/flight_info/arrival"]].forEach(z=>a.prepend(mk("a",{className:"itmap",href:z[1],target:"_blank",rel:"noopener noreferrer",textContent:z[0]})));
       r.append(a);dt.append(r);
     });
-    dt.append(mk("p",{className:"mute sm",textContent:"These open live boards on Flightradar24. Delays and schedule changes show there; check the airline app or your booking before you leave."}));
+    dt.append(mk("p",{className:"mute sm",textContent:"Malé status above comes live from the Velana board (fis.com.mv) and refreshes every minute while this page is open. Colombo's airport.lk site can't be read inside the app (its security certificate is faulty), so use its link or Flightradar24 for Colombo. Always confirm with your airline."}));
     L.append(dt);
   }
+  flLive(false);
 }
-function flOpen(){$("flraw").hidden=true;$("flv").hidden=false;document.body.style.overflow="hidden";$("flv").scrollTop=0;$("flform").hidden=true;FLNEW=[];flRevRender();flSt("The ticket is read on your phone. Flight numbers, airports, dates and times are picked out for you to check.");flRender();try{history.replaceState(null,"","#flights")}catch(e){}}
-function flClose(){$("flv").hidden=true;document.body.style.overflow=""}
+let FLBD=null,FLBT=0,FLTM=null;
+async function flBoard(force){
+  if(!force&&FLBD&&Date.now()-FLBT<45000)return FLBD;
+  const tk=await token();
+  const r=await http(SB.url+"/functions/v1/flights",{headers:{apikey:SB.key,Authorization:"Bearer "+tk}});
+  const j=r&&r.j;
+  if(!r.ok||!j||!j.ok||!j.mle)throw new Error("board");
+  FLBD=j;FLBT=Date.now();return j;
+}
+async function flLive(force){
+  const els=[...document.querySelectorAll("#fllist .flst")];if(!els.length)return;
+  let B=null,err=false;try{B=await flBoard(force)}catch(e){err=true}
+  const today=todayISO(),hm=new Date().toTimeString().slice(0,5);
+  els.forEach(el=>{
+    const x=el._x,dep=x.fc==="MLE",day=dep?x.d1:(x.d2||x.d1),fno=x.no.replace(/\s/g,"").toUpperCase();
+    el.textContent="";let col="";
+    const line=(t,b)=>el.append(mk(b?"b":"div",{textContent:t}));
+    if(day&&day!==today){el.append(mk("div",{textContent:"Live status for the Malé board starts on the day of the flight ("+dlabel(day)+"). It covers the next few hours."}));return}
+    if(err||!B){el.append(mk("div",{textContent:"Couldn't reach the Malé board. Check your internet, or use the fis.com.mv link below."}));return}
+    const row=B.mle.find(z=>z.no.toUpperCase()===fno&&z.dir===(dep?"D":"A"));
+    if(!row){el.append(mk("div",{textContent:"Not on the Malé board yet. Flights appear a few hours before. Updated "+hm+"."}));return}
+    const st=row.st,bad=/cancel/i.test(st),late=row.dm>=15||/delay/i.test(st);
+    const ic=bad?"🔴":late?"🟠":/landed|departed|boarding|gate/i.test(st)?"🟢":"🟢";
+    el.append(mk("b",{textContent:ic+" "+st+(row.dm?" ("+(row.dm>0?"+":"")+row.dm+" min)":"")}));
+    el.append(mk("div",{textContent:"Scheduled "+row.s+(row.e&&row.e!==row.s?" → now expected "+row.e:"")+" · "+row.tm+(row.g?" · Gate "+row.g:"")}));
+    el.append(mk("div",{className:"mute sm",textContent:(dep?"Departing to ":"Arriving from ")+row.city+(row.via?" via "+row.via:"")+" · updated "+hm}));
+    el.style.background=bad?"rgba(220,50,50,.22)":late?"rgba(240,160,30,.22)":"rgba(40,180,110,.18)";
+  });
+}
+function flOpen(){clearInterval(FLTM);FLTM=setInterval(()=>{if(!$("flv").hidden)flLive(true)},60000);setTimeout(()=>flLive(false),300);$("flraw").hidden=true;$("flv").hidden=false;document.body.style.overflow="hidden";$("flv").scrollTop=0;$("flform").hidden=true;FLNEW=[];flRevRender();flSt("The ticket is read on your phone. Flight numbers, airports, dates and times are picked out for you to check.");flRender();try{history.replaceState(null,"","#flights")}catch(e){}}
+function flClose(){clearInterval(FLTM);$("flv").hidden=true;document.body.style.overflow=""}
 flAcWire();$("flopen").onclick=flOpen;$("flb").onclick=flClose;$("flpdf").onclick=()=>$("flfile").click();
 $("flfile").onchange=()=>{const f=$("flfile").files[0];$("flfile").value="";if(f)flImport(f)};
 $("fladd").onclick=()=>flEdit(null);$("flsave").onclick=flSaveEd;$("flcancel").onclick=()=>{$("flform").hidden=true;FLED=null};
@@ -3656,7 +3687,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="185",APP_DATE="29 Nov 2026";
+const APP_VER="186",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
