@@ -781,6 +781,11 @@ a.mmap svg{flex:none}a.mmap span{display:inline!important;opacity:1!important;fo
 @media (prefers-color-scheme:dark){:root[data-accent=green]:not([data-theme=light]) .stat.big{background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.16),transparent 48%),linear-gradient(135deg,#052e16 0%,#14532d 100%)!important}}
 :root[data-accent=green]{--hue:-35deg}
 body::before,#cav::before,#fpv::before,#trv::before{filter:hue-rotate(var(--hue,0deg))}
+#actg{display:inline-flex;align-items:center;justify-content:center;min-width:38px}
+#acpop{position:fixed;right:14px;z-index:40;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#acpop[hidden]{display:none}
+#acpop .acc{margin:0;flex-wrap:nowrap;gap:8px}
+#acpop .acc button{width:34px;height:34px}
 </style>
 </head>
 <body>
@@ -823,7 +828,8 @@ body::before,#cav::before,#fpv::before,#trv::before{filter:hue-rotate(var(--hue,
 
 <!-- App -->
 <div id="appwrap" hidden>
-<div class="top"><h1 id="rf" role="button" tabindex="0" title="Tap to refresh" aria-label="My Money &amp; Trips – tap to refresh">My Money &amp; Trips</h1><span><button class="ghost" id="thtg" type="button" aria-label="Switch light / dark mode" title="Switch light / dark mode"></button> <button class="ghost" id="smopen" title="Import bank SMS" aria-label="Import bank SMS">📩</button> <button class="ghost" id="lk" title="Lock the app" aria-label="Lock the app">🔒</button></span></div>
+<div class="top"><h1 id="rf" role="button" tabindex="0" title="Tap to refresh" aria-label="My Money &amp; Trips – tap to refresh">My Money &amp; Trips</h1><span><button class="ghost" id="actg" type="button" aria-label="Change colour" title="Change colour"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-.9-.6-1.4-.6-2.2 0-.8.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></button> <button class="ghost" id="thtg" type="button" aria-label="Switch light / dark mode" title="Switch light / dark mode"></button> <button class="ghost" id="smopen" title="Import bank SMS" aria-label="Import bank SMS">📩</button> <button class="ghost" id="lk" title="Lock the app" aria-label="Lock the app">🔒</button></span></div>
+<div id="acpop" hidden role="dialog" aria-label="Colour"><div class="acc"><button type="button" data-ac="teal" style="--sw:#0b8f86" aria-label="Teal" title="Teal"></button><button type="button" data-ac="blue" style="--sw:#1d5fd1" aria-label="Blue" title="Blue"></button><button type="button" data-ac="purple" style="--sw:#7c3aed" aria-label="Purple" title="Purple"></button><button type="button" data-ac="rose" style="--sw:#e11d48" aria-label="Rose" title="Rose"></button><button type="button" data-ac="orange" style="--sw:#ea580c" aria-label="Orange" title="Orange"></button><button type="button" data-ac="green" style="--sw:#16a34a" aria-label="Green" title="Green"></button></div></div>
 
 <div class="pages" id="dtrips"></div>
 <div id="cards" class="loading">
@@ -3482,7 +3488,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="175",APP_DATE="29 Nov 2026";
+const APP_VER="176",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
@@ -3505,10 +3511,13 @@ document.querySelectorAll("#thm button").forEach(b=>b.onclick=()=>{const t=b.dat
 const ACC={teal:"#0b8f86",blue:"#1d5fd1",purple:"#7c3aed",rose:"#e11d48",orange:"#ea580c",green:"#16a34a"};
 function acApply(a){
   a=ACC[a]?a:"teal";const r=document.documentElement;if(a==="teal")delete r.dataset.accent;else r.dataset.accent=a;
-  document.querySelectorAll("#acc button").forEach(b=>b.classList.toggle("on",b.dataset.ac===a));
+  document.querySelectorAll("#acc button,#acpop button").forEach(b=>b.classList.toggle("on",b.dataset.ac===a));
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=ACC[a];
 }
-document.querySelectorAll("#acc button").forEach(b=>b.onclick=()=>{lsSet("accent",b.dataset.ac);acApply(b.dataset.ac);toast("Colour: "+b.dataset.ac)});
+document.querySelectorAll("#acc button,#acpop button").forEach(b=>b.onclick=()=>{lsSet("accent",b.dataset.ac);acApply(b.dataset.ac);$("acpop").hidden=true;buzz(8)});
+$("actg").onclick=ev=>{ev.stopPropagation();const pp=$("acpop");if(!pp.hidden){pp.hidden=true;return}const r=$("actg").getBoundingClientRect();pp.style.top=(r.bottom+8)+"px";pp.hidden=false};
+document.addEventListener("click",ev=>{const pp=$("acpop");if(!pp.hidden&&!pp.contains(ev.target))pp.hidden=true});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape")$("acpop").hidden=true});
 thApply(lsGet("theme")||"");acApply(lsGet("accent")||"teal");
 pinUI();lock();setTab("");
 if(SB&&SB.url&&SB.rt)start();else showSetup("");
