@@ -735,9 +735,10 @@ a.mmap svg{flex:none}a.mmap span{display:inline!important;opacity:1!important;fo
 .exa{display:grid;grid-template-columns:1fr 90px;gap:8px;margin-top:10px}
 .exa #exb{grid-column:1/-1;width:100%}
 .exrow{flex-wrap:wrap}
-.exrow:not(.done) .ext{flex:1 1 calc(100% - 120px)}
-.exrow:not(.done) .exv{text-align:right;min-width:100px}
-.exrow .exok{flex:1 1 auto}
+.exrow .ext{flex:1 1 calc(100% - 120px)}
+.exrow .exv{text-align:right;min-width:100px}
+.exrow .exok,.exrow .exrev{flex:1 1 auto}
+.exrow.done .exrev{background:transparent!important;box-shadow:none!important;border:1px solid var(--line);color:inherit}
 </style>
 </head>
 <body>
@@ -1327,7 +1328,9 @@ function exRender(){
   done.slice(0,30).forEach(x=>{
     const row=mk("div",{className:"exrow done"}),t=mk("div",{className:"ext"});
     t.append(mk("b",{textContent:x.n||"Expected income"}),mk("small",{textContent:"Expected "+dlabel(x.d)+" · received "+dlabel(x.rd||x.d)}));
-    row.append(t,mk("span",{className:"exv in",textContent:"+"+fmt(num(x.a))}));r.append(row);
+    const rv=mk("button",{type:"button",className:"exrev",textContent:"↩ Revert"});rv.setAttribute("aria-label","Revert "+x.n+" to waiting");rv.onclick=()=>exRevert(x);
+    const dl=mk("button",{type:"button",className:"exdel",textContent:"🗑"});dl.setAttribute("aria-label","Remove "+x.n+" from the log");dl.onclick=()=>exLogDelete(x);
+    row.append(t,mk("span",{className:"exv in",textContent:"+"+fmt(num(x.a))}),rv,dl);r.append(row);
   });
 }
 async function apiSave(add,addInc){
@@ -1592,6 +1595,17 @@ function exReceive(x){
   x.rc=true;x.rd=todayISO();
   const it={n:x.n,a:String(x.a),d:todayISO(),id:uid()};S.inc.push(it);PENDI.push(it);
   exSync();render();totals();persist();toast("Received: "+fmt(num(x.a))+" · "+x.n);
+}
+function exRevert(x){
+  const d=x.rd||x.d;let it=null;
+  for(let i=S.inc.length-1;i>=0;i--){const e=S.inc[i];if((e.n||"")===(x.n||"")&&Math.abs(num(e.a)-num(x.a))<0.005&&String(e.d)===String(d)){it=e;break}}
+  if(it)delEntry("i",it);
+  x.rc=false;x.rd="";exSync();render();totals();persist();
+  toast(it?"Moved back to waiting; the income entry was removed":"Moved back to waiting (income entry not found – check History)");
+}
+function exLogDelete(x){
+  const i=S.exi.indexOf(x);if(i<0)return;S.exi.splice(i,1);exRender();persist();
+  toast("Removed from log (the income entry stays in History)",()=>{S.exi.splice(Math.min(i,S.exi.length),0,x);exRender();persist()});
 }
 function exDelete(x){
   const i=S.exi.indexOf(x);if(i<0)return;S.exi.splice(i,1);exSync();exRender();totals();persist();
@@ -3425,7 +3439,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="171",APP_DATE="29 Nov 2026";
+const APP_VER="173",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
