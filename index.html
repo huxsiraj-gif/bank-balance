@@ -709,6 +709,7 @@ a.mmap svg{flex:none}a.mmap span{display:inline!important;opacity:1!important;fo
 #c1 .fl{display:grid!important;grid-template-columns:auto 1fr;gap:8px}
 #c1 .fl #mon{width:auto;max-width:150px;font-size:13px;padding:9px 26px 9px 10px;text-overflow:ellipsis}
 #c1 .fl #q{min-width:0;font-size:14px;padding:9px 12px}
+#c1.closed .fl{display:none!important}
 </style>
 </head>
 <body>
@@ -3369,7 +3370,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="161",APP_DATE="29 Nov 2026";
+const APP_VER="162",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
