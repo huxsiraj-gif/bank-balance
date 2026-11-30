@@ -812,6 +812,12 @@ body,button,input,select,textarea{font-family:var(--ff)}
 #tpdel.locked{opacity:.65;border-style:dashed}
 @keyframes mospin{to{transform:rotate(360deg)}}
 #morf.spin{animation:mospin .8s linear infinite}
+#wxb{cursor:pointer}
+.wxn{display:flex;align-items:center;gap:14px}.wxi{font-size:46px;line-height:1}
+.wxt b{font-size:30px;display:block;line-height:1.1}.wxt small{display:block;color:var(--mute);font-size:12.5px}
+.wxr{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.wxr::-webkit-scrollbar{display:none}
+.wxd{flex:0 0 64px;text-align:center;padding:8px 4px;border-radius:14px;border:1px solid var(--line);background:var(--chip);display:flex;flex-direction:column;gap:2px}
+.wxd span{font-size:22px}.wxd b{font-size:15px}.wxd small{font-size:11px;color:var(--mute)}.wxd .wxp{color:var(--accent);min-height:13px}
 </style>
 </head>
 <body>
@@ -1001,6 +1007,7 @@ body,button,input,select,textarea{font-family:var(--ff)}
   <div class="thh"><div class="tr"><button class="ghost" id="thb" aria-label="Back to dashboard">‹ Back</button><h1 id="tht">Trip</h1><span></span></div>
     <small id="thd"></small><b id="thT"></b><em id="thi"></em><div id="thtime" style="display:none"></div></div>
   <div class="pages thp"><button id="fpopen" class="pg">💳 Card Transactions</button><button id="caopen" class="pg">💵 Daily Expenses</button><button id="tropen" class="pg wide">🧳 Trip Summary</button><button id="moopen" class="pg wide">🎬 Movies</button><button id="flopen" class="pg wide">✈️ Flight itinerary</button><button id="itopen" class="pg wide">🗺️ Travel itinerary</button></div>
+  <div class="card" id="wxcard" style="display:none"><h2 id="wxh">🌤 Weather</h2><div id="wxb"></div></div>
   <div class="card" id="cvcard">
     <h2>Currency converter</h2>
     <div class="seg cvs"><button id="cvlive" class="on">Live rates</button><button id="cvman">Manual rates</button></div>
@@ -3480,11 +3487,68 @@ async function ptRender(){
 function ptStep(n){const t=scopeTrip();if(!t)return;const d=new Date(PTD+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);PTD=ptClamp(t,d.toISOString().slice(0,10));ptRender()}
 setInterval(()=>{if(!$("thub").hidden&&document.visibilityState==="visible")ptRender().catch(()=>{})},30000);
 $("ptprev").onclick=()=>ptStep(-1);$("ptnext").onclick=()=>ptStep(1);
+/* ---------- Weather for the trip city (Open-Meteo, no key) ---------- */
+let WXC=lsGet("wx")||{},WXBUSY=false;
+function wxInfo(c){
+  c=+c;
+  if(c===0)return ["☀️","Clear"];if(c===1)return ["🌤️","Mostly clear"];if(c===2)return ["⛅","Partly cloudy"];if(c===3)return ["☁️","Overcast"];
+  if(c===45||c===48)return ["🌫️","Fog"];if(c>=51&&c<=57)return ["🌦️","Drizzle"];if(c>=61&&c<=67)return ["🌧️","Rain"];
+  if(c>=71&&c<=77)return ["❄️","Snow"];if(c>=80&&c<=82)return ["🌦️","Showers"];if(c===85||c===86)return ["🌨️","Snow showers"];if(c>=95)return ["⛈️","Thunderstorm"];
+  return ["🌡️","—"];
+}
+async function wxGeo(city,country){
+  const k=(city+"|"+country).toLowerCase(),g=lsGet("wxgeo")||{};if(g[k])return g[k];
+  const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(city)+"&count=8&language=en&format=json");
+  const j=await r.json(),L=(j&&j.results)||[];if(!L.length)throw new Error("place not found");
+  const cn=String(country||"").trim().toLowerCase(),m=L.find(x=>String(x.country||"").toLowerCase()===cn)||L[0];
+  const o={la:m.latitude,lo:m.longitude,n:m.name,c:m.country||""};g[k]=o;lsSet("wxgeo",g);return o;
+}
+async function wxLoad(t,force){
+  const card=$("wxcard");if(!t){card.style.display="none";return}
+  const city=tripCity(t)||t.c;if(!city){card.style.display="none";return}
+  card.style.display="";const key=t.id+"|"+city;
+  const c=WXC[key];wxRender(t,city,c);
+  if(!force&&c&&Date.now()-c.f<30*60000)return;
+  if(WXBUSY)return;WXBUSY=true;
+  try{
+    const g=await wxGeo(city,t.c);
+    const u="https://api.open-meteo.com/v1/forecast?latitude="+g.la+"&longitude="+g.lo+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=16";
+    const r=await fetch(u),j=await r.json();if(!j||!j.current||!j.daily)throw new Error("no data");
+    WXC[key]={f:Date.now(),g:g,cur:j.current,d:j.daily};lsSet("wx",WXC);wxRender(t,city,WXC[key]);
+  }catch(e){wxRender(t,city,WXC[key]||null,true)}
+  finally{WXBUSY=false}
+}
+function wxRender(t,city,c,fail){
+  const B=$("wxb");B.textContent="";$("wxh").textContent="🌤 Weather · "+(c&&c.g?c.g.n:city);
+  if(!c){B.append(mk("p",{className:"mute sm",textContent:fail?"Weather is unavailable (no connection). Tap to retry.":"Loading weather…"}));B.onclick=()=>wxLoad(t,true);return}
+  const cur=c.cur,[ic,tx]=wxInfo(cur.weather_code),top=mk("div",{className:"wxn"});
+  top.append(mk("span",{className:"wxi",textContent:ic}),mk("div",{className:"wxt"}));
+  top.lastChild.append(mk("b",{textContent:Math.round(cur.temperature_2m)+"°C"}),mk("small",{textContent:tx+" · feels like "+Math.round(cur.apparent_temperature)+"°"}),mk("small",{textContent:"Humidity "+Math.round(cur.relative_humidity_2m)+"% · wind "+Math.round(cur.wind_speed_10m)+" km/h"}));
+  B.append(top);
+  const D=c.d,days=D.time.map((d,i)=>({d:d,c:D.weather_code[i],hi:D.temperature_2m_max[i],lo:D.temperature_2m_min[i],p:D.precipitation_probability_max[i]}));
+  const today=todayISO();let L=days.filter(x=>x.d>=t.d1&&x.d<=t.d2&&x.d>=today),lab="Forecast for your trip dates";
+  if(t.d2<today){L=[];}
+  else if(!L.length){L=days.slice(0,7);lab="Next days (your trip dates are beyond the 16-day forecast)"}
+  if(L.length){
+    B.append(mk("div",{className:"mute sm",style:"margin:10px 0 6px",textContent:lab}));
+    const row=mk("div",{className:"wxr"});
+    L.forEach(x=>{
+      const dd=new Date(x.d+"T12:00:00"),w=wxInfo(x.c),e=mk("div",{className:"wxd"});
+      e.append(mk("small",{textContent:dd.toLocaleDateString([],{weekday:"short"})+" "+dd.getDate()}),mk("span",{textContent:w[0]}),mk("b",{textContent:Math.round(x.hi)+"°"}),mk("small",{textContent:Math.round(x.lo)+"°"}),mk("small",{className:"wxp",textContent:x.p>=20?"💧"+x.p+"%":""}));
+      row.append(e);
+    });
+    B.append(row);
+  }
+  B.append(mk("div",{className:"mute sm",style:"margin-top:8px",textContent:"Open-Meteo · updated "+new Date(c.f).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+(fail?" (offline – last saved)":"")+" · tap to refresh"}));
+  B.onclick=()=>wxLoad(t,true);
+}
+
 function thRender(){
   const t=scopeTrip();if(!t&&$("thub").hidden)return;
   const today=todayISO();
   $("tht").textContent=t?"🧳 "+tripName(t):"🧳 All trips";
   try{ptRender().catch(()=>{})}catch(e){}
+  try{wxLoad(t,false)}catch(e){}
   if(t){const X=trCalc(t);
     $("thd").textContent=dlabel(t.d1)+" → "+dlabel(t.d2)+" · "+(t.d2<today?"finished":t.d1>today?"starts in "+trDiff(today,t.d1)+" days":"day "+(trDiff(t.d1,today)+1)+" of "+(trDiff(t.d1,t.d2)+1));
     $("thT").textContent="MVR "+fmt(Math.round(X.total*100)/100);$("thi").textContent="Card "+fmt(Math.round(X.card*100)/100)+" · Cash "+fmt(Math.round(X.cash*100)/100)+" · opening cash: "+tpCashText(t)}
@@ -3569,7 +3633,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="180",APP_DATE="29 Nov 2026";
+const APP_VER="181",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
