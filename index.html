@@ -1036,23 +1036,6 @@ html[data-theme=dark] body::after{background:rgba(5,14,16,.42)}
   <p class="mute">Tap “Paid” to move an item into Expenses. 🔁 items come back every month.</p>
 </div>
 
-<div class="card" id="c7">
-  <h2 class="tg" data-k="c7"><span><i>▾</i><em class="ti">🏦</em>Loans</span><span class="sum" id="s7"></span></h2>
-  <div id="lnl"></div>
-  <div class="f" id="lnf">
-    <b id="lnft" class="w">Add a loan</b>
-    <div class="w"><label for="lna">Loan amount</label><input id="lna" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 250000"></div>
-    <div class="w"><label for="lni">Monthly installment</label><input id="lni" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 6500"></div>
-    <div class="w"><label for="lns">Start date</label><input id="lns" type="date"></div>
-    <div class="w"><label for="lne">End date</label><input id="lne" type="date"></div>
-    <div class="w"><label for="lnb">Balance now, from your bank (optional)</label><input id="lnb" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 120073.52"></div>
-    <div class="w"><label for="lnr">Interest rate (% per year)</label><input id="lnr" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 8.5"></div>
-    <button id="lnadd" class="w">Add loan</button>
-    <button id="lncancel" class="w ghost" hidden>Cancel editing</button>
-  </div>
-  <p class="mute">Installments are counted monthly from the start date, the first one a month after it, until the end date. “Left to pay” is an estimate from the amount, rate and installment.</p>
-</div>
-
 <div class="card" id="c6">
   <h2 class="tg" data-k="c6"><span><i>▾</i><em class="ti">🌍</em>Expense-Foreign</span><span class="sum" id="s6"></span></h2>
   <div id="ftot" class="mute sm"></div>
@@ -1088,6 +1071,21 @@ html[data-theme=dark] body::after{background:rgba(5,14,16,.42)}
       <div><label for="eday">Month ends on day</label><input id="eday" type="number" min="1" max="31" step="1" inputmode="numeric"><p class="hint">Always the day before the start.</p></div>
     </div>
     <p class="hint" id="sdn" style="margin-top:10px"></p>
+  </div>
+  <div class="sset" id="loanset"><h3><span class="ico">🏦</span>Loans <span class="sum" id="s7" style="margin-left:auto;font-weight:600"></span></h3>
+  <div id="lnl"></div>
+  <div class="f" id="lnf">
+    <b id="lnft" class="w">Add a loan</b>
+    <div class="w"><label for="lna">Loan amount</label><input id="lna" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 250000"></div>
+    <div class="w"><label for="lni">Monthly installment</label><input id="lni" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 6500"></div>
+    <div class="w"><label for="lns">Start date</label><input id="lns" type="date"></div>
+    <div class="w"><label for="lne">End date</label><input id="lne" type="date"></div>
+    <div class="w"><label for="lnb">Balance now, from your bank (optional)</label><input id="lnb" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 120073.52"></div>
+    <div class="w"><label for="lnr">Interest rate (% per year)</label><input id="lnr" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 8.5"></div>
+    <button id="lnadd" class="w">Add loan</button>
+    <button id="lncancel" class="w ghost" hidden>Cancel editing</button>
+  </div>
+  <p class="hint">Installments fall on the same day of the month as your end date (for example the 7th), one each month from the month after the start date until the end date. On each due day the balance goes down automatically: interest is added, then the installment is taken off. Enter the balance from your bank to keep it exact.</p>
   </div>
   <div class="sset" id="tripset"><h3><span class="ico">🧳</span>Trips</h3>
     <div id="tplist"></div>
@@ -1391,7 +1389,7 @@ html[data-theme=dark] body::after{background:rgba(5,14,16,.42)}
 const CATS=["Bills","Food","Shop","Hotel","Transport","Fuel","Health","Withdrawal","Transfer","Foreign","Other"];
 const COLORS=["#0b8f86","#e0a526","#6a7be0","#e0645a","#58b368","#a35fc7","#7a8b99","#d96aa0","#8d6e4f","#3ab0d9","#e07b39"];
 const TCATS=CATS.concat(["Shopping","Movie","Breakfast","Lunch","Dinner"]),TCOLORS=COLORS.concat(["#c9528a","#5b6cc4","#e8b23c","#3f9d6b","#8a5fd0"]);
-const KEYS=["c1","c2","c7","c3","c6","c5"];
+const KEYS=["c1","c2","c3","c6","c5"];
 function blank(){return {exi:[],loans:[],bank:0,income:0,budget:0,end:23,rlkr:0.05,rusd:15.42,exp:[],inc:[],up:[],closed:{}}}
 let S=blank(),PEND=[],PENDI=[],EQ=[],ready=false,saving=false,unsaved=false,timer=null,lastLoad=0,curMon=null,q="",tab="",hiddenAt=0,tt=null;
 const $=id=>document.getElementById(id);
@@ -3869,7 +3867,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="203",APP_DATE="1 Dec 2026";
+const APP_VER="204",APP_DATE="1 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
@@ -3965,23 +3963,24 @@ $("ral").onchange=e=>{const v=Number(e.target.value);lsSet("ral",v>0?v:0);lsSet(
 /* ---------- Loans ---------- */
 let LNED=null,LNDEL=null;
 const lnD=iso=>{const a=String(iso||"").split("-").map(Number);return a.length===3&&a[0]?new Date(a[0],a[1]-1,a[2]):null};
+function lnDue(s0,e0,n){const t=new Date(s0.getFullYear(),s0.getMonth()+n,1),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();t.setDate(Math.min(e0.getDate(),last));return t}
 function lnAdd(d,n){const t=new Date(d.getFullYear(),d.getMonth()+n,1),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();t.setDate(Math.min(d.getDate(),last));return t}
 function lnCalc(l){
   const s0=lnD(l.s),e0=lnD(l.e),P=num(l.a),I=num(l.i),R=num(l.r);
   if(!s0||!e0||e0<=s0)return {bad:true,P:P,I:I,R:R};
-  const N=Math.max(1,Math.round((e0-s0)/864e5/30.4375)),today=new Date();today.setHours(0,0,0,0);
-  let k=0;for(let i=1;i<=N;i++){if(lnAdd(s0,i)<=today)k=i;else break}
+  const N=Math.max(1,(e0.getFullYear()-s0.getFullYear())*12+(e0.getMonth()-s0.getMonth())),today=new Date();today.setHours(0,0,0,0);
+  let k=0;for(let i=1;i<=N;i++){if(lnDue(s0,e0,i)<=today)k=i;else break}
   const r=R/1200;let bal;
   if(k>=N)bal=0;else if(r>0&&I>0)bal=P*Math.pow(1+r,k)-I*((Math.pow(1+r,k)-1)/r);else bal=P-I*k;
   bal=Math.max(0,Math.round(bal*100)/100);
   const est=bal,hasB=l.b!==undefined&&l.b!==null&&String(l.b)!=="";let B0=null,bd=null,rolled=0;
   if(hasB){B0=num(l.b);bd=lnD(l.bd)||today;bal=B0;
-    for(let i=1;i<=N;i++){const du=lnAdd(s0,i);if(du>bd&&du<=today){bal=bal*(1+r)-I;rolled++}}
+    for(let i=1;i<=N;i++){const du=lnDue(s0,e0,i);if(du>bd&&du<=today){bal=bal*(1+r)-I;rolled++}}
     bal=Math.max(0,Math.round(bal*100)/100);if(k>=N&&B0<=0)bal=0}
   const state=today<s0?"soon":(k>=N&&!(hasB&&bal>0))?"done":"active";
   const paid=Math.round(I*k*100)/100,princ=Math.round((P-bal)*100)/100,mi=Math.round(bal*r*100)/100;
   let nm=null;if(bal>0&&I>0){nm=(r>0&&I>bal*r)?Math.log(I/(I-bal*r))/Math.log(1+r):bal/I;nm=Math.ceil(nm-1e-9)}
-  return {N:N,k:k,bal:bal,est:est,hasB:hasB,B0:B0,bd:bd,rolled:rolled,state:state,next:k<N?lnAdd(s0,k+1):null,left:N-k,P:P,I:I,R:R,s0:s0,e0:e0,total:Math.round(I*N*100)/100,paid:paid,princ:princ,intp:Math.round((paid-princ)*100)/100,mi:mi,mp:Math.round((I-mi)*100)/100,nm:nm,payoff:nm?lnAdd(s0,k+nm):null,r:r};
+  return {N:N,k:k,bal:bal,est:est,hasB:hasB,B0:B0,bd:bd,rolled:rolled,state:state,next:k<N?lnDue(s0,e0,k+1):null,left:N-k,P:P,I:I,R:R,s0:s0,e0:e0,total:Math.round(I*N*100)/100,paid:paid,princ:princ,intp:Math.round((paid-princ)*100)/100,mi:mi,mp:Math.round((I-mi)*100)/100,nm:nm,payoff:nm?lnDue(s0,e0,k+nm):null,r:r};
 }
 const lnIso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 function lnRender(){
