@@ -536,7 +536,7 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 .card>.grid>.stat[data-d="ab"]{--tc:var(--h1)}.card>.grid>.stat[data-d="ab"]::before{content:"🧮"}
 .card>.grid>.stat[data-d="rb"]{--tc:#4f8cff}.card>.grid>.stat[data-d="rb"]::before{content:"📈"}
 .card>.grid>.stat[data-d="upt"]{--tc:#f0a020}.card>.grid>.stat[data-d="upt"]::before{content:"⏳"}
-.card>.grid>.stat[data-d="msp"]{--tc:#a06ae8}.card>.grid>.stat[data-d="msp"]::before{content:"🗓️"}
+.card>.grid>.stat[data-d="lnb"]{--tc:#a06ae8}.card>.grid>.stat[data-d="lnb"]::before{content:"🏦"}
 .stat[data-d]::after{top:12px;right:12px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:rgba(127,127,127,.14);font-size:16px;opacity:.8}
 .stat.big{position:relative;overflow:hidden;padding:20px 20px 18px!important;border-radius:26px!important;background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.28),transparent 48%),radial-gradient(circle at 5% 120%,rgba(45,212,191,.28),transparent 45%),linear-gradient(135deg,#075e5a 0%,#0a7f77 100%)!important}
 @media (prefers-color-scheme:dark){:where(:root:not([data-theme=light])) .stat.big{background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.16),transparent 48%),radial-gradient(circle at 5% 120%,rgba(45,212,191,.22),transparent 45%),linear-gradient(135deg,#0a3f3d 0%,#0b5a55 100%)!important}}:where(:root[data-theme=dark]) .stat.big{background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.16),transparent 48%),radial-gradient(circle at 5% 120%,rgba(45,212,191,.22),transparent 45%),linear-gradient(135deg,#0a3f3d 0%,#0b5a55 100%)!important}
@@ -974,7 +974,7 @@ button.lnst{min-height:0;border:0;cursor:pointer;font-family:inherit;box-shadow:
     <div class="stat" id="abBox" data-d="ab"><small>Actual Balance (after pending)</small><b id="ab">0.00</b></div>
     <div class="stat" id="rbBox" data-d="rb"><small>Real Balance (+ expected income)</small><b id="rb">0.00</b></div>
     <div class="stat" data-d="upt"><small>Expense pending</small><b id="upt">0.00</b></div>
-    <div class="stat" data-d="msp"><small id="mlab">Spent this month</small><b id="msp">0.00</b></div>
+    <div class="stat" data-d="lnb"><small id="mlab">Loan balance</small><b id="lnbal">0.00</b></div>
   </div>
   <div class="bud" id="bud" style="display:none">
     <div class="bl"><span id="budt"></span><span id="budp"></span></div>
@@ -1641,6 +1641,9 @@ function showDetail(k){
     rows=[{n:"Actual Balance",v:fmt(ab)},{n:"Expected income",v:"+"+fmt(num(S.income)),k:"in"}];tot=["Real Balance",rb]}
   else if(k==="upt"){title="Expense pending";note=upl.length?"Still to pay. Recurring bills you already paid this month are not counted.":"Nothing pending.";
     rows=upl.map(r=>({n:(r.n||"(no name)")+(r.rep?" 🔁":""),m:r.rep?"Repeats monthly":"",v:fmt(num(r.a)),k:"out"}));tot=["Total pending",upt]}
+  else if(k==="lnb"){const ls=(S.loans||[]).map((l,ix)=>({c:lnCalc(l),ix})).filter(x=>!x.c.bad&&x.c.state==="active");
+    title="Loan balance";note=ls.length?"What is left to pay on your active loans.":"No active loans.";
+    rows=ls.map(x=>({n:"Loan "+(x.ix+1),m:fmt(x.c.I)+" a month · "+x.c.left+" left",v:fmt(x.c.bal)}));tot=["Total left to pay",lnTotal()]}
   else if(k==="msp"){const l=S.exp.filter(r=>mkey(r.d)===tm),t=sum(l);
     title="Spent this month"+(eday()>=29?"":" · "+rlabel(tm));note=l.length+" expense(s) in this period, newest first.";rows=exRows(l);tot=["Total this month",t];
     const bud=num(S.budget);if(bud>0)note+=" Budget "+fmt(bud)+(t>bud?" – over by "+fmt(t-bud):" – "+fmt(bud-t)+" left")+".";}
@@ -1706,9 +1709,8 @@ function totals(){
   const bal=num(S.bank)+incd-spent,ab=bal-up,rb=ab+num(S.income);
   const msp=sum(S.exp.filter(r=>mkey(r.d)===tm));
   const set=(id,v,box)=>{$(id).textContent=fmt(v);$(id).dataset.v=v;if(box)$(box).classList.toggle("neg",v<0)};
-  $("mlab").textContent="Spent this month"+(eday()>=29?"":" · "+rlabel(tm));
   set("spent",spent);set("incd",num(S.bank)+incd);set("bal",bal,"balBox");set("ab",ab,"abBox");set("rb",rb,"rbBox");
-  set("upt",up);set("upt2",up);set("msp",msp);set("s1",spent);set("s2",up);set("bb",bal);set("br",rb);
+  set("upt",up);set("upt2",up);try{set("lnbal",lnTotal())}catch(e){set("lnbal",0)}set("s1",spent);set("s2",up);set("bb",bal);set("br",rb);
   const bud=num(S.budget),box=$("bud");
   if(bud>0){
     const p=msp/bud*100;
@@ -3878,7 +3880,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="210",APP_DATE="1 Dec 2026";
+const APP_VER="211",APP_DATE="1 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
@@ -3923,7 +3925,7 @@ window.introFx=function(){
   document.querySelectorAll(".card").forEach((c,i)=>c.style.setProperty("--i",Math.min(i,8)));
   document.querySelectorAll(".card>.grid>.stat").forEach((c,i)=>c.style.setProperty("--j",i));
   document.body.classList.add("intro");
-  ["bal","spent","incd","ab","rb","upt","msp","bb","br"].forEach((id,k)=>{
+  ["bal","spent","incd","ab","rb","upt","lnbal","bb","br"].forEach((id,k)=>{
     const el=$(id);if(!el)return;const v=parseFloat(el.dataset.v);if(!isFinite(v)||v===0)return;   /* real number from the data, not parsed from the formatted text (other phone languages use , for decimals) */
     const t0=performance.now()+250+k*40,D=1000;
     const step=now=>{
@@ -4003,6 +4005,7 @@ function lnSyncUp(){
   if(same)return false;
   S.up=nu.concat(keep);return true;
 }
+function lnTotal(){let t=0;(S.loans||[]).forEach(l=>{const c=lnCalc(l);if(!c.bad&&c.state==="active")t+=c.bal});return Math.round(t*100)/100}
 function lnRender(){
   const L=$("lnl");if(!L)return;L.textContent="";const arr=S.loans||[];
   let mo=0,tot=0;
