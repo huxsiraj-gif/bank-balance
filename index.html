@@ -913,6 +913,9 @@ button.lnst{min-height:0;border:0;cursor:pointer;font-family:inherit;box-shadow:
 #lnd{margin-top:12px}#lnd>summary{cursor:pointer;font-weight:700;font-size:14.5px;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;color:var(--accent);list-style:none;text-align:center}
 #lnd>summary::-webkit-details-marker{display:none}#lnd[open]>summary{margin-bottom:8px}
 #lnva{padding:0 4px}#lnva button{border:1px solid var(--line)}
+
+.lnc{cursor:pointer}.lnc:not(.open) .lng{display:none}.lnc.open .lns{display:none}
+.lns{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
 </style>
 </head>
 <body>
@@ -3878,7 +3881,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="206",APP_DATE="1 Dec 2026";
+const APP_VER="207",APP_DATE="1 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
@@ -4004,13 +4007,15 @@ function lnSyncUp(){
   if(same)return false;
   S.up=nu.concat(keep);return true;
 }
+let LNOPEN={};
 function lnRender(){
   const L=$("lnl");if(!L)return;L.textContent="";const arr=S.loans||[];
   let mo=0,tot=0;
   if(!arr.length)L.append(mk("p",{className:"hint",textContent:"No loans yet. Add one below."}));
   arr.forEach((l,ix)=>{
-    const c=lnCalc(l),card=mk("div",{className:"lnc"}),top=mk("div",{className:"lnh"});
-    top.append(mk("b",{textContent:"Loan "+(ix+1)}));
+    const c=lnCalc(l),op=!!LNOPEN[l.id],card=mk("div",{className:"lnc"+(op?" open":"")}),top=mk("div",{className:"lnh"});
+    const tt=mk("b",{textContent:"Loan "+(ix+1)});tt.dataset.t="Loan "+(ix+1);tt.textContent=(op?"▾ ":"▸ ")+tt.dataset.t;top.append(tt);
+    card.onclick=ev=>{if(ev.target.closest&&ev.target.closest("button"))return;LNOPEN[l.id]=!LNOPEN[l.id];card.classList.toggle("open",!!LNOPEN[l.id]);tt.textContent=(LNOPEN[l.id]?"▾ ":"▸ ")+tt.dataset.t};
     if(c.bad){const cb=mk("button",{type:"button",className:"lnst",textContent:"Check dates ›"});cb.onclick=()=>lnEdit(l);top.append(cb);card.append(top,mk("p",{className:"hint",textContent:"Set a start date and an end date after it."}))}
     else{
       if(c.state==="active"){mo+=c.I;tot+=c.bal}
@@ -4018,6 +4023,7 @@ function lnRender(){
       card.append(top);
       const pr=mk("div",{className:"lnbar"}),f=mk("i");f.style.width=Math.min(100,Math.round(c.k/c.N*100))+"%";pr.append(f);card.append(pr);
       card.append(mk("div",{className:"lnp",textContent:c.k+" of "+c.N+" installments paid"+(c.left>0?" · "+c.left+" left":"")}));
+      card.append(mk("div",{className:"lns",textContent:"Balance "+fmt(c.bal)+" · "+fmt(c.I)+" a month"}));
       const g=mk("div",{className:"lng"});
       const cell=(a,b)=>{const d=mk("div");d.append(mk("small",{textContent:a}),mk("b",{textContent:b}));g.append(d)};
       cell("Loan amount",fmt(c.P));cell("Monthly installment",fmt(c.I));
