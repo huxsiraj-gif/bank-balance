@@ -1076,6 +1076,8 @@ button.lnst{min-height:0;border:0;cursor:pointer;font-family:inherit;box-shadow:
       <div><label for="eday">Month ends on day</label><input id="eday" type="number" min="1" max="31" step="1" inputmode="numeric"><p class="hint">Always the day before the start.</p></div>
     </div>
     <p class="hint" id="sdn" style="margin-top:10px"></p>
+    <button id="clz" type="button" class="ghost" style="width:100%;margin-top:6px">Close this month now</button>
+    <p class="hint" id="clh"></p>
   </div>
   <div class="sset" id="loanset"><h3><span class="ico">🏦</span>Loans <span class="sum" id="s7" style="margin-left:auto;font-weight:600"></span></h3>
   <div id="lnl"></div>
@@ -1399,7 +1401,7 @@ const CATS=["Bills","Food","Shop","Hotel","Transport","Fuel","Health","Withdrawa
 const COLORS=["#0b8f86","#e0a526","#6a7be0","#e0645a","#58b368","#a35fc7","#7a8b99","#d96aa0","#8d6e4f","#3ab0d9","#e07b39"];
 const TCATS=CATS.concat(["Shopping","Movie","Breakfast","Lunch","Dinner"]),TCOLORS=COLORS.concat(["#c9528a","#5b6cc4","#e8b23c","#3f9d6b","#8a5fd0"]);
 const KEYS=["c1","c2","c3","c6","c5"];
-function blank(){return {exi:[],loans:[],bank:0,income:0,budget:0,end:23,rlkr:0.05,rusd:15.42,exp:[],inc:[],up:[],closed:{}}}
+function blank(){return {exi:[],loans:[],bank:0,income:0,budget:0,end:23,rlkr:0.05,rusd:15.42,exp:[],inc:[],up:[],closed:{},cl:[]}}
 let S=blank(),PEND=[],PENDI=[],EQ=[],ready=false,saving=false,unsaved=false,timer=null,lastLoad=0,curMon=null,q="",tab="",hiddenAt=0,tt=null;
 const $=id=>document.getElementById(id);
 const num=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
@@ -1427,17 +1429,29 @@ function isoOf(d){
   const x=new Date(t);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate());
 }
 function eday(){const v=parseInt(S.end,10);return v>=1&&v<=31?v:23}   // month ends on this day; 29-31 = calendar month
-function pkey(i){   // period key = year-month of the day the period ENDS
+function nkey(i){   // normal period key = year-month of the day the period ENDS (before any early close)
   if(!i)return"0000";
   const y=+i.slice(0,4),m=+i.slice(5,7),dd=+i.slice(8,10),E=eday();
   if(E>=29||dd<=E)return i.slice(0,7);
   return m===12?(y+1)+"-01":y+"-"+pad(m+1);
 }
+function nextKey(k){const y=+k.slice(0,4),m=+k.slice(5,7);return m===12?(y+1)+"-01":y+"-"+pad(m+1)}
+function prevKey(k){const y=+k.slice(0,4),m=+k.slice(5,7);return m===1?(y-1)+"-12":y+"-"+pad(m-1)}
+function pkey(i){   // period key, with months you closed early (S.cl = last day of each early-closed month)
+  let k=nkey(i);if(!i)return k;
+  const cl=(S.cl||[]).slice().sort();
+  for(const c of cl){if(c<i&&pkey(c)===k)k=nextKey(k)}
+  return k;
+}
+function nEnd(k){const y=+k.slice(0,4),m=+k.slice(5,7),E=eday(),dd=E>=29?new Date(y,m,0).getDate():E;return y+"-"+pad(m)+"-"+pad(dd)}
+function pEnd(k){const cl=(S.cl||[]).slice().sort(),ne=nEnd(k);for(const c of cl){if(c<ne&&pkey(c)===k)return c}return ne}
+function addDays(iso,n){const d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10)+n);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function pStart(k){return addDays(pEnd(prevKey(k)),1)}
 function mkey(d){return pkey(isoOf(d))}
 function tmk(){return pkey(todayISO())}
 function rlabel(k){
-  const p=k.split("-"),y=+p[0],m=+p[1],E=eday(),f={day:"numeric",month:"short"};
-  return new Date(y,m-2,E+1).toLocaleDateString(undefined,f)+" – "+new Date(y,m-1,E).toLocaleDateString(undefined,f);
+  const f={day:"numeric",month:"short"},A=pStart(k),B=pEnd(k),dt=x=>new Date(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10));
+  return dt(A).toLocaleDateString(undefined,f)+" – "+dt(B).toLocaleDateString(undefined,f);
 }
 function mlabel(k){
   if(k==="all")return"All time";
@@ -1549,7 +1563,7 @@ function exRender(){
   });
 }
 async function apiSave(add,addInc){
-  const data={bank:S.bank,income:S.income,budget:S.budget,end:eday(),rlkr:S.rlkr,rusd:S.rusd,up:S.up,exi:S.exi,loans:S.loans||[],add,addInc};
+  const data={bank:S.bank,income:S.income,budget:S.budget,end:eday(),cl:S.cl||[],rlkr:S.rlkr,rusd:S.rusd,up:S.up,exi:S.exi,loans:S.loans||[],add,addInc};
   await rpc("save_data",{p:data});
 }
 function persist(){
@@ -1581,7 +1595,7 @@ async function loadInner(){
     if(unsaved||PEND.length||PENDI.length||EQ.length){await push();if(unsaved||PEND.length||PENDI.length||EQ.length)throw new Error("not synced")}
     const d=await apiGet();
     const prev=ready?Object.assign({},S.closed):null;   // keep sections open only while you are looking at them
-    S=Object.assign(blank(),d);S.inc=d.inc||[];S.up=d.up||[];S.exi=Array.isArray(d.exi)?d.exi:[];S.loans=Array.isArray(d.loans)?d.loans:[];if(Array.isArray(d.exi))exSync();S.end=d.end||23;S.rlkr=d.rlkr||0.05;S.rusd=d.rusd||15.42;setClosed(prev);
+    S=Object.assign(blank(),d);S.inc=d.inc||[];S.up=d.up||[];S.exi=Array.isArray(d.exi)?d.exi:[];S.loans=Array.isArray(d.loans)?d.loans:[];if(Array.isArray(d.exi))exSync();S.end=d.end||23;S.cl=Array.isArray(d.cl)?d.cl.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort():[];S.rlkr=d.rlkr||0.05;S.rusd=d.rusd||15.42;setClosed(prev);
     ready=true;lastLoad=Date.now();lsSet("cache",S);
     if(!lsGet('end23b')){lsSet('end23b',1);if(+S.end===24){S.end=23;persist()}}
     $("sheet").href=dbUrl();$("sheet2").href=dbUrl();$("cards").classList.remove("loading");
@@ -1679,7 +1693,7 @@ function trendRender(tm){
   const el=$("trend");if(!el)return;
   if(!el._w){el._w=1;el.setAttribute("role","button");el.setAttribute("tabindex","0");el.setAttribute("aria-label","Spending this month. Open categories");el.title="Tap to see spending by category";const go=()=>fsOpen($("c5"));el.addEventListener("click",go);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})}
   const y=+tm.slice(0,4),m=+tm.slice(5,7),E=eday(),cal=E>=29;
-  const st=cal?new Date(y,m-1,1):new Date(y,m-2,E+1),en=cal?new Date(y,m,0):new Date(y,m-1,E);
+  const A=pStart(tm),B=pEnd(tm),st=new Date(+A.slice(0,4),+A.slice(5,7)-1,+A.slice(8,10)),en=new Date(+B.slice(0,4),+B.slice(5,7)-1,+B.slice(8,10));
   const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
   const days=Math.round((en-st)/864e5)+1;if(days<2){el.style.display="none";return}
   const by={};S.exp.forEach(r=>{if(mkey(r.d)===tm){const k=isoOf(r.d);by[k]=(by[k]||0)+num(r.a)}});
@@ -1818,6 +1832,7 @@ function render(){try{if(lnSyncUp()&&ready)persist()}catch(e){}try{lnRender()}ca
   for(let i=S.exp.length-1;i>=0&&seen.size<60;i--){const n=(S.exp[i].n||"").trim(),k=n.toLowerCase();if(n&&!seen.has(k)){seen.add(k);dl.append(new Option(n))}}
   $("bank").value=S.bank;exRender();$("bud2").value=S.budget||"";$("eday").value=eday();$("sday").value=eday()>=29?1:eday()+1;
   $("sdn").textContent="Current month: "+mlabel(tmk())+(eday()>=29?"":". Each month runs from day "+(eday()+1>28?1:eday()+1)+" to day "+eday()+".");
+  try{clUi()}catch(e){}
   applyClosed();
 }
 function applyClosed(){const c=S.closed||{};KEYS.forEach(k=>{const e=$(k);if(!e.classList.contains("fs"))e.classList.toggle("closed",!!c[k])})}
@@ -3882,7 +3897,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="213",APP_DATE="1 Dec 2026";
+const APP_VER="214",APP_DATE="1 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
@@ -4103,6 +4118,20 @@ $("bkp").onclick=()=>{try{
   $("bkh").textContent="Last backup: "+dlabel(todayISO())+". Keep the file somewhere safe (Drive, email to yourself).";toast("Backup downloaded");
 }catch(e){toast("Backup failed")}};
 try{const lb=lsGet("lastbk");if(lb)$("bkh").textContent="Last backup: "+dlabel(lb)+". Keep the file somewhere safe (Drive, email to yourself)."}catch(e){}
+
+let clArm=0;
+function clUi(){
+  const b=$("clz"),h=$("clh");if(!b||!h)return;
+  const tm=tmk(),c=pEnd(tm),early=c!==nEnd(tm)&&(S.cl||[]).indexOf(c)>=0;
+  if(early){b.textContent="Undo early close";h.textContent="This month was closed on "+dlabel(c)+". The next month starts "+dlabel(addDays(c,1))+".";}
+  else{b.textContent=clArm?"Tap again to close this month":"Close this month now";h.textContent="Ends this month today. Anything you spend from tomorrow counts in the next month, and Expenses ahead start unpaid again.";}
+}
+$("clz").onclick=()=>{
+  const tm=tmk(),c=pEnd(tm),early=c!==nEnd(tm)&&(S.cl||[]).indexOf(c)>=0;
+  if(early){S.cl=S.cl.filter(x=>x!==c);clArm=0;curMon=null;render();totals();persist();toast("Close undone");return}
+  if(!clArm){clArm=1;clUi();setTimeout(()=>{clArm=0;try{clUi()}catch(e){}},5000);return}
+  clArm=0;S.cl=(S.cl||[]).concat(todayISO()).sort();curMon=null;render();totals();persist();toast("Month closed. New month starts tomorrow.");
+};
 </script>
 </body>
 </html>
