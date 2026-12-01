@@ -852,6 +852,23 @@ html[data-theme=dark] body::after{background:rgba(5,14,16,.42)}
 .tg .ti{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;margin-right:10px;background:color-mix(in srgb,var(--sc,#888) 24%,transparent)}
 
 #c4{display:none!important}
+
+/* v194: trip page modern look */
+.thh{padding-bottom:20px;border-radius:0 0 28px 28px}
+.thh small#thd{display:inline-block;margin-top:12px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.18);font-size:12.5px;opacity:1}
+.thh b#thT{font-size:34px;letter-spacing:-.5px;margin:8px 0 2px}
+#thi{display:flex!important;flex-wrap:wrap;gap:6px;margin-top:8px;font-style:normal}
+#thi span{background:rgba(255,255,255,.2);padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:600}
+.thp{grid-template-columns:1fr 1fr!important;gap:10px}
+.thp .tl{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;min-height:112px;padding:14px;border-radius:22px;text-align:left;grid-column:auto!important;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 16%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--tc) 28%,var(--line));box-shadow:0 6px 18px rgba(0,0,0,.10);transition:transform .12s}
+.thp .tl:active{transform:scale(.97)}
+.thp .tl .tic{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:14px;font-size:22px;margin-bottom:6px;background:color-mix(in srgb,var(--tc) 30%,transparent)}
+.thp .tl b{font-size:15px;line-height:1.2;color:var(--ink)}
+.thp .tl small{font-size:12px;font-weight:500;color:var(--mute);line-height:1.25}
+#cvcard,#ptcard,#wxcard{border-left:4px solid var(--accent)}
+#cvcard>h2,#ptcard>h2{display:flex;align-items:center}
+#cvcard .ti,#ptcard .ti{margin-right:10px;background:color-mix(in srgb,var(--accent) 24%,transparent)}
+#thub::before{filter:blur(7px);transform:scale(1.08)}
 </style>
 </head>
 <body>
@@ -1044,9 +1061,9 @@ html[data-theme=dark] body::after{background:rgba(5,14,16,.42)}
 <div class="wrap">
   <div class="thh"><div class="tr"><button class="ghost" id="thb" aria-label="Back to dashboard">‹ Back</button><h1 id="tht">Trip</h1><span></span></div>
     <small id="thd"></small><b id="thT"></b><em id="thi"></em><div id="thtime" style="display:none"></div></div>
-  <div class="pages thp"><button id="fpopen" class="pg">💳 Card Transactions</button><button id="caopen" class="pg">💵 Daily Expenses</button><button id="tropen" class="pg wide">🧳 Trip Summary</button><button id="moopen" class="pg wide">🎬 Movies</button><button id="flopen" class="pg wide">✈️ Flight itinerary</button><button id="itopen" class="pg wide">🗺️ Travel itinerary</button></div>
+  <div class="pages thp"><button id="fpopen" class="pg tl" style="--tc:#38bdf8"><span class="tic">💳</span><b>Card Transactions</b><small id="tsfp"></small></button><button id="caopen" class="pg tl" style="--tc:#34d399"><span class="tic">💵</span><b>Daily Expenses</b><small id="tsca"></small></button><button id="tropen" class="pg tl" style="--tc:#a78bfa"><span class="tic">🧳</span><b>Trip Summary</b><small id="tstr"></small></button><button id="moopen" class="pg tl" style="--tc:#f472b6"><span class="tic">🎬</span><b>Movies</b><small id="tsmo"></small></button><button id="flopen" class="pg tl" style="--tc:#3b82f6"><span class="tic">✈️</span><b>Flight itinerary</b><small id="tsfl"></small></button><button id="itopen" class="pg tl" style="--tc:#f59e0b"><span class="tic">🗺️</span><b>Travel itinerary</b><small id="tsit"></small></button></div>
   <div class="card" id="cvcard">
-    <h2>Currency converter</h2>
+    <h2><em class="ti">💱</em>Currency converter</h2>
     <div class="seg cvs"><button id="cvlive" class="on">Live rates</button><button id="cvman">Manual rates</button></div>
     <div class="f" id="cvmw" style="display:none">
       <div><label for="cvxl">1 USD = ? LKR</label><input id="cvxl" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 300"></div>
@@ -1059,7 +1076,7 @@ html[data-theme=dark] body::after{background:rgba(5,14,16,.42)}
     <button id="cvuse" class="ghost" style="width:100%;margin-top:4px">Use LKR + MVR in a new card transaction →</button>
   </div>
   <div class="card" id="ptcard">
-    <h2>Prayer times</h2>
+    <h2><em class="ti">🕌</em>Prayer times</h2>
     <div class="ptnav"><button class="ghost" id="ptprev" aria-label="Previous day">‹</button><div id="ptdate"></div><button class="ghost" id="ptnext" aria-label="Next day">›</button></div>
     <div class="mute sm" id="ptsub"></div>
     <div class="ptset" id="ptset" style="display:none"><select id="ptloc" aria-label="Prayer location"></select><select id="ptmeth" aria-label="Calculation method"></select><select id="ptasr" aria-label="Asr calculation"></select></div>
@@ -3687,6 +3704,7 @@ function wxRender(t,city,c,fail){
   B.onclick=()=>wxLoad(t,true);
 }
 
+function thChips(a){const e=$("thi");e.textContent="";a.forEach(x=>e.append(mk("span",{textContent:x})))}
 function thRender(){
   const t=scopeTrip();if(!t&&$("thub").hidden)return;
   const today=todayISO();
@@ -3695,8 +3713,11 @@ function thRender(){
   try{wxLoad(t,false)}catch(e){}
   if(t){const X=trCalc(t);
     $("thd").textContent=dlabel(t.d1)+" → "+dlabel(t.d2)+" · "+(t.d2<today?"finished":t.d1>today?"starts in "+trDiff(today,t.d1)+" days":"day "+(trDiff(t.d1,today)+1)+" of "+(trDiff(t.d1,t.d2)+1));
-    $("thT").textContent="MVR "+fmt(Math.round(X.total*100)/100);$("thi").textContent="Card "+fmt(Math.round(X.card*100)/100)+" · Cash "+fmt(Math.round(X.cash*100)/100)+" · opening cash: "+tpCashText(t)}
-  else{$("thd").textContent="Everything, across all trips";let tot=0;TRIPS.forEach(x=>tot+=trCalc(x).total);$("thT").textContent="MVR "+fmt(Math.round(tot*100)/100);$("thi").textContent=TRIPS.length+" trips"}
+    $("thT").textContent="MVR "+fmt(Math.round(X.total*100)/100);thChips(["💳 Card "+fmt(Math.round(X.card*100)/100),"💵 Cash "+fmt(Math.round(X.cash*100)/100),"Opening cash: "+tpCashText(t)]);
+    const sb=(id,v)=>{const e=$(id);if(e)e.textContent=v},nf=flList(t).length,ni=(t.cash&&Array.isArray(t.cash._it))?t.cash._it.length:0;
+    sb("tsfp","MVR "+fmt(Math.round(X.card*100)/100));sb("tsca","MVR "+fmt(Math.round(X.cash*100)/100));sb("tstr","Totals & charts");sb("tsmo","Now showing & coming");
+    sb("tsfl",nf?nf+" flight"+(nf===1?"":"s")+" · live status":"Add your tickets");sb("tsit",ni?ni+" plan"+(ni===1?"":"s"):"Plan your days")}
+  else{$("thd").textContent="Everything, across all trips";let tot=0;TRIPS.forEach(x=>tot+=trCalc(x).total);$("thT").textContent="MVR "+fmt(Math.round(tot*100)/100);thChips([TRIPS.length+" trips"]);["tsfp","tsca","tstr","tsmo","tsfl","tsit"].forEach(i=>{const e=$(i);if(e)e.textContent=""})}
 }
 function thOpen(id){
   try{if(id==="all")localStorage.setItem("scope","all");else{localStorage.setItem("scope","");localStorage.setItem("tripact",id)}}catch(e){}
@@ -3777,7 +3798,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="193",APP_DATE="29 Nov 2026";
+const APP_VER="194",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
