@@ -1,10 +1,10 @@
-const CACHE = "bank-balance-v228";
+const CACHE = "bank-balance-v227";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo.png", "./bg.jpg", "./fonts/dmsans-var.woff", "./fonts/poppins-400.woff", "./fonts/poppins-500.woff", "./fonts/poppins-700.woff", "./fonts/inter-400.woff", "./fonts/inter-600.woff", "./fonts/inter-700.woff"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("bank-balance") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // Pictures and fonts: cache first (instant). The page itself: network first, but if the network takes more than 1.2 seconds
 // the saved copy is used straight away and the fresh copy is stored for next time. Other sites are never cached.
