@@ -850,6 +850,8 @@ html[data-theme=dark] body::after{background:rgba(5,14,16,.42)}
 #c1,#c2,#c6,#c5,#c3{border-left:4px solid var(--sc)}
 #c1.fs,#c2.fs,#c6.fs,#c5.fs,#c3.fs{border-left:0}
 .tg .ti{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;margin-right:10px;background:color-mix(in srgb,var(--sc,#888) 24%,transparent)}
+
+#c4{display:none!important}
 </style>
 </head>
 <body>
@@ -985,7 +987,7 @@ html[data-theme=dark] body::after{background:rgba(5,14,16,.42)}
 </div>
 
 <div class="card" id="c5">
-  <h2 class="tg" data-k="c5"><span><i>▾</i><em class="ti">📊</em>Spending by category</span><span class="sum" id="s5"></span></h2>
+  <h2 class="tg" data-k="c5"><span><i>▾</i><em class="ti">📊</em>Categories</span><span class="sum" id="s5"></span></h2>
   <div class="mini" id="mini" style="display:none;margin-top:6px" role="button" tabindex="0" aria-label="Spending by category">
     <div class="mh"><span id="minit">By category</span><span id="minid">details ›</span></div>
     <div class="mb"><svg id="donut" viewBox="0 0 42 42" aria-hidden="true"></svg><div id="minil"></div></div>
@@ -3774,7 +3776,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="191",APP_DATE="29 Nov 2026";
+const APP_VER="192",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
