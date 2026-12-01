@@ -1,0 +1,12 @@
+{
+  "name": "Story Shelf",
+  "short_name": "Stories",
+  "description": "Read your PDF stories like a book, with bookmarks and a reading log",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4ede1",
+  "theme_color": "#7a3e1d",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
