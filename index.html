@@ -835,6 +835,21 @@ html[data-theme=light] #foot a,html[data-theme=light] #foot span{color:var(--ink
 #fabm{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 #fabm[hidden]{display:none}
 #fabm button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+
+/* v191: calmer background, trend chart, section colours */
+body::before{filter:blur(7px) hue-rotate(var(--hue,0deg));transform:scale(1.08)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:rgba(246,245,241,.38)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) body::after{background:rgba(5,14,16,.42)}}
+html[data-theme=dark] body::after{background:rgba(5,14,16,.42)}
+#trend{margin-top:12px;padding:12px;border-radius:16px;border:1px solid var(--line);background:rgba(127,127,127,.08)}
+#trend .trh2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
+#trend .trh2 span{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+#trend svg{width:100%;height:auto;display:block;margin-top:6px}
+#trend .trf{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:2px}
+#c1{--sc:#38bdf8}#c2{--sc:#f59e0b}#c6{--sc:#a78bfa}#c5{--sc:#f472b6}#c3{--sc:#94a3b8}
+#c1,#c2,#c6,#c5,#c3{border-left:4px solid var(--sc)}
+#c1.fs,#c2.fs,#c6.fs,#c5.fs,#c3.fs{border-left:0}
+.tg .ti{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;margin-right:10px;background:color-mix(in srgb,var(--sc,#888) 24%,transparent)}
 </style>
 </head>
 <body>
@@ -902,6 +917,7 @@ html[data-theme=light] #foot a,html[data-theme=light] #foot span{color:var(--ink
     <div class="bt"><i id="budf"></i></div>
     <p id="budm"></p>
   </div>
+  <div id="trend" style="display:none"></div>
 </div>
 
 <div class="card" id="c4">
@@ -1559,6 +1575,37 @@ $("dtx").onclick=closeDetail;
 $("dt").addEventListener("click",ev=>{if(ev.target===$("dt"))closeDetail()});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape")closeDetail()});
 
+
+/* ---------- this-month spending trend ---------- */
+function trendRender(tm){
+  const el=$("trend");if(!el)return;
+  const y=+tm.slice(0,4),m=+tm.slice(5,7),E=eday(),cal=E>=29;
+  const st=cal?new Date(y,m-1,1):new Date(y,m-2,E+1),en=cal?new Date(y,m,0):new Date(y,m-1,E);
+  const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  const days=Math.round((en-st)/864e5)+1;if(days<2){el.style.display="none";return}
+  const by={};S.exp.forEach(r=>{if(mkey(r.d)===tm){const k=isoOf(r.d);by[k]=(by[k]||0)+num(r.a)}});
+  const td=todayISO(),pts=[];let cum=0,last=-1;
+  for(let i=0;i<days;i++){const d=new Date(st.getFullYear(),st.getMonth(),st.getDate()+i),k=iso(d);if(k>td)break;cum+=by[k]||0;pts.push(cum);last=i}
+  if(last<0||!(cum>0)){el.style.display="none";return}
+  const bud=num(S.budget),mx=Math.max(cum,bud>0?bud:0)*1.08||1,W=320,H=96,px=6,py=8;
+  const X=i=>px+(W-2*px)*i/(days-1),Y=v=>H-py-(H-2*py)*v/mx;
+  let d="M"+X(0)+" "+Y(pts[0]);pts.forEach((v,i)=>{if(i)d+=" L"+X(i).toFixed(1)+" "+Y(v).toFixed(1)});
+  const area=d+" L"+X(last).toFixed(1)+" "+(H-py)+" L"+X(0)+" "+(H-py)+" Z";
+  const over=bud>0&&cum>bud;
+  const f={day:"numeric",month:"short"};
+  el.style.display="";el.textContent="";
+  const head=mk("div",{className:"trh2"});head.append(mk("b",{textContent:"📈 Spending this month"}),mk("span",{textContent:fmt(cum)+(bud>0?" of "+fmt(bud):"")}));
+  const NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("role","img");svg.setAttribute("aria-label","Spending this month, running total");
+  const add=(t,a)=>{const e=document.createElementNS(NS,t);Object.keys(a).forEach(k=>e.setAttribute(k,a[k]));svg.append(e);return e};
+  const col=over?"#f87171":"var(--accent)";
+  add("line",{x1:px,x2:W-px,y1:H-py,y2:H-py,stroke:"var(--line)","stroke-width":1});
+  if(bud>0)add("line",{x1:px,x2:W-px,y1:Y(bud),y2:Y(bud),stroke:"#f59e0b","stroke-width":1.2,"stroke-dasharray":"4 4"});
+  add("path",{d:area,fill:col,opacity:.16});add("path",{d:d,fill:"none",stroke:col,"stroke-width":2.2,"stroke-linejoin":"round","stroke-linecap":"round"});
+  add("circle",{cx:X(last),cy:Y(cum),r:3.4,fill:col});
+  el.append(head,svg);
+  const ft=mk("div",{className:"trf"});ft.append(mk("span",{textContent:st.toLocaleDateString(undefined,f)}),mk("span",{textContent:bud>0?(over?"Over budget by "+fmt(cum-bud):"Budget "+fmt(bud)+" (dashed)"):"Running total"}),mk("span",{textContent:en.toLocaleDateString(undefined,f)}));
+  el.append(ft);
+}
 /* ---------- calculations ---------- */
 function totals(){
   const tm=tmk(),spent=sum(S.exp),incd=sum(S.inc),up=sum(activeUp(S.up,tm));
@@ -1576,6 +1623,7 @@ function totals(){
     $("budp").textContent=Math.round(p)+"%";$("budf").style.width=Math.min(100,p)+"%";
     $("budm").textContent=p>=100?"Over budget by "+fmt(msp-bud):p>=80?"Close to your budget – "+fmt(bud-msp)+" left":"";
   }else box.style.display="none";
+  try{trendRender(tm)}catch(e){}
 }
 
 /* ---------- rendering ---------- */
@@ -3726,7 +3774,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="190",APP_DATE="29 Nov 2026";
+const APP_VER="191",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
