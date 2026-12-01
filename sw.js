@@ -1,4 +1,4 @@
-const CACHE = "bank-balance-v221";
+const CACHE = "bank-balance-v222";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo.png", "./bg.jpg", "./fonts/dmsans-var.woff", "./fonts/poppins-400.woff", "./fonts/poppins-500.woff", "./fonts/poppins-700.woff", "./fonts/inter-400.woff", "./fonts/inter-600.woff", "./fonts/inter-700.woff"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

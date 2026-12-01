@@ -914,6 +914,17 @@ button.lnst{min-height:0;border:0;cursor:pointer;font-family:inherit;box-shadow:
 .vbn{position:sticky;top:0;z-index:25;display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 auto;max-width:720px;padding:10px 14px;background:#a06ae8;color:#fff;font-size:14px;font-weight:600;border-radius:0 0 14px 14px}
 .vbn[hidden]{display:none}.vbn button{white-space:nowrap;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;background:#fff;color:#4b2a8a;cursor:pointer}
 body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
+
+#hlp{position:fixed;inset:0;z-index:31;overflow:auto;background:var(--bg,#0b1514);-webkit-overflow-scrolling:touch}
+#hlp[hidden]{display:none}
+#hlp .hlpc{animation:none!important;opacity:1!important}
+.hs{border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:0 12px;background:rgba(127,127,127,.06)}
+.hs>summary{cursor:pointer;font-weight:700;padding:13px 26px 13px 0;list-style:none;position:relative}
+.hs>summary::-webkit-details-marker{display:none}
+.hs>summary::after{content:"▾";position:absolute;right:2px;top:13px;opacity:.6}
+.hs[open]>summary::after{content:"▴"}
+.hs ul,.hs ol{margin:0 0 12px;padding-left:20px;line-height:1.55;font-size:14.5px}
+.hs li{margin:6px 0}.hs ul ul{margin:6px 0}
 </style>
 </head>
 <body>
@@ -1199,7 +1210,7 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
   <p class="mute sm" style="text-align:center">This page is separate: nothing here changes your balance, expenses or income.</p>
 </div>
 </div>
-<div id="foot"><span id="who">Hussain Siraj | huxsiraj@gmail.com | 7652298</span><br><button id="ver" type="button" class="ghost" style="min-height:0;padding:4px 8px;font-size:12px;box-shadow:none;background:transparent" title="Tap to check for an update"></button></div>
+<div id="foot"><span id="who">Hussain Siraj | huxsiraj@gmail.com | 7652298</span><br><button id="hlpo" type="button" class="ghost" style="min-height:0;padding:4px 8px;font-size:13px;box-shadow:none;background:transparent;font-weight:700">❓ Help</button><br><button id="ver" type="button" class="ghost" style="min-height:0;padding:4px 8px;font-size:12px;box-shadow:none;background:transparent" title="Tap to check for an update"></button></div>
 </div>
 </main>
 
@@ -1271,6 +1282,136 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 </div>
 
 <!-- Flight itinerary: flight details of the trip, read from a ticket PDF -->
+
+<div id="hlp" hidden role="dialog" aria-modal="true" aria-label="Help">
+<div class="wrap">
+  <div class="trh"><div class="tr"><button class="ghost" id="hlpb" aria-label="Back">‹ Back</button><h1>❓ Help</h1><span></span><span></span></div><small>How My Money &amp; Trips works</small></div>
+  <div class="card hlpc">
+    <input id="hlpq" type="search" placeholder="Search help…" aria-label="Search help" class="w">
+    <div id="hlpbody">
+
+<details class="hs" open><summary>🚀 Quick start</summary>
+<ol>
+<li>Settings → <b>Income</b>: type <b>Money in bank now</b>. This is your starting balance.</li>
+<li>Tap the round <b>+</b> button (bottom right) to add an <b>Expense</b>, an <b>Expense-Foreign</b> or <b>Income</b>.</li>
+<li>Look at the dashboard to see where you stand. Everything saves to your account and syncs to your other devices.</li>
+<li>Optional: add loans, trips, a spending limit and an alert amount in Settings.</li>
+</ol>
+</details>
+
+<details class="hs"><summary>📊 The dashboard, card by card</summary>
+<ul>
+<li><b>Balance / Real Balance (top strip):</b> Balance is your money now. Real Balance also counts bills still to pay and income you expect.</li>
+<li><b>Balance (income received − spent):</b> your starting bank amount, plus all income, minus all expenses.</li>
+<li><b>Spent:</b> all expenses so far. <b>Income received:</b> bank amount plus all income so far.</li>
+<li><b>Actual Balance (after pending):</b> Balance minus <b>Expense pending</b> (bills in Expenses ahead you have not paid this month).</li>
+<li><b>Real Balance (+ expected income):</b> Actual Balance plus income you are waiting for.</li>
+<li><b>Expense pending:</b> what is still to pay this month. Tap it to see the list.</li>
+<li><b>Loan balance:</b> what is left to pay on your active loans. Tap it for each loan.</li>
+<li><b>Spending this month:</b> the chart of this month's running total. Tap it to open spending by category.</li>
+<li>Tap any tile to see the entries behind the number.</li>
+</ul>
+</details>
+
+<details class="hs"><summary>💸 Managing expenses and income</summary>
+<ul>
+<li><b>Add:</b> tap <b>+</b>. <b>Expense</b> = name, amount, category, date. <b>Expense-Foreign</b> = amount in another currency plus the rate to MVR. <b>Income</b> = name, amount, date.</li>
+<li><b>History:</b> the list of everything you added. Use the month box and the search box to find entries. <b>Download CSV</b> saves the list you are looking at.</li>
+<li><b>Edit:</b> tap an entry in History, change it, save. <b>Delete:</b> tap the 🗑 on the entry (it asks you to tap again).</li>
+<li><b>Categories:</b> every expense has one (Food, Shop, Bills, Fuel, Hotel, Transport and more). Tap the spending chart to see totals by category.</li>
+<li><b>Bank SMS:</b> tap the 📩 icon at the top, or copy a bank SMS and come back to the app. The app reads the amount and shop, you check it, then tap <b>Add as expense</b> (or <b>Skip</b>). A message you already handled is ignored if it appears again.</li>
+</ul>
+</details>
+
+<details class="hs"><summary>⏳ Expenses ahead (bills you have to pay)</summary>
+<ul>
+<li>This is your list of regular payments, for example rent, school fees and loan installments. It is the <b>Expenses ahead</b> card on the dashboard, and its total is your <b>Expense pending</b>.</li>
+<li>Items <b>repeat every month</b> by default. When you tap <b>Paid</b>, the amount is added to your expenses and the row shows <b>✓ Paid</b> for this month. In the next month it becomes unpaid again.</li>
+<li>Untick <b>Repeats monthly</b> when adding an item that is only for one time. A one-time item disappears once paid.</li>
+<li>Rows named <b>🏦 Loan 1, Loan 2…</b> come from your Loans. They are locked (🔒) and cannot be deleted unless you delete the loan.</li>
+</ul>
+</details>
+
+<details class="hs"><summary>📅 Months, closing and viewing past months</summary>
+<ul>
+<li>Your month runs from the <b>start day to the end day</b> you set (for example 24th to 23rd). Change it in Settings → <b>Budget &amp; month</b>.</li>
+<li><b>Ask before moving on:</b> when the month's last day passes, the app asks "This month has ended". Choose <b>Close month and start next</b>, <b>Extend 3 / 7 days</b>, or <b>Ask me later</b>. Until you answer, spending keeps counting in the old month. Untick <b>Ask me before moving to the next month</b> to roll over automatically.</li>
+<li><b>Extend this month until:</b> pick a later date and tap <b>Extend this month</b>.</li>
+<li><b>Close this month:</b> pick the <b>last day of this month</b> and tap the button twice. Pick yesterday to start the new month today, or today to start it tomorrow. <b>Undo last close</b> reverses it.</li>
+<li><b>Look at a past month:</b> pick it in the History month box, or Settings → <b>Period to view</b>. A purple banner shows "Viewing…". Adding, editing and deleting are locked until you tap <b>Current month ›</b>.</li>
+<li>Nothing is deleted when a month closes. Balances carry over from month to month.</li>
+</ul>
+</details>
+
+<details class="hs"><summary>💰 Income, expected income and alerts</summary>
+<ul>
+<li><b>Money in bank now:</b> your starting balance (Settings → Income).</li>
+<li><b>Waiting to receive:</b> income you expect but is not in the bank yet. It counts in Real Balance. Tap ✓ when it arrives and it moves to the Received log and into your income.</li>
+<li><b>Monthly spending limit:</b> the dashboard shows a budget bar and warns you when you are close to or over it.</li>
+<li><b>Real Balance alert amount:</b> when Real Balance falls to this amount or lower you get a red warning, a pop-up when you open the app, and a phone notification if you allow it.</li>
+</ul>
+</details>
+
+<details class="hs"><summary>🏦 Loans</summary>
+<ul>
+<li>Settings → <b>Loans</b> → add a loan: amount, monthly installment, start date, end date and yearly rate. You can have several loans.</li>
+<li>Each loan card shows the balance and how many installments are left. Tap the card to open or close the details, and tap <b>Active ›</b> for the full page showing how the balance is worked out.</li>
+<li>On the installment day each month the balance updates by itself, and the installment is added to Expenses ahead.</li>
+<li>You can enter the real balance from your bank statement; the app continues the maths from that date.</li>
+</ul>
+</details>
+
+<details class="hs"><summary>🧳 Managing a trip</summary>
+<ul>
+<li><b>Create a trip:</b> Settings → <b>Trips</b> → <b>Create trip</b>. Enter the country, dates and the cash you are taking (for example USD 2000). That cash becomes the trip's cash budget.</li>
+<li><b>Dashboard:</b> trips show at the top of the dashboard. A trip is pinned there until one day after it ends, then it moves to <b>Archived trips</b> in Settings (tap Open or Restore any time).</li>
+<li><b>Trip hub tiles:</b>
+  <ul>
+  <li>💳 <b>Card Transactions:</b> card payments abroad. Enter the foreign amount now, and the amount your bank deducted (MVR) later when it appears. The total deducted from bank is shown on top.</li>
+  <li>💵 <b>Daily Expenses:</b> cash side. Add <b>Cash in</b>, <b>Spent</b>, or <b>Exchange</b> (for example USD to LKR with the rate). It shows your cash balance per currency.</li>
+  <li>🧳 <b>Trip Summary:</b> total trip spending in MVR, spending by day and by category, and the trip budget.</li>
+  <li>✈️ <b>Flight itinerary:</b> add flights by hand or upload the ticket PDF. For Malé flights the live status is shown, and there are links to the Colombo and Malé airport boards. Deleting a flight asks first and goes to a bin so it can be restored.</li>
+  <li>🗺️ <b>Travel itinerary:</b> upload the itinerary PDF or add items by hand (place, flight, stay, transport, food) with date, time and a map place. Check and edit what was read.</li>
+  <li>🎬 <b>Movies:</b> international films in Colombo cinemas, with booking links.</li>
+  </ul></li>
+<li>On the trip page you also have the <b>Currency converter</b> (USD, LKR, MVR with live or manual rates), <b>Prayer times</b> and <b>Weather</b> for the trip place.</li>
+<li><b>Tip:</b> the 📌 button on a page pins it to the dashboard. The ↻ button refreshes it.</li>
+<li>Trip spending never changes your main balance. Only the MVR your bank deducted counts there, as a normal expense you add yourself.</li>
+</ul>
+</details>
+
+<details class="hs"><summary>🔒 Security, backup and sync</summary>
+<ul>
+<li><b>PIN / fingerprint:</b> Settings → <b>Security</b>. The 🔒 icon at the top locks the app at once. The PIN is saved on this phone only.</li>
+<li><b>Your data</b> is saved in your own account. Only your login can read it.</li>
+<li><b>Backup:</b> Settings → Data &amp; sync → <b>Download backup of all my data</b>. Keep the file safe (Drive or email). Make one at the start of each month.</li>
+<li><b>Sync:</b> tap the app title at the top (or the version line at the bottom) to refresh and check for an update.</li>
+<li><b>Update the app:</b> close it fully and open it twice. The first open downloads the update.</li>
+</ul>
+</details>
+
+<details class="hs"><summary>🎨 Appearance</summary>
+<ul>
+<li>🎨 changes the colour. 🌙 / ☀️ switches dark and light. More options are in Settings → <b>Appearance</b> (colour, font, theme).</li>
+</ul>
+</details>
+
+<details class="hs"><summary>🛠 Troubleshooting</summary>
+<ul>
+<li><b>"Offline" or numbers look old:</b> check your internet, then tap the app title to refresh.</li>
+<li><b>I don't see the newest version:</b> close the app fully and open it twice. Check the version number at the bottom of the page.</li>
+<li><b>The same bank SMS keeps showing:</b> it is probably still copied on your phone. Once handled, the app ignores it. Tap <b>Clear</b> on the Bank SMS page only if you need to add it again.</li>
+<li><b>I can't edit or add anything:</b> you may be viewing a past month. Tap <b>Current month ›</b> on the purple banner.</li>
+<li><b>A loan row can't be deleted from Expenses ahead:</b> it is locked. Delete or edit the loan in Settings → Loans instead.</li>
+<li><b>Deleted something by mistake:</b> expenses and income cannot be restored. Flights go to a bin. Make regular backups.</li>
+</ul>
+</details>
+
+    </div>
+    <p class="mute sm" id="hlpn" style="display:none;text-align:center">Nothing found. Try another word.</p>
+  </div>
+</div>
+</div>
 <div id="lnv" hidden role="dialog" aria-modal="true" aria-label="Loan details">
 <div class="wrap">
   <div class="trh">
@@ -3859,7 +4000,7 @@ function thClose(){$("thub").hidden=true;document.body.style.overflow=""}
 $("thb").onclick=thClose;$("thub").addEventListener("keydown",ev=>{if(ev.key==="Escape"&&$("fpv").hidden&&$("cav").hidden&&$("trv").hidden&&$("mov").hidden&&$("itv").hidden&&$("flv").hidden)thClose()});
 dtRender();
 /* ---------- phone Back button / swipe: close the open page or sheet instead of leaving the app ---------- */
-const NAVO=[["lnv",()=>lnvClose()],["mv",()=>mvClose()],["ed",()=>closeEdit()],["tsh",()=>tpClose()],["dt",()=>closeDetail()],["cav",()=>caClose()],["fpv",()=>fpClose()],["trv",()=>trClose()],["mov",()=>moClose()],["smv",()=>smClose()],["qv",()=>setTab("")],["itv",()=>itClose()],["flv",()=>flClose()],["thub",()=>thClose()],["fsx",()=>fsClose()]];
+const NAVO=[["hlp",()=>hlpClose()],["lnv",()=>lnvClose()],["mv",()=>mvClose()],["ed",()=>closeEdit()],["tsh",()=>tpClose()],["dt",()=>closeDetail()],["cav",()=>caClose()],["fpv",()=>fpClose()],["trv",()=>trClose()],["mov",()=>moClose()],["smv",()=>smClose()],["qv",()=>setTab("")],["itv",()=>itClose()],["flv",()=>flClose()],["thub",()=>thClose()],["fsx",()=>fsClose()]];
 let NAVD=0,NAVSKIP=0;
 function navOpenCount(){return NAVO.filter(o=>$(o[0])&&!$(o[0]).hidden).length}
 function navSync(){
@@ -3930,7 +4071,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="221",APP_DATE="1 Dec 2026";
+const APP_VER="222",APP_DATE="1 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
@@ -4220,6 +4361,15 @@ $("pmextb").onclick=()=>{const v=$("pmext").value,k=tmk(),m=$("clm");
   if(v<todayISO()){em("That date has already passed. Pick today or a later date.","err");return}
   if(v<=nEnd(k)){em("This month already runs to "+dlabel(nEnd(k))+". Pick a date after that.","err");return}
   S.pm=S.pm||{};S.pm.ext=S.pm.ext||{};S.pm.ext[k]=v;cqSnooze=false;render();totals();persist();pmUi();em("Month extended until "+dlabel(v)+".","ok");toast("Month extended until "+dlabel(v))};
+
+function hlpOpen(){$("hlp").hidden=false;document.body.style.overflow="hidden";$("hlp").scrollTop=0}
+function hlpClose(){$("hlp").hidden=true;document.body.style.overflow=""}
+$("hlpo").onclick=hlpOpen;$("hlpb").onclick=()=>{hlpClose()};
+$("hlpq").oninput=e=>{
+  const q=e.target.value.trim().toLowerCase();let n=0;
+  document.querySelectorAll("#hlpbody .hs").forEach(d=>{const m=!q||d.textContent.toLowerCase().indexOf(q)>=0;d.style.display=m?"":"none";if(q&&m)d.open=true;if(m)n++});
+  $("hlpn").style.display=n?"none":"";
+};
 </script>
 </body>
 </html>
