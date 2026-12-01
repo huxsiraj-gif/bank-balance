@@ -3156,7 +3156,7 @@ function smRead(){
   lsSet("smq",SMQ);$("smt").value="";smRender();
   toast(add+" message"+(add===1?"":"s")+" read"+(dup?" · "+dup+" already handled":"")+(bad?" · "+bad+" had no amount":""));
 }
-function smDone(it,st){const i=SMQ.indexOf(it);if(i>=0)SMQ.splice(i,1);SMH.push(it.h);while(SMH.length>200)SMH.shift();if(!SMQ.length){SMH.length=0;$("smt").value=""}   /* nothing left to review: clear the remembered history too */
+function smDone(it,st){const i=SMQ.indexOf(it);if(i>=0)SMQ.splice(i,1);SMH.push(it.h);while(SMH.length>200)SMH.shift();if(!SMQ.length)$("smt").value=""   /* keep the remembered history, so the same SMS is not read again from the clipboard */;
   lsSet("smq",SMQ);lsSet("smh",SMH);smRender();toast(st)}
 function smRender(){
   const L=$("smlist");L.textContent="";
@@ -3931,7 +3931,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="217",APP_DATE="1 Dec 2026";
+const APP_VER="218",APP_DATE="1 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
