@@ -1,4 +1,4 @@
-const CACHE = "bank-balance-v220";
+const CACHE = "bank-balance-v221";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo.png", "./bg.jpg", "./fonts/dmsans-var.woff", "./fonts/poppins-400.woff", "./fonts/poppins-500.woff", "./fonts/poppins-700.woff", "./fonts/inter-400.woff", "./fonts/inter-600.woff", "./fonts/inter-700.woff"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -6,15 +6,25 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-// Same-origin files: network first (so updates arrive), cache as offline fallback. Google Sheet calls are never cached.
+// Pictures and fonts: cache first (instant). The page itself: network first, but if the network takes more than 1.2 seconds
+// the saved copy is used straight away and the fresh copy is stored for next time. Other sites are never cached.
+const STATIC = /\.(woff2?|png|jpe?g|webp|ico)$/i;
 self.addEventListener("fetch", e => {
-  const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(req, copy));
-      return res;
-    }).catch(() => caches.match(req).then(r => r || caches.match("./index.html")))
-  );
+  const req = e.request, u = new URL(req.url);
+  if (req.method !== "GET" || u.origin !== location.origin) return;
+  if (STATIC.test(u.pathname)) {
+    e.respondWith(caches.match(req).then(r => r || fetch(req).then(res => { const c = res.clone(); caches.open(CACHE).then(k => k.put(req, c)); return res; })));
+    return;
+  }
+  const net = fetch(req).then(res => { const c = res.clone(); caches.open(CACHE).then(k => k.put(req, c)); return res; });
+  e.waitUntil(net.catch(() => {}));
+  e.respondWith((async () => {
+    let t;
+    const slow = new Promise(r => { t = setTimeout(async () => r(await caches.match(req)), 1200); });
+    const first = await Promise.race([net.catch(() => null), slow]);
+    clearTimeout(t);
+    if (first) return first;
+    const n = await net.catch(() => null);
+    return n || (await caches.match(req)) || (await caches.match("./index.html"));
+  })());
 });
