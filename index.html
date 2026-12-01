@@ -1086,6 +1086,11 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
     <button id="clz" type="button" class="ghost" style="width:100%;margin-top:6px">Close this month</button>
     <button id="clu" type="button" class="ghost" style="width:100%;margin-top:6px;display:none"></button>
     <p class="hint" id="clh"></p>
+    <label class="ck" style="margin-top:12px"><input id="pmask" type="checkbox"> Ask me before moving to the next month</label>
+    <p class="hint" id="pmh"></p>
+    <label class="sm" for="pmext" style="display:block">Extend this month until</label>
+    <input id="pmext" type="date" class="w">
+    <button id="pmextb" type="button" class="ghost" style="width:100%;margin-top:6px">Extend this month</button>
     <label class="sm" for="vper" style="display:block;margin-top:12px">Period to view</label>
     <select id="vper" class="w" aria-label="Period to view"></select>
     <p class="hint">Pick a past month to see the whole app for that month. Adding and editing are locked until you go back to the current month.</p>
@@ -1412,7 +1417,7 @@ const CATS=["Bills","Food","Shop","Hotel","Transport","Fuel","Health","Withdrawa
 const COLORS=["#0b8f86","#e0a526","#6a7be0","#e0645a","#58b368","#a35fc7","#7a8b99","#d96aa0","#8d6e4f","#3ab0d9","#e07b39"];
 const TCATS=CATS.concat(["Shopping","Movie","Breakfast","Lunch","Dinner"]),TCOLORS=COLORS.concat(["#c9528a","#5b6cc4","#e8b23c","#3f9d6b","#8a5fd0"]);
 const KEYS=["c1","c2","c3","c6","c5"];
-function blank(){return {exi:[],loans:[],bank:0,income:0,budget:0,end:23,rlkr:0.05,rusd:15.42,exp:[],inc:[],up:[],closed:{},cl:[]}}
+function blank(){return {exi:[],loans:[],bank:0,income:0,budget:0,end:23,rlkr:0.05,rusd:15.42,exp:[],inc:[],up:[],closed:{},cl:[],pm:{}}}
 let S=blank(),PEND=[],PENDI=[],EQ=[],ready=false,saving=false,unsaved=false,timer=null,lastLoad=0,curMon=null,q="",tab="",hiddenAt=0,tt=null;
 const $=id=>document.getElementById(id);
 const num=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
@@ -1448,14 +1453,26 @@ function nkey(i){   // normal period key = year-month of the day the period ENDS
 }
 function nextKey(k){const y=+k.slice(0,4),m=+k.slice(5,7);return m===12?(y+1)+"-01":y+"-"+pad(m+1)}
 function prevKey(k){const y=+k.slice(0,4),m=+k.slice(5,7);return m===1?(y-1)+"-12":y+"-"+pad(m-1)}
-function pkey(i){   // period key, with months you closed early (S.cl = last day of each early-closed month)
+function pkeyC(i){   // period key, with months you closed early (S.cl = last day of each early-closed month)
   let k=nkey(i);if(!i)return k;
   const cl=(S.cl||[]).slice().sort();
-  for(const c of cl){if(c<i&&pkey(c)===k)k=nextKey(k)}
+  for(const c of cl){if(c<i&&pkeyC(c)===k)k=nextKey(k)}
+  return k;
+}
+function isOpenAsk(k){const pm=S.pm||{};return !!pm.ask&&k>=pm.ask&&(pm.ok||[]).indexOf(k)<0}   // waits for you to confirm the close
+function earlyClose(k){const cl=(S.cl||[]).slice().sort(),ne=nEnd(k);for(const c of cl){if(c<ne&&pkeyC(c)===k)return c}return ""}
+function through(k){   // last day that still belongs to period k
+  const c=earlyClose(k);if(c)return c;
+  if(isOpenAsk(k))return"9999-12-31";
+  const x=((S.pm||{}).ext||{})[k]||"",ne=nEnd(k);return x>ne?x:ne;
+}
+function pkey(i){
+  let k=pkeyC(i);if(!i)return k;
+  for(let n=0;n<24;n++){const pk=prevKey(k);if(i<=through(pk))k=pk;else break}
   return k;
 }
 function nEnd(k){const y=+k.slice(0,4),m=+k.slice(5,7),E=eday(),dd=E>=29?new Date(y,m,0).getDate():E;return y+"-"+pad(m)+"-"+pad(dd)}
-function pEnd(k){const cl=(S.cl||[]).slice().sort(),ne=nEnd(k);for(const c of cl){if(c<ne&&pkey(c)===k)return c}return ne}
+function pEnd(k){const t=through(k);if(t==="9999-12-31"){const ne=nEnd(k),td=todayISO();return td>ne?td:ne}return t}
 function addDays(iso,n){const d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10)+n);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function pStart(k){return addDays(pEnd(prevKey(k)),1)}
 function mkey(d){return pkey(isoOf(d))}
@@ -1575,7 +1592,7 @@ function exRender(){
   });
 }
 async function apiSave(add,addInc){
-  const data={bank:S.bank,income:S.income,budget:S.budget,end:eday(),cl:S.cl||[],rlkr:S.rlkr,rusd:S.rusd,up:S.up,exi:S.exi,loans:S.loans||[],add,addInc};
+  const data={bank:S.bank,income:S.income,budget:S.budget,end:eday(),cl:S.cl||[],pm:S.pm||{},rlkr:S.rlkr,rusd:S.rusd,up:S.up,exi:S.exi,loans:S.loans||[],add,addInc};
   await rpc("save_data",{p:data});
 }
 function persist(){
@@ -1607,7 +1624,7 @@ async function loadInner(){
     if(unsaved||PEND.length||PENDI.length||EQ.length){await push();if(unsaved||PEND.length||PENDI.length||EQ.length)throw new Error("not synced")}
     const d=await apiGet();
     const prev=ready?Object.assign({},S.closed):null;   // keep sections open only while you are looking at them
-    S=Object.assign(blank(),d);S.inc=d.inc||[];S.up=d.up||[];S.exi=Array.isArray(d.exi)?d.exi:[];S.loans=Array.isArray(d.loans)?d.loans:[];if(Array.isArray(d.exi))exSync();S.end=d.end||23;S.cl=Array.isArray(d.cl)?d.cl.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort():[];S.rlkr=d.rlkr||0.05;S.rusd=d.rusd||15.42;setClosed(prev);
+    S=Object.assign(blank(),d);S.inc=d.inc||[];S.up=d.up||[];S.exi=Array.isArray(d.exi)?d.exi:[];S.loans=Array.isArray(d.loans)?d.loans:[];if(Array.isArray(d.exi))exSync();S.pm=(d.pm&&typeof d.pm==="object"&&!Array.isArray(d.pm))?d.pm:{};S.end=d.end||23;S.cl=Array.isArray(d.cl)?d.cl.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort():[];S.rlkr=d.rlkr||0.05;S.rusd=d.rusd||15.42;setClosed(prev);
     ready=true;lastLoad=Date.now();lsSet("cache",S);
     if(!lsGet('end23b')){lsSet('end23b',1);if(+S.end===24){S.end=23;persist()}}
     $("sheet").href=dbUrl();$("sheet2").href=dbUrl();$("cards").classList.remove("loading");
@@ -1750,6 +1767,7 @@ function totals(){
   }else box.style.display="none";
   try{trendRender(tm)}catch(e){}
   try{vpUi()}catch(e){}
+  try{pmUi();cqCheck()}catch(e){}
   try{alCheck(rb)}catch(e){}
 }
 
@@ -3913,7 +3931,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="216",APP_DATE="1 Dec 2026";
+const APP_VER="217",APP_DATE="1 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
@@ -4162,6 +4180,39 @@ function vpUi(){
 }
 $("vper").onchange=e=>{curMon=e.target.value;renderHist();renderChart();totals();vpUi()};
 $("vbb").onclick=()=>{curMon=tmk();renderHist();renderChart();totals();vpUi()};
+
+let cqSnooze=false;
+function cqBox(){
+  let m=$("cqm");if(m)return m;
+  m=mk("div",{id:"cqm"});m.style.cssText="position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:18px";
+  const c=mk("div",{className:"card"});c.style.cssText="max-width:420px;width:100%;animation:none;opacity:1";c.id="cqc";m.append(c);document.body.append(m);return m;
+}
+function cqShow(k){
+  const m=cqBox(),c=$("cqc");c.textContent="";
+  c.append(mk("h2",{textContent:"This month has ended"}),mk("p",{className:"sm",textContent:"The month ("+dlabel(pStart(k))+" – "+dlabel(((S.pm||{}).ext||{})[k]>nEnd(k)?S.pm.ext[k]:nEnd(k))+") is over. Close it and start the next month? Spending after that date moves to the next month."}));
+  const mkb=(t,fn,g)=>{const b=mk("button",{type:"button",textContent:t,className:g?"ghost":""});b.style.cssText="width:100%;margin-top:8px";b.onclick=fn;c.append(b)};
+  mkb("Close month and start next",()=>{S.pm=S.pm||{};S.pm.ok=(S.pm.ok||[]).concat(k);m.style.display="none";curMon=null;render();totals();persist();toast("Month closed")});
+  mkb("Extend 3 days",()=>cqExt(k,3),1);mkb("Extend 7 days",()=>cqExt(k,7),1);
+  mkb("Ask me later",()=>{cqSnooze=true;m.style.display="none"},1);
+  m.style.display="flex";
+}
+function cqExt(k,n){S.pm=S.pm||{};S.pm.ext=S.pm.ext||{};S.pm.ext[k]=addDays(todayISO(),n);$("cqm").style.display="none";render();totals();persist();toast("Extended until "+dlabel(S.pm.ext[k]))}
+function cqCheck(){
+  if(!ready||cqSnooze)return;
+  const pm=S.pm||{};
+  if(!("ask" in pm)){pm.ask=tmk();pm.ok=pm.ok||[];pm.ext=pm.ext||{};S.pm=pm;persist();return}
+  const k=tmk();if(!isOpenAsk(k)||vkey())return;
+  const ne=nEnd(k),x=(pm.ext||{})[k]||"",lim=x>ne?x:ne;
+  if(todayISO()>lim)cqShow(k);
+}
+function pmUi(){
+  const a=$("pmask"),b=$("pmextb"),d=$("pmext"),h=$("pmh");if(!a||!b||!d||!h)return;
+  const pm=S.pm||{},k=tmk();a.checked=!!pm.ask;d.min=todayISO();
+  const x=(pm.ext||{})[k]||"";
+  h.textContent=x&&x>nEnd(k)?"This month is extended until "+dlabel(x)+".":"This month ends on "+dlabel(nEnd(k))+".";
+}
+$("pmask").onchange=e=>{S.pm=S.pm||{};if(e.target.checked){S.pm.ask=tmk();S.pm.ok=S.pm.ok||[]}else S.pm.ask="";S.pm.ext=S.pm.ext||{};curMon=null;render();totals();persist();pmUi()};
+$("pmextb").onclick=()=>{const v=$("pmext").value,k=tmk();if(!v||v<=nEnd(k)||v<todayISO()){toast("Pick a day after this month's end");return}S.pm=S.pm||{};S.pm.ext=S.pm.ext||{};S.pm.ext[k]=v;cqSnooze=false;render();totals();persist();pmUi();toast("Month extended until "+dlabel(v))};
 </script>
 </body>
 </html>
