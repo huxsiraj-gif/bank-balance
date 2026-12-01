@@ -2877,8 +2877,8 @@ async function moRefresh(manual){
 }
 const MOV_SOON=[
  {n:"Avengers: Doomsday",s:"avengers-doomsday",d:"2026-12-18",l:"English",w:"Scope CCC, Scope Havelock City Mall, Liberty Colpetty",f:"Dolby Atmos · Gold Class · 3D · 2D"},
- {n:"Dune: Part Three",s:"dune-part-three",d:"2026-12-18",l:"English",w:"Colombo cinemas (list not announced yet)",f:""},
- {n:"Jumanji: Open World",s:"jumanji-open-world",d:"2026-12-25",l:"English",w:"Colombo cinemas (list not announced yet)",f:""}
+ {n:"Dune: Part Three",s:"dune-part-three",d:"2026-12-18",l:"English",w:"Not announced yet",f:""},
+ {n:"Jumanji: Open World",s:"jumanji-open-world",d:"2026-12-25",l:"English",w:"Not announced yet",f:""}
 ];
 const MOV_CIN=[
  ["Scope Cinemas – Colombo City Centre","137 Sir James Pieris Mawatha, Colombo 2 · Gold Class, Dolby Atmos, 3D","https://fdfs.lk/theatres/scope-cinemas-colombo-city-centre","Scope Cinemas Colombo City Centre, 137 Sir James Pieris Mawatha, Colombo"],
@@ -2928,21 +2928,22 @@ function moRender(){
   const soon=MOV_SOON.filter(m=>!tw||m.d<=tw[1]).sort((a,b)=>a.d.localeCompare(b.d));
   const W=$("monow");W.textContent="";
   const hid=(!nowOn&&!MOALL)?MOV_NOW.list.length:0;
-  const T=$("motitle");T.textContent=tw?"Showing during your trip":"Now showing";
+  const T=$("motitle");T.textContent=tw?"Films for your trip dates":"Now showing";
+  if(tw&&!nowOn)N.append(mk("div",{className:"mute sm",style:"margin-top:6px",textContent:"Cinemas have only published times up to "+dlabel(MOV_NOW.to)+", so below are films due in cinemas by your trip. Films playing now finish before you arrive; use the button at the bottom to see them."}));
   soon.forEach(m=>{
     const c=mk("div",{className:"mfm"}),h=mk("h3",{textContent:m.n});
     if(tw)h.append(mk("span",{className:"mbd"+(m.d<tw[0]?"":" s"),textContent:m.d<tw[0]?"In cinemas when you arrive":"Opens "+dlabel(m.d)}));
     const bd=mk("div",{className:"mqb"});
     bd.append(h,mk("div",{className:"mm",textContent:m.l+" · opens "+dlabel(m.d)}));
     const a=mk("div",{className:"mt"});a.append(mk("b",{textContent:"Cinema"}),document.createTextNode(m.w));bd.append(a);
-    const b2=mk("div",{className:"mt"});b2.append(mk("b",{textContent:"Showtimes"}),document.createTextNode("not published yet"+(m.f?" · formats: "+m.f:"")));bd.append(b2);
+    const b2=mk("div",{className:"mt"});b2.append(mk("b",{textContent:"Showtimes"}),document.createTextNode("Not published yet. Check again closer to the date."+(m.f?" · formats: "+m.f:"")));bd.append(b2);
     c.append(moPoster(m),bd);W.append(c);
   });
   if(nowOn||MOALL){
     W.append(mk("div",{className:"mute sm",style:"margin-top:8px",textContent:MOV_NOW.cin+" · schedule published for "+moRange(MOV_NOW.from,MOV_NOW.to)+". Check the cinema for the time on each date."}));
     MOV_NOW.list.forEach(m=>{
       const c=mk("div",{className:"mfm"}),h=mk("h3",{textContent:m.n});
-      if(tw&&!(tw[0]<=MOV_NOW.to&&tw[1]>=MOV_NOW.from))h.append(mk("span",{className:"mbd s",textContent:"Outside your trip"}));
+      if(tw&&!(tw[0]<=MOV_NOW.to&&tw[1]>=MOV_NOW.from))h.append(mk("span",{className:"mbd s",textContent:"Ends before your trip"}));
       const bd=mk("div",{className:"mqb"});bd.append(h,mk("div",{className:"mm",textContent:[m.l,m.g,m.r].filter(Boolean).join(" · ")}));
       const a=mk("div",{className:"mt"});a.append(mk("b",{textContent:"Cinema"}),document.createTextNode("Scope CCC"));bd.append(a);
       m.t.forEach(x=>{const d=mk("div",{className:"mt"});d.append(mk("b",{textContent:x[0]}),document.createTextNode(x[1]));bd.append(d)});
@@ -2950,7 +2951,7 @@ function moRender(){
     });
   }
   if(!soon.length&&!(nowOn||MOALL))W.append(mk("p",{className:"mute",textContent:"No films are published yet for your trip dates. Cinemas usually release schedules about a week ahead – check the links below."}));
-  if(tw&&!nowOn){const b=mk("button",{className:"ghost",style:"width:100%;margin-top:8px",textContent:MOALL?"Hide films outside my trip dates":"Show current films ("+MOV_NOW.list.length+", until "+dlabel(MOV_NOW.to)+")"});b.onclick=()=>{MOALL=!MOALL;moRender()};W.append(b)}
+  if(tw&&!nowOn){const b=mk("button",{className:"ghost",style:"width:100%;margin-top:8px",textContent:MOALL?"Hide films playing now":"Also show films playing now ("+MOV_NOW.list.length+" film"+(MOV_NOW.list.length===1?"":"s")+", times up to "+dlabel(MOV_NOW.to)+")"});b.onclick=()=>{MOALL=!MOALL;moRender()};W.append(b)}
   $("mosoonc").style.display="none";
   const C=$("mocin");C.textContent="";
   MOV_CIN.forEach(x=>{const r=mk("div",{className:"mrow"}),a=mk("a",{href:x[2],target:"_blank",rel:"noopener noreferrer"});a.innerHTML=x[0]+"<span>"+x[1]+"</span>";r.append(a,moMap(x[3]));C.append(r)});
@@ -3776,7 +3777,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="192",APP_DATE="29 Nov 2026";
+const APP_VER="193",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
