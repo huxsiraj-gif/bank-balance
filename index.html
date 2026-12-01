@@ -875,6 +875,15 @@ html[data-theme=dark] body::after{background:rgba(5,14,16,.42)}
 #trend{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #trend:active{transform:scale(.99)}
 #ver{white-space:pre-line;line-height:1.5}
+
+/* v199: Real Balance alert */
+.alb{margin:0 0 12px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#b91c1c,#ef4444);color:#fff;display:flex;flex-direction:column;gap:2px;box-shadow:0 8px 22px rgba(185,28,28,.35)}
+.alb[hidden]{display:none}.alb b{font-size:15px}.alb span{font-size:13px;opacity:.95}
+#alm{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+#alm[hidden]{display:none}
+#alm .alc{width:100%;max-width:360px;background:var(--bg);color:var(--ink);border-radius:24px;padding:22px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45);border-top:6px solid #ef4444}
+#alm .ali{font-size:40px}#alm h3{margin:6px 0 8px;font-size:19px}#alm p{margin:0 0 16px;color:var(--mute);font-size:14.5px;line-height:1.45}
+#alm .alr{display:flex;gap:10px}#alm .alr button{flex:1}
 </style>
 </head>
 <body>
@@ -923,6 +932,7 @@ html[data-theme=dark] body::after{background:rgba(5,14,16,.42)}
 <div class="top"><h1 id="rf" role="button" tabindex="0" title="Tap to refresh" aria-label="My Money &amp; Trips – tap to refresh">My Money &amp; Trips</h1><span><button class="ghost" id="actg" type="button" aria-label="Change colour" title="Change colour"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-.9-.6-1.4-.6-2.2 0-.8.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></button> <button class="ghost" id="thtg" type="button" aria-label="Switch light / dark mode" title="Switch light / dark mode"></button> <button class="ghost" id="smopen" title="Import bank SMS" aria-label="Import bank SMS">📩</button> <button class="ghost" id="lk" title="Lock the app" aria-label="Lock the app">🔒</button></span></div>
 <div id="acpop" hidden role="dialog" aria-label="Colour"><div class="acc"><button type="button" data-ac="teal" style="--sw:#0b8f86" aria-label="Teal" title="Teal"></button><button type="button" data-ac="blue" style="--sw:#1d5fd1" aria-label="Blue" title="Blue"></button><button type="button" data-ac="purple" style="--sw:#7c3aed" aria-label="Purple" title="Purple"></button><button type="button" data-ac="rose" style="--sw:#e11d48" aria-label="Rose" title="Rose"></button><button type="button" data-ac="orange" style="--sw:#ea580c" aria-label="Orange" title="Orange"></button><button type="button" data-ac="green" style="--sw:#16a34a" aria-label="Green" title="Green"></button></div></div>
 
+<div id="alb" class="alb" hidden role="alert"></div>
 <div class="pages" id="dtrips"></div>
 <div id="cards" class="loading">
 <div id="bar"><div><small>Balance</small><b id="bb">0.00</b></div><div><small>Real Balance</small><b id="br">0.00</b></div></div>
@@ -1031,6 +1041,7 @@ html[data-theme=dark] body::after{background:rgba(5,14,16,.42)}
   </div>
   <div class="sset"><h3><span class="ico">📅</span>Budget &amp; month</h3>
     <div class="grid">
+      <div class="full"><label for="ral">Real Balance alert amount (optional)</label><input id="ral" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 5000"><p class="hint">When your Real Balance falls to this amount or lower, the app shows a red warning on the dashboard and a pop-up when you open it, and sends a phone notification if you allow notifications. Empty or 0 turns it off. Saved on this phone.</p></div>
       <div class="full"><label for="bud2">Monthly spending limit (optional)</label><input id="bud2" type="number" step="0.01" inputmode="decimal"><p class="hint">The most you want to spend in one month. “Spent this month” then shows how much is left, or how much you are over. Leave empty or 0 for no limit.</p></div>
       <div><label for="sday">Month starts on day</label><input id="sday" type="number" min="1" max="28" step="1" inputmode="numeric"><p class="hint">1–28. Use 1 for the calendar month.</p></div>
       <div><label for="eday">Month ends on day</label><input id="eday" type="number" min="1" max="31" step="1" inputmode="numeric"><p class="hint">Always the day before the start.</p></div>
@@ -1323,6 +1334,7 @@ html[data-theme=dark] body::after{background:rgba(5,14,16,.42)}
 </div></div></div>
 <div id="dt" hidden><div class="dtbox" role="dialog" aria-modal="true" aria-labelledby="dtt"><div class="dth"><b id="dtt"></b><button class="ghost" id="dtx" aria-label="Close">✕</button></div><div id="dtn" class="mute sm"></div><div id="dtl"></div><div id="dtt2" class="tot"></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="alm" hidden role="alertdialog" aria-modal="true" aria-labelledby="alt"><div class="alc"><div class="ali">⚠️</div><h3 id="alt">Real Balance is low</h3><p id="alp"></p><div class="alr"><button type="button" id="alok">OK</button></div></div></div>
 
 <script>
 const CATS=["Bills","Food","Shop","Hotel","Transport","Fuel","Health","Withdrawal","Transfer","Foreign","Other"];
@@ -1650,6 +1662,7 @@ function totals(){
     $("budm").textContent=p>=100?"Over budget by "+fmt(msp-bud):p>=80?"Close to your budget – "+fmt(bud-msp)+" left":"";
   }else box.style.display="none";
   try{trendRender(tm)}catch(e){}
+  try{alCheck(rb)}catch(e){}
 }
 
 /* ---------- rendering ---------- */
@@ -3805,7 +3818,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="198",APP_DATE="1 Dec 2026";
+const APP_VER="199",APP_DATE="1 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
@@ -3874,6 +3887,29 @@ m.querySelectorAll("button").forEach(b=>b.onclick=()=>{shut();setTab(b.dataset.t
 document.addEventListener("click",e=>{if(!m.hidden&&!m.contains(e.target)&&e.target!==f)shut()});
 const vis=()=>{const open=[...document.querySelectorAll("[role=dialog]:not([hidden]):not(#acpop)")].some(e=>e.getClientRects().length>0)||document.querySelector(".card.fs")||document.body.classList.contains("locked");const d=open?"none":"flex";if(f.style.display!==d)f.style.display=d;if(open)shut()};
 new MutationObserver(vis).observe(document.body,{attributes:true,subtree:true,attributeFilter:["hidden","class"]});vis()})();
+
+/* ---------- Real Balance alert ---------- */
+let ALST="";
+function alLimit(){const v=Number(lsGet("ral"));return v>0?v:0}
+function alCheck(rb){
+  const T=alLimit(),b=$("alb");if(!b)return;
+  if(!(T>0)||!(typeof ready!=="undefined"&&ready)||rb>T){b.hidden=true;ALST="";return}
+  b.hidden=false;b.textContent="";
+  b.append(mk("b",{textContent:"⚠️ Real Balance is low"}),mk("span",{textContent:"MVR "+fmt(rb)+" is at or below your alert amount of MVR "+fmt(T)+(rb<0?" (overdrawn)":"")+"."}));
+  const key=T+"|"+todayISO();
+  if(ALST!==key&&lsGet("ralseen")!==key){ALST=key;alFire(rb,T,key)}
+}
+function alFire(rb,T,key){
+  const msg="Your Real Balance is MVR "+fmt(rb)+", at or below your alert amount of MVR "+fmt(T)+".";
+  $("alp").textContent=msg;$("alm").hidden=false;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+  $("alm")._k=key;
+  try{if("Notification" in window&&Notification.permission==="granted"){const o={body:msg,icon:"icon-192.png",tag:"ral",renotify:true};navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification("My Money & Trips · Low balance",o):new Notification("Low balance",o)).catch(()=>{})}}catch(e){}
+}
+$("alok").onclick=()=>{$("alm").hidden=true;lsSet("ralseen",$("alm")._k||"")};
+$("ral").value=alLimit()||"";
+$("ral").onchange=e=>{const v=Number(e.target.value);lsSet("ral",v>0?v:0);lsSet("ralseen","");ALST="";
+  if(v>0&&"Notification" in window&&Notification.permission==="default"){try{Notification.requestPermission()}catch(x){}}
+  totals();toast(v>0?"Alert set at MVR "+fmt(v):"Balance alert turned off")};
 </script>
 </body>
 </html>
