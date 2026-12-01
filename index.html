@@ -949,7 +949,7 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 </head>
 <body>
 <div id="splash"><div class="lg"><svg viewBox="0 0 132 132" aria-hidden="true"><circle class="tr" cx="66" cy="66" r="61"/><circle class="pg" cx="66" cy="66" r="61"/></svg><img src="icon-192.png" alt="" width="92" height="92"></div><div class="tt">My Money &amp; Trips</div><div class="sb">Loading your money<i>.</i><i>.</i><i>.</i></div></div>
-<script>(function(){var t=Date.now();window.hideSplash=function(){var s=document.getElementById("splash");if(!s)return;var w=Math.max(0,700-(Date.now()-t));setTimeout(function(){s.classList.add("out");try{window.introFx&&window.introFx()}catch(e){}setTimeout(function(){s.remove()},450)},w)};setTimeout(window.hideSplash,2000)})();</script>
+<script>(function(){var t=Date.now();window.hideSplash=function(){var s=document.getElementById("splash");if(!s)return;var w=Math.max(0,2200-(Date.now()-t));setTimeout(function(){s.classList.add("out");try{window.introFx&&window.introFx()}catch(e){}setTimeout(function(){s.remove()},450)},w)};setTimeout(window.hideSplash,4500)})();</script>
 <div id="fsx" hidden></div>
 <button id="fab" type="button" aria-label="Add entry" title="Add expense or income">+</button>
 <div id="fabm" hidden><button type="button" data-t="e">💸 Expense</button><button type="button" data-t="f">🌍 Expense-Foreign</button><button type="button" data-t="i">💰 Income</button></div>
@@ -4093,7 +4093,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="226",APP_DATE="1 Dec 2026";
+const APP_VER="227",APP_DATE="1 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
