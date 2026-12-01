@@ -821,12 +821,29 @@ body,button,input,select,textarea{font-family:var(--ff)}
 .flb{margin:12px 0;border:1px solid var(--line);border-radius:14px;padding:4px 12px;background:var(--chip)}
 .flb summary{cursor:pointer;font-weight:700;padding:10px 0}
 .fbr{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px dashed var(--line)}
+
+/* v189: section icons, quick-add button, light-mode footer, even spacing */
+.tg .ti{font-style:normal;margin-right:8px;font-size:16px;letter-spacing:0}
+.card.fs>h2.tg .ti{display:none}
+html[data-theme=light] #foot a,html[data-theme=light] #foot span,html[data-theme=light] #foot #ver{color:var(--mute);text-shadow:none}
+@media (prefers-color-scheme:light){html:not([data-theme=dark]) #foot a,html:not([data-theme=dark]) #foot span,html:not([data-theme=dark]) #foot #ver{color:var(--mute);text-shadow:none}}
+.card{margin-bottom:12px}
+#foot{padding:8px 12px 10px;margin-bottom:76px;border-radius:14px;background:var(--card);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html[data-theme=light] #foot a,html[data-theme=light] #foot span{color:var(--ink)}
+#fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:15;width:56px;height:56px;border-radius:50%;border:0;padding:0;min-height:0;font-size:30px;line-height:1;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .18s}
+#fab.on{transform:rotate(45deg)}
+#fabm{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#fabm[hidden]{display:none}
+#fabm button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 </style>
 </head>
 <body>
 <div id="splash"><div class="lg"><img src="logo.png" alt=""></div><div class="tt">My Money &amp; Trips</div><div class="bar"><i></i></div></div>
 <script>(function(){var t=Date.now();window.hideSplash=function(){var s=document.getElementById("splash");if(!s)return;var w=Math.max(0,1900-(Date.now()-t));setTimeout(function(){s.classList.add("out");try{window.introFx&&window.introFx()}catch(e){}setTimeout(function(){s.remove()},700)},w)};setTimeout(window.hideSplash,3500)})();</script>
 <div id="fsx" hidden></div>
+<button id="fab" type="button" aria-label="Add entry" title="Add expense or income">+</button>
+<div id="fabm" hidden><button type="button" data-t="e">💸 Expense</button><button type="button" data-t="f">🌍 Expense-Foreign</button><button type="button" data-t="i">💰 Income</button></div>
+
 <div id="lock" hidden role="dialog" aria-modal="true" aria-label="Unlock My Money &amp; Trips">
   <div class="lk-wrap">
     <img class="lk-logo" src="logo.png" alt="">
@@ -922,7 +939,7 @@ body,button,input,select,textarea{font-family:var(--ff)}
 </div>
 
 <div class="card" id="c1">
-  <h2 class="tg" data-k="c1"><span><i>▾</i>History</span><span class="sum" id="s1"></span></h2>
+  <h2 class="tg" data-k="c1"><span><i>▾</i><em class="ti">🕘</em>History</span><span class="sum" id="s1"></span></h2>
   <div class="fl"><select id="mon" aria-label="Month"></select><input id="q" type="search" placeholder="Search…" aria-label="Search"></div>
   <div id="exp"></div>
   <div class="tot"><span>Spent (shown)</span><span id="hs">0.00</span></div>
@@ -932,7 +949,7 @@ body,button,input,select,textarea{font-family:var(--ff)}
 </div>
 
 <div class="card" id="c2">
-  <h2 class="tg" data-k="c2"><span><i>▾</i>Expenses ahead</span><span class="sum" id="s2"></span></h2>
+  <h2 class="tg" data-k="c2"><span><i>▾</i><em class="ti">⏳</em>Expenses ahead</span><span class="sum" id="s2"></span></h2>
   <div id="up"></div>
   <div class="f">
     <input id="un" class="w" placeholder="Name">
@@ -945,14 +962,14 @@ body,button,input,select,textarea{font-family:var(--ff)}
 </div>
 
 <div class="card" id="c6">
-  <h2 class="tg" data-k="c6"><span><i>▾</i>Expense-Foreign</span><span class="sum" id="s6"></span></h2>
+  <h2 class="tg" data-k="c6"><span><i>▾</i><em class="ti">🌍</em>Expense-Foreign</span><span class="sum" id="s6"></span></h2>
   <div id="ftot" class="mute sm"></div>
   <div id="flist"></div>
   <p class="mute sm">Counted in MVR in your totals. The foreign amount, currency, rate and MVR amount are all saved in the database.</p>
 </div>
 
 <div class="card" id="c5">
-  <h2 class="tg" data-k="c5"><span><i>▾</i>Spending by category</span><span class="sum" id="s5"></span></h2>
+  <h2 class="tg" data-k="c5"><span><i>▾</i><em class="ti">📊</em>Spending by category</span><span class="sum" id="s5"></span></h2>
   <div class="mini" id="mini" style="display:none;margin-top:6px" role="button" tabindex="0" aria-label="Spending by category">
     <div class="mh"><span id="minit">By category</span><span id="minid">details ›</span></div>
     <div class="mb"><svg id="donut" viewBox="0 0 42 42" aria-hidden="true"></svg><div id="minil"></div></div>
@@ -962,7 +979,7 @@ body,button,input,select,textarea{font-family:var(--ff)}
 </div>
 
 <div class="card" id="c3">
-  <h2 class="tg" data-k="c3"><span><i>▾</i>Settings</span><span class="sum" id="s3"></span></h2>
+  <h2 class="tg" data-k="c3"><span><i>▾</i><em class="ti">⚙️</em>Settings</span><span class="sum" id="s3"></span></h2>
   <div class="sset first"><h3><span class="ico">💰</span>Income</h3>
     <div class="grid"><div class="full"><label for="bank">Money in bank now</label><input id="bank" type="number" step="0.01" inputmode="decimal"><p class="hint">Income already in your account.</p></div></div>
     <div id="exw"><div class="exh"><b>Waiting to receive</b><span id="ext"></span></div>
@@ -3709,7 +3726,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="188",APP_DATE="29 Nov 2026";
+const APP_VER="189",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
@@ -3770,6 +3787,14 @@ window.introFx=function(){
 window.hideSplash&&window.hideSplash();
 
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* quick-add button */
+(function(){const f=$("fab"),m=$("fabm");const shut=()=>{if(!m.hidden)m.hidden=true;if(f.classList.contains("on"))f.classList.remove("on")};
+f.onclick=()=>{const o=m.hidden;m.hidden=!o;f.classList.toggle("on",o);buzz&&buzz(6)};
+m.querySelectorAll("button").forEach(b=>b.onclick=()=>{shut();setTab(b.dataset.t)});
+document.addEventListener("click",e=>{if(!m.hidden&&!m.contains(e.target)&&e.target!==f)shut()});
+const vis=()=>{const open=[...document.querySelectorAll("[role=dialog]:not([hidden]):not(#acpop)")].some(e=>e.getClientRects().length>0)||document.querySelector(".card.fs")||document.body.classList.contains("locked");const d=open?"none":"flex";if(f.style.display!==d)f.style.display=d;if(open)shut()};
+new MutationObserver(vis).observe(document.body,{attributes:true,subtree:true,attributeFilter:["hidden","class"]});vis()})();
 </script>
 </body>
 </html>
