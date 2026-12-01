@@ -921,10 +921,14 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 #hlp .trh{background:linear-gradient(135deg,var(--h1),var(--h2))}
 #hlp .trh small{display:block;margin:4px 4px 0;opacity:.9}
 #hlp .hlpc{animation:none!important;opacity:1!important}
-#hlpg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-#hlpg button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:16px;background:rgba(127,127,127,.07);color:inherit;font:inherit;min-height:96px;cursor:pointer}
-#hlpg button .ic{font-size:26px;line-height:1}
-#hlpg button b{font-size:14.5px;line-height:1.25}
+#hlp .tr h1{order:1}#hlp .tr button{order:3;margin-left:auto}
+#hlpg{display:flex;flex-direction:column;gap:0;margin-top:12px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#hlpg button{box-shadow:none;display:flex;flex-direction:row;align-items:center;gap:14px;text-align:left;padding:15px 14px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:inherit;font:inherit;min-height:56px;cursor:pointer;width:100%}
+#hlpg button:last-child{border-bottom:0}
+#hlpg button:active{background:rgba(127,127,127,.12)}
+#hlpg button .ic{font-size:24px;line-height:1;width:32px;text-align:center;flex:none}
+#hlpg button b{font-size:15.5px;line-height:1.25;flex:1}
+#hlpg button::after{content:"›";font-size:22px;opacity:.5;flex:none}
 #hlpbody .hs{border:0;background:none;padding:0;margin:12px 0 0}
 #hlpbody .hs>summary{pointer-events:none;font-size:18px;font-weight:800;padding:0 0 6px;display:block}#hlpbody .hs>summary::marker{content:""}#hlpbody .hs>summary::-webkit-details-marker{display:none}
 #hlpbody .hs>summary::after{display:none}
@@ -4078,7 +4082,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="223",APP_DATE="1 Dec 2026";
+const APP_VER="224",APP_DATE="1 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
