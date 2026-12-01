@@ -869,6 +869,11 @@ html[data-theme=dark] body::after{background:rgba(5,14,16,.42)}
 #cvcard>h2,#ptcard>h2{display:flex;align-items:center}
 #cvcard .ti,#ptcard .ti{margin-right:10px;background:color-mix(in srgb,var(--accent) 24%,transparent)}
 #thub::before{filter:blur(7px);transform:scale(1.08)}
+
+/* v196: categories open from the spending chart */
+#c5:not(.fs){display:none!important}
+#trend{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#trend:active{transform:scale(.99)}
 </style>
 </head>
 <body>
@@ -1598,6 +1603,7 @@ document.addEventListener("keydown",ev=>{if(ev.key==="Escape")closeDetail()});
 /* ---------- this-month spending trend ---------- */
 function trendRender(tm){
   const el=$("trend");if(!el)return;
+  if(!el._w){el._w=1;el.setAttribute("role","button");el.setAttribute("tabindex","0");el.setAttribute("aria-label","Spending this month. Open categories");el.title="Tap to see spending by category";const go=()=>fsOpen($("c5"));el.addEventListener("click",go);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})}
   const y=+tm.slice(0,4),m=+tm.slice(5,7),E=eday(),cal=E>=29;
   const st=cal?new Date(y,m-1,1):new Date(y,m-2,E+1),en=cal?new Date(y,m,0):new Date(y,m-1,E);
   const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -1613,7 +1619,7 @@ function trendRender(tm){
   const over=bud>0&&cum>bud;
   const f={day:"numeric",month:"short"};
   el.style.display="";el.textContent="";
-  const head=mk("div",{className:"trh2"});head.append(mk("b",{textContent:"📈 Spending this month"}),mk("span",{textContent:fmt(cum)+(bud>0?" of "+fmt(bud):"")}));
+  const head=mk("div",{className:"trh2"});head.append(mk("b",{textContent:"📈 Spending this month"}),mk("span",{textContent:fmt(cum)+(bud>0?" of "+fmt(bud):"")+"  ›"}));
   const NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("role","img");svg.setAttribute("aria-label","Spending this month, running total");
   const add=(t,a)=>{const e=document.createElementNS(NS,t);Object.keys(a).forEach(k=>e.setAttribute(k,a[k]));svg.append(e);return e};
   const col=over?"#f87171":"var(--accent)";
@@ -3798,7 +3804,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="195",APP_DATE="29 Nov 2026";
+const APP_VER="196",APP_DATE="29 Nov 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
