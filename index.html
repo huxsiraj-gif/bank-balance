@@ -1114,6 +1114,8 @@ button.lnst{min-height:0;border:0;cursor:pointer;font-family:inherit;box-shadow:
   <div class="sset"><h3><span class="ico">☁️</span>Data &amp; sync</h3>
     <div id="st">Loading…</div>
     <p class="sm"><a id="sheet" target="_blank" rel="noopener" href="#">Open database ↗</a></p>
+    <button id="bkp" type="button" class="ghost" style="width:100%;margin-top:8px">⬇ Download backup of all my data</button>
+    <p class="hint" id="bkh">Saves everything (expenses, income, loans, trips, cash) as one file you can keep safe.</p>
   </div>
 </div>
 </div>
@@ -3880,7 +3882,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="212",APP_DATE="1 Dec 2026";
+const APP_VER="213",APP_DATE="1 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
@@ -4094,6 +4096,13 @@ $("lnadd").onclick=()=>{
   S.loans=S.loans||[];
   if(LNED){const k=S.loans.findIndex(x=>x.id===LNED);if(k>=0)S.loans[k]=o;else S.loans.push(o)}else S.loans.push(o);
   const was=!!LNED;lnClear();lnSyncUp();renderUp();lnRender();totals();persist();toast(was?"Loan updated":"Loan added")};
+$("bkp").onclick=()=>{try{
+  const d={app:"My Money & Trips",version:APP_VER,exported:new Date().toISOString(),data:S,trips:TRIPS,cash:CA,cashRate:CAR,foreign:FP};
+  const a=mk("a",{href:URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:"application/json"})),download:"my-money-backup-"+todayISO()+".json"});
+  document.body.append(a);a.click();a.remove();try{lsSet("lastbk",todayISO())}catch(e){}
+  $("bkh").textContent="Last backup: "+dlabel(todayISO())+". Keep the file somewhere safe (Drive, email to yourself).";toast("Backup downloaded");
+}catch(e){toast("Backup failed")}};
+try{const lb=lsGet("lastbk");if(lb)$("bkh").textContent="Last backup: "+dlabel(lb)+". Keep the file somewhere safe (Drive, email to yourself)."}catch(e){}
 </script>
 </body>
 </html>
