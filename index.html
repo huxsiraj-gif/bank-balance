@@ -1086,11 +1086,13 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
     <button id="clz" type="button" class="ghost" style="width:100%;margin-top:6px">Close this month</button>
     <button id="clu" type="button" class="ghost" style="width:100%;margin-top:6px;display:none"></button>
     <p class="hint" id="clh"></p>
+    <p id="clm" role="status" style="display:none;margin:6px 0;padding:10px 12px;border-radius:12px;font-weight:600;font-size:14px"></p>
     <label class="ck" style="margin-top:12px"><input id="pmask" type="checkbox"> Ask me before moving to the next month</label>
     <p class="hint" id="pmh"></p>
     <label class="sm" for="pmext" style="display:block">Extend this month until</label>
     <input id="pmext" type="date" class="w">
     <button id="pmextb" type="button" class="ghost" style="width:100%;margin-top:6px">Extend this month</button>
+    <p id="pme" role="status" style="display:none;margin:6px 0;padding:10px 12px;border-radius:12px;font-weight:600;font-size:14px"></p>
     <label class="sm" for="vper" style="display:block;margin-top:12px">Period to view</label>
     <select id="vper" class="w" aria-label="Period to view"></select>
     <p class="hint">Pick a past month to see the whole app for that month. Adding and editing are locked until you go back to the current month.</p>
@@ -3931,7 +3933,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="218",APP_DATE="1 Dec 2026";
+const APP_VER="219",APP_DATE="1 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
@@ -4162,15 +4164,18 @@ function clUi(){
   b.textContent=clArm?"Tap again to close this month":"Close this month";
   h.textContent="Pick the last day of this month. Choose yesterday to start the new month today; choose today to start it tomorrow. Expenses ahead start unpaid again in the new month.";
 }
-$("cld").onchange=()=>{clArm=0;try{clUi()}catch(e){}};
+$("cld").onchange=()=>{clArm=0;try{clUi()}catch(e){}clMsg("")};
+function clMsg(t,kind){const m=$("clm");if(!m)return;m.textContent=t;m.style.display=t?"":"none";const c=kind==="err"?["#fde8e8","#b3261e"]:kind==="ok"?["#e3f6ea","#16794a"]:["#fff3d6","#8a5a00"];m.style.background=c[0];m.style.color=c[1];if(t)try{m.scrollIntoView({block:"nearest"})}catch(e){}}
 $("clz").onclick=()=>{
-  const tm=tmk(),t=todayISO(),c=$("cld").value||t;
-  if(c<pStart(tm)||c>t){toast("Pick a day in this month, up to today");return}
-  if(c>=nEnd(tm)){toast("This month already ends on that day");return}
-  if(!clArm){clArm=1;clUi();setTimeout(()=>{clArm=0;try{clUi()}catch(e){}},5000);return}
-  clArm=0;S.cl=(S.cl||[]).concat(c).sort();curMon=null;render();totals();persist();toast("Month closed on "+dlabel(c));
+  const tm=tmk(),t=todayISO(),c=$("cld").value;
+  if(!c){clArm=0;clUi();clMsg("Pick the last day of this month first.","err");return}
+  if(c<pStart(tm)){clArm=0;clUi();clMsg("That date is before this month starts ("+dlabel(pStart(tm))+"). Pick a date from "+dlabel(pStart(tm))+" to "+dlabel(t)+".","err");return}
+  if(c>t){clArm=0;clUi();clMsg("You can't close a month on a future date. Pick a date up to "+dlabel(t)+", or use Extend this month.","err");return}
+  if(c>=nEnd(tm)){clArm=0;clUi();clMsg("This month already ends on "+dlabel(nEnd(tm))+", so there is nothing to close early. Pick an earlier date.","err");return}
+  if(!clArm){clArm=1;clUi();clMsg("Close this month on "+dlabel(c)+"? The new month will start "+dlabel(addDays(c,1))+". Tap the button again within 5 seconds to confirm.","warn");setTimeout(()=>{if(clArm){clArm=0;try{clUi()}catch(e){}clMsg("")}},5000);return}
+  clArm=0;S.cl=(S.cl||[]).concat(c).sort();curMon=null;render();totals();persist();clMsg("Month closed on "+dlabel(c)+". The new month starts "+dlabel(addDays(c,1))+".","ok");toast("Month closed on "+dlabel(c));
 };
-$("clu").onclick=()=>{const last=(S.cl||[]).slice().sort().pop();if(!last)return;S.cl=S.cl.filter(x=>x!==last);clArm=0;curMon=null;render();totals();persist();toast("Close undone")};
+$("clu").onclick=()=>{const last=(S.cl||[]).slice().sort().pop();if(!last)return;S.cl=S.cl.filter(x=>x!==last);clArm=0;curMon=null;render();totals();persist();clMsg("Close undone.","ok");toast("Close undone")};
 
 function vpUi(){
   const VK=vkey(),b=$("vbn");
@@ -4212,7 +4217,12 @@ function pmUi(){
   h.textContent=x&&x>nEnd(k)?"This month is extended until "+dlabel(x)+".":"This month ends on "+dlabel(nEnd(k))+".";
 }
 $("pmask").onchange=e=>{S.pm=S.pm||{};if(e.target.checked){S.pm.ask=tmk();S.pm.ok=S.pm.ok||[]}else S.pm.ask="";S.pm.ext=S.pm.ext||{};curMon=null;render();totals();persist();pmUi()};
-$("pmextb").onclick=()=>{const v=$("pmext").value,k=tmk();if(!v||v<=nEnd(k)||v<todayISO()){toast("Pick a day after this month's end");return}S.pm=S.pm||{};S.pm.ext=S.pm.ext||{};S.pm.ext[k]=v;cqSnooze=false;render();totals();persist();pmUi();toast("Month extended until "+dlabel(v))};
+$("pmextb").onclick=()=>{const v=$("pmext").value,k=tmk(),m=$("clm");
+  const em=(t,kind)=>{const e=$("pme");e.textContent=t;e.style.display=t?"":"none";e.style.background=kind==="err"?"#fde8e8":"#e3f6ea";e.style.color=kind==="err"?"#b3261e":"#16794a"};
+  if(!v){em("Pick a date first.","err");return}
+  if(v<todayISO()){em("That date has already passed. Pick today or a later date.","err");return}
+  if(v<=nEnd(k)){em("This month already runs to "+dlabel(nEnd(k))+". Pick a date after that.","err");return}
+  S.pm=S.pm||{};S.pm.ext=S.pm.ext||{};S.pm.ext[k]=v;cqSnooze=false;render();totals();persist();pmUi();em("Month extended until "+dlabel(v)+".","ok");toast("Month extended until "+dlabel(v))};
 </script>
 </body>
 </html>
