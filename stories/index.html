@@ -34,9 +34,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .icon-btn{border:0;background:transparent;width:44px;height:44px;border-radius:12px;display:inline-grid;place-items:center;color:inherit}
 .icon-btn:hover{background:var(--chip)}
 .icon-btn svg{width:22px;height:22px}
-input[type=text],input[type=search],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+input[type=text],input[type=search],input[type=url],input[type=email],input[type=password],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
 input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .hidden{display:none!important}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mute);display:inline-flex;gap:7px;align-items:center;min-height:36px;white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}
+.chip.ok i{background:#3a9d5d}.chip.busy i{background:var(--accent);animation:pulse 1s infinite}.chip.warn i{background:#d08a1f}.chip.bad i{background:#c0392b}
+@keyframes pulse{50%{opacity:.25}}
+.field label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+.banner{display:block;width:100%;text-align:left;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);background:var(--chip);color:var(--ink);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px}
 
 /* ---------- App shell ---------- */
 header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}
@@ -93,7 +99,7 @@ nav.tabs button.on{color:var(--accent);font-weight:600}
 .day{font-size:13px;color:var(--mute);margin:16px 0 6px;font-weight:600}
 
 /* ---------- Settings ---------- */
-.drop{border:2px dashed color-mix(in srgb,var(--accent) 45%,transparent);border-radius:16px;padding:28px 16px;text-align:center;background:var(--chip);transition:background .2s}
+.drop{display:block;cursor:pointer;border:2px dashed color-mix(in srgb,var(--accent) 45%,transparent);border-radius:16px;padding:28px 16px;text-align:center;background:var(--chip);transition:background .2s}
 .drop.over{background:color-mix(in srgb,var(--accent) 22%,transparent)}
 .drop svg{width:44px;height:44px;color:var(--accent)}
 .drop p{margin:8px 0 14px;color:var(--mute)}
@@ -161,6 +167,7 @@ dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 
 <header class="top"><div class="row">
   <h1>Story <span>Shelf</span></h1>
+  <button class="chip" id="syncChip" data-go="settings"><i></i><span>…</span></button>
   <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
 </div></header>
 
@@ -195,6 +202,9 @@ dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 
   <!-- Settings -->
   <section id="v-settings" class="hidden">
+    <div class="section-title" style="margin-top:4px">Account &amp; sync</div>
+    <div class="card" id="acct"></div>
+
     <div class="section-title">Add stories</div>
     <label class="drop" id="drop">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/></svg>
@@ -204,7 +214,7 @@ dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
     </label>
     <div class="progress" id="upProgress"></div>
 
-    <div class="section-title">Stories on this device</div>
+    <div class="section-title">Your stories</div>
     <div class="list" id="manageList"></div>
 
     <div class="section-title">Reading</div>
@@ -222,7 +232,7 @@ dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
         <button class="btn danger" id="clearLog">Clear reading log</button>
         <button class="btn danger" id="clearBm">Remove all bookmarks</button>
       </div>
-      <p style="margin:12px 0 0;font-size:13px;color:var(--mute)">Stories, bookmarks and the reading log are saved in this browser on this device only.</p>
+      <p style="margin:12px 0 0;font-size:13px;color:var(--mute)">When you are logged in, stories, bookmarks and the reading log are saved to your Supabase account and kept the same on all your devices. Stories you have opened are also kept on this device so you can read them offline.</p>
     </div>
   </section>
 </main>
@@ -270,20 +280,36 @@ dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 import * as pdfjs from "../lib/pdf.min.mjs";
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("../lib/pdf.worker.min.mjs", location.href).href;
 
-/* ================= Storage (IndexedDB) ================= */
-const DB_NAME = "story-shelf", DB_VER = 1;
+/* =====================================================================
+   Data lives in Supabase (tables + a private "stories" file bucket).
+   This device keeps a copy in IndexedDB so the app opens instantly and
+   stories can be read offline. Every change is written locally first and
+   queued; the queue is sent to Supabase as soon as there is a connection.
+   ===================================================================== */
+const uuid = () => crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+
+/* ================= Local copy (IndexedDB) ================= */
+const DB_NAME = "story-shelf", DB_VER = 2;
 let dbp;
 function db(){
   return dbp ||= new Promise((res, rej) => {
     const r = indexedDB.open(DB_NAME, DB_VER);
-    r.onupgradeneeded = () => {
-      const d = r.result;
-      d.createObjectStore("stories", { keyPath: "id" });
-      d.createObjectStore("files", { keyPath: "id" });
-      const b = d.createObjectStore("bookmarks", { keyPath: "id", autoIncrement: true });
-      b.createIndex("story", "storyId");
-      const l = d.createObjectStore("log", { keyPath: "id", autoIncrement: true });
-      l.createIndex("story", "storyId");
+    r.onupgradeneeded = e => {
+      const d = r.result, t = r.transaction, old = e.oldVersion;
+      if (old < 1) { d.createObjectStore("stories", { keyPath: "id" }); d.createObjectStore("files", { keyPath: "id" }); }
+      if (old < 2) {
+        const q = d.createObjectStore("queue", { keyPath: "key" });
+        d.createObjectStore("marks", { keyPath: "id" }).createIndex("story", "storyId");
+        d.createObjectStore("reads", { keyPath: "id" }).createIndex("story", "storyId");
+        if (old === 1) {
+          // Version 1 kept everything on this device only: carry it over and queue it for upload.
+          let seq = 1; const enq = key => q.put({ key, seq: seq++, ver: 1 });
+          const st = t.objectStore("stories");
+          st.getAll().onsuccess = ev => ev.target.result.forEach(s => { s.uploaded = false; st.put(s); enq("story:" + s.id); });
+          t.objectStore("bookmarks").getAll().onsuccess = ev => ev.target.result.forEach(b => { const id = uuid(); t.objectStore("marks").put({ ...b, id }); enq("bm:" + id); });
+          t.objectStore("log").getAll().onsuccess = ev => ev.target.result.forEach(l => { const id = uuid(); t.objectStore("reads").put({ ...l, id }); enq("log:" + id); });
+        }
+      }
     };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
@@ -292,31 +318,222 @@ function db(){
 const wrap = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 async function tx(store, mode, fn){ const d = await db(); const t = d.transaction(store, mode); const out = await fn(t.objectStore(store)); await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); return out; }
 const all = s => tx(s, "readonly", o => wrap(o.getAll()));
+const keys = s => tx(s, "readonly", o => wrap(o.getAllKeys()));
+const count = s => tx(s, "readonly", o => wrap(o.count()));
 const get = (s, k) => tx(s, "readonly", o => wrap(o.get(k)));
 const put = (s, v) => tx(s, "readwrite", o => wrap(o.put(v)));
 const del = (s, k) => tx(s, "readwrite", o => wrap(o.delete(k)));
 const clear = s => tx(s, "readwrite", o => wrap(o.clear()));
-async function delWhere(s, storyId){ return tx(s, "readwrite", async o => { const keys = await wrap(o.index("story").getAllKeys(storyId)); keys.forEach(k => o.delete(k)); }); }
+const byStory = (s, storyId) => tx(s, "readonly", o => wrap(o.index("story").getAll(storyId)));
+const patch = (s, id, ch) => tx(s, "readwrite", async o => { const v = await wrap(o.get(id)); if (!v) return null; Object.assign(v, ch); o.put(v); return v; });
+async function delWhere(s, storyId){ return tx(s, "readwrite", async o => { const ks = await wrap(o.index("story").getAllKeys(storyId)); ks.forEach(k => o.delete(k)); }); }
 
 /* ================= Small helpers ================= */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const pref = (k, d) => { try { const v = localStorage.getItem("ss-" + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
-const setPref = (k, v) => { try { localStorage.setItem("ss-" + k, JSON.stringify(v)); } catch {} };
+const setPref = (k, v) => { try { v == null ? localStorage.removeItem("ss-" + k) : localStorage.setItem("ss-" + k, JSON.stringify(v)); } catch {} };
 const fmtSize = b => b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
 const fmtDur = ms => { const m = Math.round(ms / 60000); if (m < 1) return "under 1 min"; if (m < 60) return m + " min"; return Math.floor(m / 60) + " h " + (m % 60 ? (m % 60) + " min" : ""); };
 const fmtTime = t => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 function fmtDay(t){ const d = new Date(t), n = new Date(); const k = x => x.toDateString(); if (k(d) === k(n)) return "Today"; n.setDate(n.getDate() - 1); if (k(d) === k(n)) return "Yesterday"; return d.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" }); }
 function ago(t){ if (!t) return "Not opened yet"; const s = (Date.now() - t) / 1000; if (s < 60) return "Just now"; if (s < 3600) return Math.floor(s / 60) + " min ago"; if (s < 86400) return Math.floor(s / 3600) + " h ago"; const d = Math.floor(s / 86400); return d === 1 ? "Yesterday" : d < 30 ? d + " days ago" : new Date(t).toLocaleDateString(); }
-let toastT; function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200); }
+let toastT; function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
 const urls = new Map();
-function coverURL(s){ if (!s.cover) return null; if (!urls.has(s.id)) urls.set(s.id, URL.createObjectURL(s.cover)); return urls.get(s.id); }
+function coverURL(s){ if (!s.cover) return null; let u = urls.get(s.id); if (!u || u.blob !== s.cover) { if (u) URL.revokeObjectURL(u.url); u = { blob: s.cover, url: URL.createObjectURL(s.cover) }; urls.set(s.id, u); } return u.url; }
 function coverHTML(s, cls = ""){ const u = coverURL(s); return u ? `<img class="${cls}" src="${u}" alt="" loading="lazy">` : `<div class="ph ${cls}">${esc(s.title)}</div>`; }
 function ask(title, bodyHTML, okText = "OK"){
   const d = $("#dlg"); $("#dlgTitle").textContent = title; $("#dlgBody").innerHTML = bodyHTML; $("#dlgOk").textContent = okText;
   d.showModal(); const f = d.querySelector("input,textarea"); if (f) { f.focus(); f.select?.(); }
   return new Promise(res => d.addEventListener("close", () => res(d.returnValue === "ok" ? (f ? f.value : true) : null), { once: true }));
 }
+
+/* ================= Supabase (plain fetch, same style as My Money & Trips) ================= */
+class NetErr extends Error {}
+class AuthErr extends Error {}
+class HttpErr extends Error { constructor(m, status, code){ super(m); this.status = status; this.code = code; } }
+let SB = pref("sb", null); // { url, key, email, uid, at, rt, exp, needLogin }
+const saveSB = () => setPref("sb", SB);
+async function http(url, opt = {}, ms = 30000){
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+  try { return await fetch(url, { ...opt, signal: ac.signal }); }
+  catch (e) { throw new NetErr(e.name === "AbortError" ? "The connection timed out" : "No connection"); }
+  finally { clearTimeout(t); }
+}
+const sess = j => ({ at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 - 60000 });
+async function signIn(url, key, email, pw){
+  const r = await http(url + "/auth/v1/token?grant_type=password", { method: "POST", headers: { apikey: key, "Content-Type": "application/json" }, body: JSON.stringify({ email, password: pw }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.msg || j.message || j.error || `Login failed (${r.status})`);
+  return { url, key, email, uid: j.user.id, ...sess(j) };
+}
+async function token(force){
+  if (!SB || SB.needLogin) throw new AuthErr("Not logged in");
+  if (!force && SB.exp > Date.now()) return SB.at;
+  const r = await http(SB.url + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: SB.key, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: SB.rt }) });
+  if (r.status >= 400 && r.status < 500) { SB.needLogin = true; saveSB(); throw new AuthErr("Your login has expired. Please log in again."); }
+  if (!r.ok) throw new NetErr("The server is busy");
+  Object.assign(SB, sess(await r.json())); saveSB(); return SB.at;
+}
+// One call to Supabase with the login headers; on 401 it refreshes the login once and retries.
+async function sb(path, opt = {}, ms){
+  for (let n = 0; ; n++) {
+    const at = await token(n > 0);
+    const r = await http(SB.url + path, { ...opt, headers: { apikey: SB.key, Authorization: "Bearer " + at, ...(opt.headers || {}) } }, ms);
+    if (r.status !== 401 || n > 0) return r;
+  }
+}
+async function ok(r, what){
+  if (r.ok) return r;
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 || r.status === 403 && /jwt/i.test(j.message || "")) throw new AuthErr("Your login has expired. Please log in again.");
+  throw new HttpErr(j.message || j.error || `${what} failed (${r.status})`, +j.statusCode || r.status, j.code);
+}
+const iso = t => t ? new Date(t).toISOString() : null;
+const msOf = s => s ? Date.parse(s) : 0;
+const rest = {
+  async list(table, q = ""){ return (await ok(await sb(`/rest/v1/${table}?select=*${q}`), "Loading")).json(); },
+  async upsert(table, row){ await ok(await sb(`/rest/v1/${table}?on_conflict=id`, { method: "POST", headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(row) }), "Saving"); },
+  async remove(table, filter){ await ok(await sb(`/rest/v1/${table}?${filter}`, { method: "DELETE" }), "Deleting"); },
+};
+const filePath = (id, ext) => `${SB.uid}/${id}.${ext}`;
+async function upload(path, blob, type){ await ok(await sb(`/storage/v1/object/stories/${path}`, { method: "POST", headers: { "Content-Type": type, "x-upsert": "true" }, body: blob }, 600000), "Upload"); }
+async function download(path){ return (await ok(await sb(`/storage/v1/object/authenticated/stories/${path}`, {}, 600000), "Download")).blob(); }
+async function removeFiles(paths){ await ok(await sb(`/storage/v1/object/stories`, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prefixes: paths }) }), "Deleting files"); }
+
+/* ================= Sync queue ================= */
+// Queue keys: "story:<id>", "bm:<id>", "log:<id>" mean "make the server match this item as it is on this device now"
+// (deleted here → deleted there). "clear:<table>:<time>" removes everything older than <time>.
+const TABLE = { story: "stories", bm: "story_bookmarks", log: "story_log" };
+const STORE = { story: "stories", bm: "marks", log: "reads" };
+const toRow = {
+  story: s => ({ id: s.id, title: s.title, pages: s.pages, size: s.size, added_at: iso(s.addedAt), last_page: s.lastPage, last_opened: iso(s.lastOpened), updated_at: new Date().toISOString() }),
+  bm: m => ({ id: m.id, story_id: m.storyId, page: m.page, note: m.note || "", created_at: iso(m.createdAt) }),
+  log: l => ({ id: l.id, story_id: l.storyId, title: l.title, started_at: iso(l.start), ended_at: iso(l.end), from_page: l.fromPage, to_page: l.toPage, pages_viewed: l.pagesViewed || 1 }),
+};
+const fromRow = {
+  story: r => ({ id: r.id, title: r.title, pages: r.pages, size: +r.size, addedAt: msOf(r.added_at), lastPage: r.last_page, lastOpened: msOf(r.last_opened), uploaded: true }),
+  bm: r => ({ id: r.id, storyId: r.story_id, page: r.page, note: r.note, createdAt: msOf(r.created_at) }),
+  log: r => ({ id: r.id, storyId: r.story_id, title: r.title, start: msOf(r.started_at), end: msOf(r.ended_at), fromPage: r.from_page, toPage: r.to_page, pagesViewed: r.pages_viewed }),
+};
+let qseq = Date.now();
+async function enqueue(key){
+  await tx("queue", "readwrite", async o => { const e = await wrap(o.get(key)); o.put(e ? { ...e, ver: e.ver + 1 } : { key, seq: ++qseq, ver: 1 }); });
+  soon();
+}
+let soonT; function soon(ms = 1500){ clearTimeout(soonT); soonT = setTimeout(sync, ms); setStatus(); }
+
+async function pushOne(key){
+  const [kind, id, extra] = key.split(":");
+  if (kind === "clear") { await rest.remove(id, `${id === "story_log" ? "started_at" : "created_at"}=lte.${iso(+extra)}`); return; }
+  const local = await get(STORE[kind], id);
+  if (!local) {
+    await rest.remove(TABLE[kind], "id=eq." + encodeURIComponent(id));
+    if (kind === "story") await removeFiles([filePath(id, "pdf"), filePath(id, "jpg")]);
+    return;
+  }
+  if (kind === "story") {
+    if (local.syncError) return; // kept on this device only
+    if (!local.uploaded) {
+      const f = await get("files", id);
+      if (f) { setStatus(`Uploading “${local.title}”…`); await upload(filePath(id, "pdf"), f.blob, "application/pdf"); }
+      if (local.cover) await upload(filePath(id, "jpg"), local.cover, "image/jpeg");
+      await patch("stories", id, { uploaded: true });
+    }
+  }
+  await rest.upsert(TABLE[kind], toRow[kind](local));
+}
+const retryLater = e => e instanceof NetErr || e instanceof AuthErr || (e instanceof HttpErr && (e.status >= 500 || e.status === 408 || e.status === 429));
+async function flush(){
+  const ops = (await all("queue")).sort((a, b) => a.seq - b.seq);
+  for (const op of ops) {
+    try { await pushOne(op.key); }
+    catch (e) {
+      if (retryLater(e)) throw e;
+      // The server refused this change for good (e.g. file too large). Keep the local copy and tell the user.
+      console.warn("Not synced:", op.key, e);
+      const [kind, id] = op.key.split(":");
+      if (kind === "story") {
+        const msg = e.status === 413 ? "Too large to sync (Supabase allows up to 50 MB per file)" : e.message;
+        const s = await patch("stories", id, { syncError: msg });
+        toast(`“${s?.title || "Story"}” stays on this device only: ${msg}`);
+      }
+    }
+    await tx("queue", "readwrite", async o => { const cur = await wrap(o.get(op.key)); if (cur && cur.ver === op.ver) o.delete(op.key); });
+  }
+}
+// Bring server changes (made on other devices) into the local copy.
+async function mergeInto(kind, rows){
+  const pending = new Set(await keys("queue"));
+  const removed = [];
+  const n = await tx(STORE[kind], "readwrite", async o => {
+    const locals = await wrap(o.getAll()), lm = new Map(locals.map(l => [l.id, l])), seen = new Set(); let n = 0;
+    for (const r of rows) {
+      seen.add(r.id);
+      if (pending.has(kind + ":" + r.id)) continue;
+      const m = fromRow[kind](r), cur = lm.get(r.id);
+      if (cur && Object.keys(m).every(k => cur[k] === m[k])) continue;
+      o.put({ ...(cur || {}), ...m }); n++;
+    }
+    for (const l of locals) if (!seen.has(l.id) && !pending.has(kind + ":" + l.id) && !l.syncError && (kind !== "story" || l.uploaded)) { o.delete(l.id); removed.push(l.id); n++; }
+    return n;
+  });
+  if (kind === "story") for (const id of removed) { await del("files", id); await delWhere("marks", id); }
+  return n;
+}
+async function pull(){
+  const [rs, rb, rl] = await Promise.all([rest.list("stories"), rest.list("story_bookmarks"), rest.list("story_log", "&order=started_at.desc&limit=2000")]);
+  const n = (await mergeInto("story", rs)) + (await mergeInto("bm", rb)) + (await mergeInto("log", rl));
+  if (n) rerender();
+  fetchCovers();
+}
+let coversBusy = false;
+async function fetchCovers(){
+  if (coversBusy || !SB) return; coversBusy = true;
+  try {
+    for (const s of await all("stories")) {
+      if (s.cover || !s.uploaded || s.noCover) continue;
+      try { const blob = await download(filePath(s.id, "jpg")); await patch("stories", s.id, { cover: blob }); rerender(); }
+      catch (e) { if (retryLater(e)) break; await patch("stories", s.id, { noCover: true }); }
+    }
+  } finally { coversBusy = false; }
+}
+
+let syncing = false, again = false, lastErr = "", lastSync = pref("lastSync", 0);
+async function sync(){
+  if (!SB || SB.needLogin) return setStatus();
+  if (syncing) { again = true; return; }
+  syncing = true; again = false; lastErr = ""; setStatus("Syncing…");
+  try {
+    await flush();
+    if (!(await count("queue"))) { await pull(); lastSync = Date.now(); setPref("lastSync", lastSync); }
+  } catch (e) {
+    console.warn("Sync stopped:", e);
+    lastErr = e instanceof NetErr ? "Offline" : e.message;
+  } finally {
+    syncing = false; setStatus();
+    if (!R.story) rerender();
+    if (view === "settings") renderAccount(true);
+    if (again) soon(300);
+  }
+}
+async function setStatus(busyText){
+  const chip = $("#syncChip"); const waiting = await count("queue").catch(() => 0);
+  let cls, txt;
+  if (!SB) [cls, txt] = ["", "Sync off"];
+  else if (SB.needLogin) [cls, txt] = ["bad", "Log in again"];
+  else if (busyText || syncing) [cls, txt] = ["busy", busyText || "Syncing…"];
+  else if (lastErr === "Offline" || !navigator.onLine) [cls, txt] = ["warn", waiting ? `Offline · ${waiting} waiting` : "Offline"];
+  else if (lastErr) [cls, txt] = ["bad", "Sync problem"];
+  else if (waiting) [cls, txt] = ["busy", `${waiting} waiting`];
+  else [cls, txt] = ["ok", "Synced"];
+  chip.className = "chip " + cls; chip.querySelector("span").textContent = txt;
+  chip.title = lastErr || txt;
+  const st = $("#acctState"); if (st) { st.innerHTML = `<i></i>${esc(txt)}`; st.className = "chip " + cls; }
+}
+addEventListener("online", () => sync());
+addEventListener("offline", () => setStatus());
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
 
 /* ================= Theme ================= */
 function applyTheme(){ const t = pref("theme", null); if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
@@ -325,27 +542,32 @@ $("#themeBtn").onclick = () => { const dark = document.documentElement.dataset.t
 
 /* ================= Navigation ================= */
 let view = "library";
+const RENDER = { library: () => renderLibrary(), bookmarks: () => renderBookmarks(), history: () => renderHistory(), settings: () => renderSettings() };
 function go(v){
   view = v;
-  for (const s of ["library", "bookmarks", "history", "settings"]) $("#v-" + s).classList.toggle("hidden", s !== v);
+  for (const s of Object.keys(RENDER)) $("#v-" + s).classList.toggle("hidden", s !== v);
   document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.go === v));
   scrollTo(0, 0);
-  ({ library: renderLibrary, bookmarks: renderBookmarks, history: renderHistory, settings: renderSettings })[v]();
+  RENDER[v]();
+  if (v === "settings") renderAccount();
 }
+let rrT; function rerender(){ clearTimeout(rrT); rrT = setTimeout(() => RENDER[view](), 100); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
 
 /* ================= Library ================= */
 async function renderLibrary(){
   const stories = (await all("stories")).sort((a, b) => (b.lastOpened || b.addedAt) - (a.lastOpened || a.addedAt));
-  const marks = await all("bookmarks");
+  const marks = await all("marks");
   const marked = new Set(marks.map(m => m.storyId));
   $("#libEmpty").classList.toggle("hidden", stories.length > 0);
+  $("#libEmpty p").textContent = SB ? "Add PDF stories from the Settings page." : "Add PDF stories from the Settings page, or log in there to see the stories you added on another device.";
   $("#shelfTitle").classList.toggle("hidden", !stories.length);
   $("#q").classList.toggle("hidden", stories.length < 6);
   const last = stories.find(s => s.lastOpened && s.lastPage < s.pages);
-  $("#continueBox").innerHTML = last ? `<div class="section-title" style="margin-top:4px">Continue reading</div>
+  $("#continueBox").innerHTML = (!SB && stories.length ? `<button class="banner" data-go="settings"><b>Sync is off.</b> Log in on the Settings page to keep your stories, bookmarks and reading log on all your devices.</button>` : "") +
+    (last ? `<div class="section-title" style="margin-top:4px">Continue reading</div>
     <button class="continue" data-open="${last.id}">${coverHTML(last)}<div class="meta"><small>Page ${last.lastPage} of ${last.pages}</small><h3 class="serif">${esc(last.title)}</h3>
-    <div class="bar"><i style="width:${Math.round(last.lastPage / last.pages * 100)}%"></i></div></div></button>` : "";
+    <div class="bar"><i style="width:${Math.round(last.lastPage / last.pages * 100)}%"></i></div></div></button>` : "");
   const q = $("#q").value.trim().toLowerCase();
   $("#shelf").innerHTML = stories.filter(s => !q || s.title.toLowerCase().includes(q)).map(s => {
     const pct = s.lastOpened ? Math.round(s.lastPage / s.pages * 100) : 0;
@@ -359,7 +581,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-open
 
 /* ================= Bookmarks page ================= */
 async function renderBookmarks(){
-  const [marks, stories] = await Promise.all([all("bookmarks"), all("stories")]);
+  const [marks, stories] = await Promise.all([all("marks"), all("stories")]);
   const byId = Object.fromEntries(stories.map(s => [s.id, s]));
   const groups = {};
   for (const m of marks) if (byId[m.storyId]) (groups[m.storyId] ||= []).push(m);
@@ -372,7 +594,7 @@ async function renderBookmarks(){
   }).join("");
 }
 function bmItem(s, m, compact){
-  return `<div class="item click" data-open="${s.id}" data-page="${m.page}">${compact ? "" : coverHTML(s, "thumb")}
+  return `<div class="item click" ${compact ? `data-jump="${m.page}"` : `data-open="${s.id}" data-page="${m.page}"`}>${compact ? "" : coverHTML(s, "thumb")}
     <div class="body"><b>Page ${m.page}</b><span>Saved ${ago(m.createdAt).toLowerCase()}</span>${m.note ? `<q>${esc(m.note)}</q>` : ""}</div>
     <button class="icon-btn" data-bmnote="${m.id}" aria-label="Edit note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
     <button class="icon-btn" data-bmdel="${m.id}" aria-label="Remove bookmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></div>`;
@@ -381,12 +603,12 @@ document.addEventListener("click", async e => {
   const d = e.target.closest("[data-bmdel]"), n = e.target.closest("[data-bmnote]");
   if (!d && !n) return;
   e.stopPropagation();
-  if (d) { await del("bookmarks", +d.dataset.bmdel); toast("Bookmark removed"); }
+  if (d) { await del("marks", d.dataset.bmdel); enqueue("bm:" + d.dataset.bmdel); toast("Bookmark removed"); }
   else {
-    const m = await get("bookmarks", +n.dataset.bmnote);
+    const m = await get("marks", n.dataset.bmnote); if (!m) return;
     const v = await ask("Bookmark note", `<input type="text" maxlength="200" placeholder="e.g. The dragon appears" value="${esc(m.note || "")}">`, "Save");
     if (v == null) return;
-    m.note = v.trim(); await put("bookmarks", m);
+    await patch("marks", m.id, { note: v.trim() }); enqueue("bm:" + m.id);
   }
   refreshAfterBm();
 }, true);
@@ -394,7 +616,7 @@ async function refreshAfterBm(){ if (R.story) { await loadMarks(); syncRibbons()
 
 /* ================= History / log ================= */
 async function renderHistory(){
-  const [log, stories] = await Promise.all([all("log"), all("stories")]);
+  const [log, stories] = await Promise.all([all("reads"), all("stories")]);
   const byId = Object.fromEntries(stories.map(s => [s.id, s]));
   log.sort((a, b) => b.start - a.start);
   const total = log.reduce((t, l) => t + (l.end - l.start), 0);
@@ -417,18 +639,79 @@ async function renderHistory(){
   $("#histList").innerHTML = html + "</div>";
 }
 
-/* ================= Settings / upload ================= */
+/* ================= Settings: account ================= */
+function mainAppLogin(){ try { return JSON.parse(localStorage.getItem("sbcfg")) || {}; } catch { return {}; } }
+function renderAccount(statusOnly){
+  const box = $("#acct");
+  const loggedIn = SB && !SB.needLogin;
+  if (statusOnly && !loggedIn) return; // don't wipe a half-typed login form
+  if (!loggedIn) {
+    const c = SB || pref("cfg", null) || mainAppLogin();
+    box.innerHTML = `<p style="margin:0 0 4px">${SB?.needLogin ? "Your login has expired. Enter your password to carry on syncing." : "Log in with the same details you use for <b>My Money &amp; Trips</b>. Your stories, bookmarks and reading log will then be the same on every device."}</p>
+      <div class="field"><label for="lu">Supabase project URL</label><input id="lu" type="url" placeholder="https://xxxxxxxx.supabase.co" autocomplete="off" value="${esc(c.url || "")}"></div>
+      <div class="field"><label for="lk">Publishable (anon) key</label><input id="lk" type="password" autocomplete="off" value="${esc(c.key || "")}"></div>
+      <div class="field"><label for="le">Email</label><input id="le" type="email" autocomplete="username" value="${esc(c.email || "")}"></div>
+      <div class="field"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"></div>
+      <p id="lerr" style="color:#c0392b;min-height:1em;margin:10px 0"></p>
+      <button class="btn" id="lgo" style="width:100%">Log in</button>`;
+    $("#lgo").onclick = login;
+    $("#lp").onkeydown = e => { if (e.key === "Enter") login(); };
+    return;
+  }
+  box.innerHTML = `<div class="setrow"><div style="min-width:0"><b>Logged in</b><br><span style="color:var(--mute);font-size:14px;word-break:break-all">${esc(SB.email)}</span></div><span class="chip" id="acctState"><i></i></span></div>
+    <p style="margin:6px 0 12px;font-size:13px;color:var(--mute)">${lastErr && lastErr !== "Offline" ? "Last problem: " + esc(lastErr) + "<br>" : ""}Last synced: ${lastSync ? ago(lastSync).toLowerCase() : "not yet"}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="syncNow">Sync now</button><button class="btn danger" id="logout">Log out</button></div>`;
+  $("#syncNow").onclick = () => sync();
+  $("#logout").onclick = logout;
+  setStatus();
+}
+async function login(){
+  const url = $("#lu").value.trim().replace(/\/+$/, "").replace(/\/(rest|auth)\/v1.*$/, ""), key = $("#lk").value.trim(), email = $("#le").value.trim(), pw = $("#lp").value;
+  const err = $("#lerr");
+  if (!/^https:\/\/[^\s/]+\.[^\s/]+$/.test(url)) { err.textContent = "The URL must look like https://xxxxxxxx.supabase.co"; return; }
+  if (!key || !email || !pw) { err.textContent = "Fill in all four boxes."; return; }
+  err.style.color = "var(--mute)"; err.textContent = "Logging in…";
+  try {
+    const ses = await signIn(url, key, email, pw);
+    if (SB?.uid && SB.uid !== ses.uid) await wipeLocal(); // a different person: don't mix their stories
+    SB = ses; saveSB(); setPref("cfg", { url, key, email }); lastErr = "";
+    toast("Logged in. Syncing your stories…");
+    renderAccount(); sync();
+  } catch (e) {
+    const m = String(e.message || e);
+    err.style.color = "#c0392b";
+    err.textContent = /Invalid login|invalid_grant|credentials/i.test(m) ? "Wrong email or password." : e instanceof NetErr ? "Could not connect. Check the project URL and your connection." : m;
+  }
+}
+async function wipeLocal(){
+  for (const s of ["stories", "files", "marks", "reads", "queue"]) await clear(s);
+  urls.forEach(u => URL.revokeObjectURL(u.url)); urls.clear();
+}
+async function logout(){
+  const waiting = await count("queue");
+  const msg = (waiting ? `<p style="margin:0 0 8px"><b>${waiting} change(s) have not reached Supabase yet and will be lost.</b></p>` : "") +
+    `<p style="margin:0">Stories downloaded to this device will be removed from it. Everything already synced stays safe in your Supabase account.</p>`;
+  if (!await ask("Log out of Story Shelf?", msg, "Log out")) return;
+  if (SB?.at) fetch(SB.url + "/auth/v1/logout", { method: "POST", headers: { apikey: SB.key, Authorization: "Bearer " + SB.at } }).catch(() => {});
+  SB = null; saveSB(); setPref("lastSync", null); lastSync = 0; lastErr = "";
+  await wipeLocal(); setStatus(); go("settings"); toast("Logged out");
+}
+
+/* ================= Settings: stories ================= */
 async function renderSettings(){
   const stories = (await all("stories")).sort((a, b) => b.addedAt - a.addedAt);
+  const cached = new Set(await keys("files")), pending = new Set(await keys("queue"));
+  const state = s => s.syncError ? `<br><span style="color:#c0392b">On this device only: ${esc(s.syncError)}</span>`
+    : !SB ? "" : !s.uploaded ? " · waiting to upload" : pending.has("story:" + s.id) ? " · saving…" : cached.has(s.id) ? " · synced, on this device" : " · synced, downloads when opened";
   $("#manageList").innerHTML = stories.length ? stories.map(s => `<div class="item">${coverHTML(s, "thumb")}
-    <div class="body"><b>${esc(s.title)}</b><span>${s.pages} pages · ${fmtSize(s.size)} · added ${new Date(s.addedAt).toLocaleDateString()}</span></div>
+    <div class="body"><b>${esc(s.title)}</b><span>${s.pages} pages · ${fmtSize(s.size)}${state(s)}</span></div>
     <button class="icon-btn" data-rename="${s.id}" aria-label="Rename"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
     <button class="icon-btn" data-remove="${s.id}" aria-label="Delete story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></div>`).join("")
     : `<p style="color:var(--mute);margin:0">No stories yet. Add a PDF above.</p>`;
   for (const [id, key, def] of [["#layoutSeg", "layout", "auto"], ["#animSeg", "anim", "on"]])
     $(id).querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === pref(key, def)));
-  const used = stories.reduce((t, s) => t + s.size, 0);
-  let txt = `${stories.length} ${stories.length === 1 ? "story" : "stories"} using ${fmtSize(used)}.`;
+  const used = stories.filter(s => cached.has(s.id)).reduce((t, s) => t + s.size, 0);
+  let txt = `${stories.length} ${stories.length === 1 ? "story" : "stories"}, ${fmtSize(used)} kept on this device for offline reading.`;
   try { const e = await navigator.storage?.estimate?.(); if (e?.quota) txt += ` About ${fmtSize(e.quota - e.usage)} free in this browser.`; } catch {}
   $("#storeInfo").textContent = txt;
   try { navigator.storage?.persist?.(); } catch {}
@@ -454,13 +737,14 @@ async function addFiles(files){
       let title = f.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim();
       try { const m = await doc.getMetadata(); const t = m?.info?.Title?.trim(); if (t && t.length > 2 && !/^untitled|\.(docx?|pdf)$/i.test(t)) title = t; } catch {}
       const cover = await renderThumb(doc);
-      const id = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+      const id = uuid();
       await put("files", { id, blob: new Blob([buf], { type: "application/pdf" }) });
-      await put("stories", { id, title, pages: doc.numPages, size: f.size, cover, addedAt: Date.now(), lastPage: 1, lastOpened: 0 });
+      await put("stories", { id, title, pages: doc.numPages, size: f.size, cover, addedAt: Date.now(), lastPage: 1, lastOpened: 0, uploaded: false });
+      await enqueue("story:" + id);
       task.destroy(); ok++;
     } catch (err) { console.error(err); toast(`Could not read ${f.name}`); }
   }
-  prog.textContent = ok ? `Added ${ok} ${ok === 1 ? "story" : "stories"} to your shelf.` : "";
+  prog.textContent = ok ? `Added ${ok} ${ok === 1 ? "story" : "stories"} to your shelf.${SB ? " Uploading to your account…" : ""}` : "";
   renderSettings();
 }
 async function renderThumb(doc){
@@ -477,32 +761,48 @@ document.addEventListener("click", async e => {
   if (rn) {
     const s = await get("stories", rn.dataset.rename);
     const v = await ask("Rename story", `<input type="text" maxlength="120" value="${esc(s.title)}">`, "Save");
-    if (v && v.trim()) { s.title = v.trim(); await put("stories", s); renderSettings(); }
+    if (v && v.trim()) { await patch("stories", s.id, { title: v.trim() }); enqueue("story:" + s.id); renderSettings(); }
   } else if (rm) {
     const s = await get("stories", rm.dataset.remove);
-    if (!await ask("Delete story?", `<p style="margin:0">“${esc(s.title)}” and its bookmarks will be removed from this device. Its reading log entries stay.</p>`, "Delete")) return;
-    await del("stories", s.id); await del("files", s.id); await delWhere("bookmarks", s.id);
-    urls.delete(s.id); toast("Story deleted"); renderSettings();
+    if (!await ask("Delete story?", `<p style="margin:0">“${esc(s.title)}” and its bookmarks will be deleted${SB ? " from your account and all your devices" : ""}. Its reading log entries stay.</p>`, "Delete")) return;
+    await del("stories", s.id); await del("files", s.id); await delWhere("marks", s.id);
+    enqueue("story:" + s.id);
+    const u = urls.get(s.id); if (u) URL.revokeObjectURL(u.url); urls.delete(s.id);
+    toast("Story deleted"); renderSettings();
   }
 });
-$("#clearLog").onclick = async () => { if (await ask("Clear reading log?", "<p style='margin:0'>All reading history will be removed. Stories and bookmarks stay.</p>", "Clear")) { await clear("log"); toast("Reading log cleared"); } };
-$("#clearBm").onclick = async () => { if (await ask("Remove all bookmarks?", "<p style='margin:0'>Every bookmark in every story will be removed.</p>", "Remove")) { await clear("bookmarks"); toast("Bookmarks removed"); } };
+$("#clearLog").onclick = async () => { if (await ask("Clear reading log?", "<p style='margin:0'>All reading history will be removed on every device. Stories and bookmarks stay.</p>", "Clear")) { await clear("reads"); enqueue("clear:story_log:" + Date.now()); toast("Reading log cleared"); } };
+$("#clearBm").onclick = async () => { if (await ask("Remove all bookmarks?", "<p style='margin:0'>Every bookmark in every story will be removed on every device.</p>", "Remove")) { await clear("marks"); enqueue("clear:story_bookmarks:" + Date.now()); toast("Bookmarks removed"); } };
 
 /* ================= Reader ================= */
-const R = { story: null, doc: null, page: 1, two: false, busy: false, session: null, marks: [] };
+const R = { story: null, doc: null, task: null, page: 1, two: false, busy: false, session: null, marks: [] };
 const reader = $("#reader"), spread = $("#spread");
 
 async function openStory(id, page){
-  const s = await get("stories", id), f = await get("files", id);
-  if (!s || !f) { toast("Story not found"); return; }
+  const s = await get("stories", id);
+  if (!s) { toast("Story not found"); return; }
   R.story = s; R.page = page || s.lastPage || 1;
   reader.classList.remove("hidden", "immersive"); document.body.style.overflow = "hidden";
-  $("#rTitle").textContent = s.title; $("#rLoading").classList.remove("hidden"); spread.classList.add("hidden");
+  $("#rTitle").textContent = s.title; $("#rLoading").textContent = "Opening book…"; $("#rLoading").classList.remove("hidden"); spread.classList.add("hidden");
   $("#rSlider").max = s.pages;
   history.pushState({ reader: true }, "");
+  let f = await get("files", id);
+  if (!f) {
+    $("#rLoading").textContent = `Downloading “${s.title}” (${fmtSize(s.size)})…`;
+    try {
+      if (!SB || SB.needLogin) throw new Error("log in on the Settings page to download it");
+      f = { id, blob: await download(filePath(id, "pdf")) };
+      await put("files", f);
+    } catch (e) {
+      toast("Could not open the story: " + (e instanceof NetErr ? "no connection" : e.message));
+      if (R.story?.id === id) closeReader();
+      return;
+    }
+    if (R.story?.id !== id) return; // closed while downloading
+  }
   R.task = pdfjs.getDocument({ data: await f.blob.arrayBuffer() }); R.doc = await R.task.promise;
-  R.session = { storyId: s.id, title: s.title, start: Date.now(), end: Date.now(), fromPage: R.page, toPage: R.page, seen: new Set() };
-  s.lastOpened = Date.now(); await put("stories", s);
+  R.session = { id: uuid(), storyId: s.id, title: s.title, start: Date.now(), end: Date.now(), fromPage: R.page, toPage: R.page, seen: new Set(), saved: false };
+  s.lastOpened = Date.now(); await patch("stories", id, { lastOpened: s.lastOpened });
   await loadMarks(); await draw(); $("#rLoading").classList.add("hidden");
 }
 async function closeReader(fromPop){
@@ -513,17 +813,18 @@ async function closeReader(fromPop){
   spread.innerHTML = "";
   if (!fromPop) history.back();
   go(view);
+  sync();
 }
 async function saveSession(){
   const S = R.session; if (!S) return;
   S.end = Date.now();
-  if (S.end - S.start < 3000 && S.seen.size <= 1 && !S.id) return; // ignore accidental taps
-  const rec = { storyId: S.storyId, title: S.title, start: S.start, end: S.end, fromPage: S.fromPage, toPage: S.toPage, pagesViewed: S.seen.size };
-  if (S.id) rec.id = S.id;
-  S.id = await put("log", rec);
+  if (S.end - S.start < 3000 && S.seen.size <= 1 && !S.saved) return; // ignore accidental taps
+  await put("reads", { id: S.id, storyId: S.storyId, title: S.title, start: S.start, end: S.end, fromPage: S.fromPage, toPage: S.toPage, pagesViewed: S.seen.size });
+  S.saved = true;
+  await enqueue("log:" + S.id);
 }
 addEventListener("popstate", () => { if (R.story) closeReader(true); });
-document.addEventListener("visibilitychange", () => { if (document.hidden && R.session) saveSession(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && R.session) saveSession().then(() => sync()); });
 addEventListener("pagehide", () => { if (R.session) saveSession(); });
 
 function isTwo(){
@@ -576,9 +877,10 @@ async function draw(dir){
   const anim = dir && pref("anim", "on") === "on" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const old = anim ? [...spread.children] : null;
   const { els, w } = await buildPages(R.page);
+  if (!R.story) return; // closed while drawing
   spread.className = "spread " + (R.two ? "two" : "one");
   if (anim && old.length) {
-    // The page being turned: snapshot of the outgoing page lies on top and rotates away.
+    // The page being turned: the outgoing page lies on top and rotates away.
     const turning = dir > 0 ? old[old.length - 1] : old[0];
     const flip = document.createElement("div");
     flip.className = "flip " + (dir > 0 ? "fwd" : "back");
@@ -599,7 +901,9 @@ async function draw(dir){
   $("#rPg").textContent = visible.length > 1 ? `${visible[0]}–${visible[1]} / ${R.story.pages}` : `${visible[0]} / ${R.story.pages}`;
   $("#rPrev").disabled = R.page <= 1; $("#rNext").disabled = top >= R.story.pages;
   updateMarkBtn();
-  R.story.lastPage = top; put("stories", R.story);
+  R.story.lastPage = top;
+  const sid = R.story.id;
+  patch("stories", sid, { lastPage: top, lastOpened: Date.now() }).then(() => enqueue("story:" + sid));
   // Pre-load next page so turning feels instant
   const nx = top + 1; if (nx <= R.story.pages) R.doc.getPage(nx);
 }
@@ -638,7 +942,7 @@ $("#stage").addEventListener("touchend", e => {
 let rt; addEventListener("resize", () => { if (!R.doc) return; clearTimeout(rt); rt = setTimeout(() => draw(), 200); });
 
 /* ----- Bookmarks inside the reader ----- */
-async function loadMarks(){ R.marks = R.story ? await tx("bookmarks", "readonly", o => wrap(o.index("story").getAll(R.story.id))) : []; }
+async function loadMarks(){ R.marks = R.story ? await byStory("marks", R.story.id) : []; }
 function markPage(){ const v = pagesOf(R.page).filter(Boolean); return v.find(n => R.marks.some(m => m.page === n)) ?? v[0]; }
 function updateMarkBtn(){
   const on = pagesOf(R.page).some(n => n && R.marks.some(m => m.page === n));
@@ -649,8 +953,8 @@ function updateMarkBtn(){
 async function toggleMark(){
   if (!R.story) return;
   const p = markPage(); const ex = R.marks.find(m => m.page === p);
-  if (ex) { await del("bookmarks", ex.id); toast(`Bookmark on page ${p} removed`); }
-  else { await put("bookmarks", { storyId: R.story.id, page: p, note: "", createdAt: Date.now() }); toast(`Page ${p} bookmarked`); }
+  if (ex) { await del("marks", ex.id); enqueue("bm:" + ex.id); toast(`Bookmark on page ${p} removed`); }
+  else { const id = uuid(); await put("marks", { id, storyId: R.story.id, page: p, note: "", createdAt: Date.now() }); enqueue("bm:" + id); toast(`Page ${p} bookmarked`); }
   await loadMarks(); syncRibbons(); updateMarkBtn(); renderDrawer();
 }
 function syncRibbons(){
@@ -660,7 +964,7 @@ $("#rMark").onclick = toggleMark;
 function renderDrawer(){
   if (!R.story) return;
   const ms = [...R.marks].sort((a, b) => a.page - b.page);
-  $("#drawerList").innerHTML = ms.length ? ms.map(m => bmItem(R.story, m, true).replace(/data-open="[^"]+" data-page/, "data-jump")).join("")
+  $("#drawerList").innerHTML = ms.length ? ms.map(m => bmItem(R.story, m, true)).join("")
     : `<p style="color:var(--mute);text-align:center;padding:24px 8px">No bookmarks in this story yet.<br>Tap the ribbon icon to mark the current page.</p>`;
 }
 $("#rMarks").onclick = () => { renderDrawer(); $("#drawer").classList.add("open"); };
@@ -672,6 +976,8 @@ $("#drawerList").addEventListener("click", e => {
 
 /* ================= Start ================= */
 go("library");
+setStatus();
+sync();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
