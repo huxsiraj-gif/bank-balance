@@ -945,6 +945,20 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 #hlpbody .hs>summary::after{display:none}
 .hs ul,.hs ol{margin:0 0 12px;padding-left:20px;line-height:1.55;font-size:14.5px}
 .hs li{margin:6px 0}.hs ul ul{margin:6px 0}
+
+#inb{position:fixed;inset:0;z-index:31;overflow:auto;background:var(--bg);-webkit-overflow-scrolling:touch}
+#inb[hidden]{display:none}
+#inb .wrap{max-width:720px;margin:0 auto;padding:0 12px calc(40px + env(safe-area-inset-bottom,0px))}
+#inb .card{animation:none!important;opacity:1!important}
+.inm{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:rgba(127,127,127,.06)}
+.inm .mh{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:12.5px;opacity:.8;margin-bottom:6px}
+.inm .mb{text-align:left;white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.45}
+.inm .ma{display:flex;gap:8px;margin-top:10px}.inm .ma button{flex:1}
+.inm .pv{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.12);font-size:13.5px;font-weight:600}
+.inm .st{border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;background:rgba(127,127,127,.2)}
+.inm .st.new{background:#f59e0b;color:#fff}.inm .st.added{background:#16a34a;color:#fff}
+.bdg{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#f59e0b;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;pointer-events:none}
+#smopen{position:relative}
 </style>
 </head>
 <body>
@@ -1125,6 +1139,23 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
     <select id="vper" class="w" aria-label="Period to view"></select>
     <p class="hint">Pick a past month to see the whole app for that month. Adding and editing are locked until you go back to the current month.</p>
   </div>
+  <div class="sset" id="inbset"><h3><span class="ico">📥</span>SMS Inbox <span class="sum" id="inbsum" style="margin-left:auto;font-weight:600"></span></h3>
+  <p class="hint">Your phone can send every SMS it receives to this app. They wait in the <b>SMS Inbox</b>, and nothing is added to your expenses until you approve it.</p>
+  <button id="inbopen" type="button" style="width:100%">Open SMS Inbox</button>
+  <details id="inbd" style="margin-top:10px"><summary>Set up my phone (one time)</summary>
+  <ol class="hint" style="padding-left:20px;line-height:1.6">
+   <li>Install the free app <b>MacroDroid</b> from the Play Store and allow the SMS permission it asks for.</li>
+   <li>In MacroDroid tap <b>Add Macro</b>. Trigger: <b>Messaging → SMS Received</b> → <b>Any Number</b> (or only your bank's number) → <b>Any Content</b>.</li>
+   <li>Action: <b>Connectivity → HTTP Request</b>. Method <b>POST</b>. URL: tap <b>Copy link</b> below and paste it. Content type <b>text/plain</b>. Body: <code>{sms_message}</code></li>
+   <li>Save the macro, and in your phone settings set MacroDroid's battery to <b>Unrestricted</b> so it keeps running.</li>
+   <li>Send yourself a test SMS. It should show in the Inbox within a few seconds.</li>
+  </ol>
+  <label class="sm" for="inbu" style="display:block">Your private link</label>
+  <input id="inbu" class="w" readonly>
+  <div style="display:flex;gap:8px;margin-top:8px"><button id="inbc" type="button" class="ghost" style="flex:1">Copy link</button><button id="inbk" type="button" class="ghost" style="flex:1">New link</button></div>
+  <p class="hint" id="inbkh">Keep this link private. Anyone with it can add messages to your Inbox. They cannot read your data. If it leaks, tap <b>New link</b> and the old one stops working.</p>
+  </details>
+  </div>
   <div class="sset" id="loanset"><h3><span class="ico">🏦</span>Loans <span class="sum" id="s7" style="margin-left:auto;font-weight:600"></span></h3>
   <div id="lnl"></div>
   <details id="lnd"><summary id="lnsum">＋ Add a loan</summary>
@@ -1303,6 +1334,19 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 
 <!-- Flight itinerary: flight details of the trip, read from a ticket PDF -->
 
+<div id="inb" hidden role="dialog" aria-modal="true" aria-label="SMS Inbox">
+<div class="wrap">
+  <div class="trh">
+    <div class="tr"><button class="ghost" id="inbb" aria-label="Close" title="Close">✕</button><h1>📥 SMS Inbox</h1><span></span><span></span></div>
+    <small>Messages from your phone. Approve a bank message to add it to your expenses.</small>
+  </div>
+  <div class="card">
+    <div style="display:flex;gap:8px"><select id="inbf" class="w" aria-label="Show"><option value="new">New messages</option><option value="all">All messages</option></select><button id="inbr" class="ghost" type="button" style="flex:none">↻ Refresh</button></div>
+    <p class="mute sm" id="inbs" style="margin-top:8px"></p>
+    <div id="inbl"></div>
+  </div>
+</div>
+</div>
 <div id="hlp" hidden role="dialog" aria-modal="true" aria-label="Help">
 <div class="wrap">
   <div class="trh"><div class="tr"><button class="ghost" id="hlpb" aria-label="Back">‹ Back</button><h1>📖 Help</h1><span></span><span></span></div><small>How My Money &amp; Trips works</small></div>
@@ -1341,7 +1385,19 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 <li><b>History:</b> the list of everything you added. Use the month box and the search box to find entries. <b>Download CSV</b> saves the list you are looking at.</li>
 <li><b>Edit:</b> tap an entry in History, change it, save. <b>Delete:</b> tap the 🗑 on the entry (it asks you to tap again).</li>
 <li><b>Categories:</b> every expense has one (Food, Shop, Bills, Fuel, Hotel, Transport and more). Tap the spending chart to see totals by category.</li>
-<li><b>Bank SMS:</b> tap the 📩 icon at the top, or copy a bank SMS and come back to the app. The app reads the amount and shop, you check it, then tap <b>Add as expense</b> (or <b>Skip</b>). A message you already handled is ignored if it appears again.</li>
+<li><b>Bank SMS:</b> your phone can send all SMS to the <b>SMS Inbox</b> (see that topic). Or tap the 📩 icon at the top, or copy a bank SMS and come back to the app. The app reads the amount and shop, you check it, then tap <b>Add as expense</b> (or <b>Skip</b>). A message you already handled is ignored if it appears again.</li>
+</ul>
+</details>
+
+<details class="hs"><summary>📥 SMS Inbox (all your SMS, approve to add)</summary>
+<ul>
+<li>A web app cannot read your phone's SMS by itself. So a free helper app on your phone (MacroDroid) forwards every SMS you receive to your private account. They wait in the <b>SMS Inbox</b>. Nothing is added to your expenses until you approve it.</li>
+<li><b>Set up once:</b> Settings → <b>SMS Inbox</b> → <b>Set up my phone</b>. It lists the steps and has a <b>Copy link</b> button. The link is private: keep it to yourself. <b>New link</b> replaces it if it ever leaks.</li>
+<li><b>Open the Inbox:</b> Settings → SMS Inbox → <b>Open SMS Inbox</b>. The 📩 icon at the top shows how many new messages are waiting.</li>
+<li><b>New messages</b> show the sender, the time and the full text. A bank message also shows what the app understood, for example "Spent: MVR 12.50 · TEST SHOP".</li>
+<li><b>Approve as expense / income:</b> opens the Bank SMS review card. Check the name, amount, date and category, then tap <b>Add as expense</b>. The message is marked <b>Added</b>.</li>
+<li><b>Ignore:</b> for messages that are not transactions. <b>Skip</b> on the review card does the same. Use the <b>All messages</b> filter and <b>Back to new</b> to bring one back.</li>
+<li>The same SMS is never added twice.</li>
 </ul>
 </details>
 
@@ -3319,7 +3375,7 @@ function smRead(){
   toast(add+" message"+(add===1?"":"s")+" read"+(dup?" · "+dup+" already handled":"")+(bad?" · "+bad+" had no amount":""));
 }
 function smDone(it,st){const i=SMQ.indexOf(it);if(i>=0)SMQ.splice(i,1);SMH.push(it.h);while(SMH.length>200)SMH.shift();if(!SMQ.length)$("smt").value=""   /* keep the remembered history, so the same SMS is not read again from the clipboard */;
-  lsSet("smq",SMQ);lsSet("smh",SMH);smRender();toast(st)}
+  lsSet("smq",SMQ);lsSet("smh",SMH);smRender();toast(st);if(it.sid)inbMark(it.sid,st==="Skipped"?"skipped":"added")}
 function smRender(){
   const L=$("smlist");L.textContent="";
   if(!SMQ.length)L.append(mk("p",{className:"mute",style:"text-align:center",textContent:"No messages waiting. Paste or share a bank SMS above."}));
@@ -4022,7 +4078,7 @@ function thClose(){$("thub").hidden=true;document.body.style.overflow=""}
 $("thb").onclick=thClose;$("thub").addEventListener("keydown",ev=>{if(ev.key==="Escape"&&$("fpv").hidden&&$("cav").hidden&&$("trv").hidden&&$("mov").hidden&&$("itv").hidden&&$("flv").hidden)thClose()});
 dtRender();
 /* ---------- phone Back button / swipe: close the open page or sheet instead of leaving the app ---------- */
-const NAVO=[["hlp",()=>hlpClose()],["lnv",()=>lnvClose()],["mv",()=>mvClose()],["ed",()=>closeEdit()],["tsh",()=>tpClose()],["dt",()=>closeDetail()],["cav",()=>caClose()],["fpv",()=>fpClose()],["trv",()=>trClose()],["mov",()=>moClose()],["smv",()=>smClose()],["qv",()=>setTab("")],["itv",()=>itClose()],["flv",()=>flClose()],["thub",()=>thClose()],["fsx",()=>fsClose()]];
+const NAVO=[["hlp",()=>hlpClose()],["inb",()=>inbClose()],["lnv",()=>lnvClose()],["mv",()=>mvClose()],["ed",()=>closeEdit()],["tsh",()=>tpClose()],["dt",()=>closeDetail()],["cav",()=>caClose()],["fpv",()=>fpClose()],["trv",()=>trClose()],["mov",()=>moClose()],["smv",()=>smClose()],["qv",()=>setTab("")],["itv",()=>itClose()],["flv",()=>flClose()],["thub",()=>thClose()],["fsx",()=>fsClose()]];
 let NAVD=0,NAVSKIP=0;
 function navOpenCount(){return NAVO.filter(o=>$(o[0])&&!$(o[0]).hidden).length}
 function navSync(){
@@ -4093,7 +4149,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="227",APP_DATE="1 Dec 2026";
+const APP_VER="228",APP_DATE="1 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
@@ -4410,6 +4466,66 @@ $("hlpq").oninput=e=>{
   document.querySelectorAll("#hlpg button").forEach((b,i)=>{const m=!q||ds[i].textContent.toLowerCase().indexOf(q)>=0;b.style.display=m?"":"none";if(m)n++});
   $("hlpn").style.display=n?"none":"";
 };
+
+/* ---- SMS Inbox: messages forwarded from the phone, approved one by one ---- */
+let INB=[],INBN=0;
+function inbWhen(t){const d=new Date(t);if(isNaN(d))return"";return d.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"})}
+function inbBadge(n){INBN=n;const b=$("smopen");if(!b)return;let x=b.querySelector(".bdg");if(n>0){if(!x){x=mk("span",{className:"bdg"});b.append(x)}x.textContent=n>99?"99+":n}else if(x)x.remove();$("inbsum").textContent=n>0?n+" new":""}
+async function inbCount(){try{if(!ready)return;const l=await rpc("sms_list",{p_all:false});inbBadge((l||[]).length)}catch(e){}}
+async function inbLoad(){
+  const all=$("inbf").value==="all";$("inbs").textContent="Loading…";
+  try{INB=await rpc("sms_list",{p_all:all})||[];if(!all)inbBadge(INB.length);$("inbs").textContent=INB.length?INB.length+" message"+(INB.length===1?"":"s"):(all?"No messages yet. Set up your phone in Settings → SMS Inbox.":"No new messages.")}
+  catch(e){INB=[];$("inbs").textContent="Could not load: "+(e.message||"offline")}
+  inbRender();
+}
+function inbRender(){
+  const L=$("inbl");L.textContent="";
+  INB.forEach(m=>{
+    const c=mk("div",{className:"inm"}),h=mk("div",{className:"mh"});
+    h.append(mk("span",{textContent:(m.f||"Unknown sender")+" · "+inbWhen(m.at)}),mk("span",{className:"st "+m.s,textContent:m.s==="new"?"New":m.s==="added"?"Added":m.s==="skipped"?"Skipped":"Ignored"}));
+    c.append(h,mk("div",{className:"mb",textContent:m.t}));
+    const it=smParse(m.t),a=mk("div",{className:"ma"});
+    if(m.s==="new"){
+      if(it){c.append(mk("div",{className:"pv",textContent:(it.k==="in"?"Money in: ":"Spent: ")+it.cur+" "+fmt(it.a)+" · "+it.n}));
+        const ok=mk("button",{textContent:it.k==="in"?"Approve as income":"Approve as expense"});ok.onclick=()=>inbReview(m);a.append(ok)}
+      const ig=mk("button",{className:"ghost",textContent:"Ignore"});ig.onclick=()=>inbMark(m.id,"ignored");a.append(ig);
+    }else{
+      const bk=mk("button",{className:"ghost",textContent:"Back to new"});bk.onclick=()=>inbMark(m.id,"new");a.append(bk);
+    }
+    c.append(a);L.append(c);
+  });
+}
+async function inbMark(id,st){
+  try{await rpc("sms_mark",{p_id:id,p_status:st})}catch(e){toast("Could not save. Check your internet.");return}
+  const m=INB.find(x=>x.id===id);if(m){m.s=st;if($("inbf").value==="new")INB=INB.filter(x=>x.id!==id)}
+  if(!$("inb").hidden)inbRender();
+  inbCount();
+}
+function inbReview(m){
+  const it=smParse(m.t);if(!it){toast("No amount found in this message");return}
+  it.sid=m.id;
+  if(SMH.includes(it.h)){inbMark(m.id,"added");toast("You already added this message");return}
+  if(!SMQ.some(q=>q.sid===m.id||q.h===it.h)){
+    if(it.d===todayISO()&&m.at){const d=new Date(m.at);if(!isNaN(d))it.d=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+    SMQ.push(it);lsSet("smq",SMQ)}
+  inbClose();smOpen();
+}
+function inbOpen(){$("inb").hidden=false;document.body.style.overflow="hidden";$("inb").scrollTop=0;inbLoad()}
+function inbClose(){$("inb").hidden=true;document.body.style.overflow=""}
+$("inbb").onclick=inbClose;$("inbr").onclick=inbLoad;$("inbf").onchange=inbLoad;$("inbopen").onclick=inbOpen;
+$("smopen").addEventListener("contextmenu",e=>e.preventDefault());
+async function inbLink(){
+  try{const k=await rpc("sms_key");$("inbu").value=SB.url+"/functions/v1/sms-in?key="+k+"&from={sms_number}"}catch(e){$("inbu").value="Could not load. Check your internet."}
+}
+$("inbd").addEventListener("toggle",()=>{if($("inbd").open&&!$("inbu").value)inbLink()});
+$("inbc").onclick=async()=>{try{if(!$("inbu").value||/Could not/.test($("inbu").value))await inbLink();await navigator.clipboard.writeText($("inbu").value);toast("Link copied")}catch(e){$("inbu").select();toast("Press and hold the link, then Copy")}};
+$("inbk").onclick=async()=>{
+  if(!$("inbk").dataset.arm){$("inbk").dataset.arm="1";$("inbk").textContent="Tap again: old link stops";setTimeout(()=>{delete $("inbk").dataset.arm;$("inbk").textContent="New link"},5000);return}
+  delete $("inbk").dataset.arm;$("inbk").textContent="New link";
+  try{const k=await rpc("sms_rotate");$("inbu").value=SB.url+"/functions/v1/sms-in?key="+k+"&from={sms_number}";toast("New link made. Update it in MacroDroid.")}catch(e){toast("Could not make a new link")}
+};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(inbCount,900)});
+setTimeout(inbCount,3500);
 </script>
 </body>
 </html>
