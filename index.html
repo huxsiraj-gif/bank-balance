@@ -854,9 +854,9 @@ html[data-theme=dark] body::after{background:rgba(5,14,16,.42)}
 #trend .trh2 span{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
 #trend svg{width:100%;height:auto;display:block;margin-top:6px}
 #trend .trf{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:2px}
-#c1{--sc:#38bdf8}#c2{--sc:#f59e0b}#c6{--sc:#a78bfa}#c5{--sc:#f472b6}#c3{--sc:#94a3b8}
-#c1,#c2,#c6,#c5,#c3{border-left:4px solid var(--sc)}
-#c1.fs,#c2.fs,#c6.fs,#c5.fs,#c3.fs{border-left:0}
+#c7{--sc:#22c55e}#c1{--sc:#38bdf8}#c2{--sc:#f59e0b}#c6{--sc:#a78bfa}#c5{--sc:#f472b6}#c3{--sc:#94a3b8}
+#c1,#c2,#c7,#c6,#c5,#c3{border-left:4px solid var(--sc)}
+#c1.fs,#c2.fs,#c7.fs,#c6.fs,#c5.fs,#c3.fs{border-left:0}
 .tg .ti{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;margin-right:10px;background:color-mix(in srgb,var(--sc,#888) 24%,transparent)}
 
 #c4{display:none!important}
@@ -959,6 +959,25 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 .inm .st.new{background:#f59e0b;color:#fff}.inm .st.added{background:#16a34a;color:#fff}
 .bdg{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#f59e0b;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;pointer-events:none}
 #smopen{position:relative}
+
+#bgv{position:fixed;inset:0;z-index:31;overflow:auto;background:var(--bg);-webkit-overflow-scrolling:touch}
+#bgv[hidden]{display:none}
+#bgv .wrap{max-width:720px;margin:0 auto;padding:0 12px calc(40px + env(safe-area-inset-bottom,0px))}
+#bgv .card{animation:none!important;opacity:1!important}
+.bgl{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px;align-items:center;margin-top:8px}
+.bgl input{margin:0;text-align:right}
+.bgt{border-radius:14px;padding:12px;background:rgba(127,127,127,.1);margin-bottom:10px}
+.bgt b{font-size:20px;font-variant-numeric:tabular-nums}
+.bgt .sm{margin-top:4px}
+.bgr{margin-top:12px}
+#bgset{margin-top:16px}
+.bgr .rt{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.bgr .rt span:last-child{font-variant-numeric:tabular-nums;font-weight:500;font-size:13px}
+.bgr .bar{height:9px;border-radius:6px;background:rgba(127,127,127,.2);margin-top:5px;overflow:hidden}
+.bgr .bar i{display:block;height:100%;border-radius:6px;background:#16a34a;transition:width .4s}
+.bgr.warn .bar i{background:#f59e0b}.bgr.over .bar i{background:#dc2626}
+.bgr.over .rt span:last-child{color:#dc2626;font-weight:700}
+.bgr .nt{font-size:12px;opacity:.75;margin-top:3px}
 </style>
 </head>
 <body>
@@ -1044,6 +1063,7 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
     <input id="en" class="w" placeholder="Name" list="names" autocomplete="off">
     <select id="ec" aria-label="Category"></select>
     <input id="ea" type="number" step="0.01" inputmode="decimal" placeholder="Amount (MVR)">
+    <div class="w mute sm" id="ebw" style="display:none"></div>
     <input id="et" class="w" placeholder="Note (optional)">
     <button id="eadd" class="w">Add expense</button>
   </div>
@@ -1086,6 +1106,14 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
   </div>
   <div class="tot"><span>Total ahead</span><span id="upt2">0.00</span></div>
   <p class="mute">Tap “Paid” to move an item into Expenses. 🔁 items come back every month.</p>
+</div>
+
+<div class="card" id="c7">
+  <h2 class="tg" data-k="c7"><span><i>▾</i><em class="ti">🎯</em>Budget</span><span class="sum" id="s7"></span></h2>
+  <div id="bgsum"></div>
+  <div id="bgrows"></div>
+  <button id="bgset" class="w" type="button">Set category limits</button>
+  <p class="mute sm" id="bgn"></p>
 </div>
 
 <div class="card" id="c6">
@@ -1347,6 +1375,21 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
   </div>
 </div>
 </div>
+<div id="bgv" hidden role="dialog" aria-modal="true" aria-label="Budget limits">
+<div class="wrap">
+  <div class="trh">
+    <div class="tr"><button class="ghost" id="bgb" aria-label="Close" title="Close">✕</button><h1>🎯 Budget limits</h1><span></span><span></span></div>
+    <small>Monthly limit for each category. Leave empty for no limit.</small>
+  </div>
+  <div class="card">
+    <div id="bgf"></div>
+    <label class="ck" style="margin-top:12px"><input id="bgco" type="checkbox"> Carry over unused budget to next month</label>
+    <button id="bgsg" class="ghost w" type="button" style="margin-top:10px">Suggest limits from my spending</button>
+    <p class="mute sm" id="bgsm"></p>
+    <button id="bgsv" class="w" type="button">Save limits</button>
+  </div>
+</div>
+</div>
 <div id="hlp" hidden role="dialog" aria-modal="true" aria-label="Help">
 <div class="wrap">
   <div class="trh"><div class="tr"><button class="ghost" id="hlpb" aria-label="Back">‹ Back</button><h1>📖 Help</h1><span></span><span></span></div><small>How My Money &amp; Trips works</small></div>
@@ -1386,6 +1429,18 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 <li><b>Edit:</b> tap an entry in History, change it, save. <b>Delete:</b> tap the 🗑 on the entry (it asks you to tap again).</li>
 <li><b>Categories:</b> every expense has one (Food, Shop, Bills, Fuel, Hotel, Transport and more). Tap the spending chart to see totals by category.</li>
 <li><b>Bank SMS:</b> your phone can send all SMS to the <b>SMS Inbox</b> (see that topic). Or tap the 📩 icon at the top, or copy a bank SMS and come back to the app. The app reads the amount and shop, you check it, then tap <b>Add as expense</b> (or <b>Skip</b>). A message you already handled is ignored if it appears again.</li>
+</ul>
+</details>
+
+<details class="hs"><summary>🎯 Budget (limit for each category)</summary>
+<ul>
+<li>Open the <b>Budget</b> card on the dashboard. Tap <b>Set category limits</b> and type how much you want to spend this month on each category. Leave a category empty for no limit. Tap <b>Save limits</b>.</li>
+<li>Each category shows a bar: green is fine, <b>orange from 80%</b>, <b>red when over</b>. Under each bar you see how much is left and whether you spent more or less than last month (▲ / ▼).</li>
+<li>At the top you see the total, how much you can spend <b>per day</b> for the rest of the month, and a <b>forecast</b>: where you will end up if you keep spending at the same pace.</li>
+<li><b>When you add an expense</b>, a line under the amount shows how much of that category's limit is used and what it will be after this expense. After saving you get a message if the category is near or over its limit.</li>
+<li><b>Suggest limits from my spending</b> fills the limits from your average of the last 3 months. Check them, then Save.</li>
+<li><b>Carry over unused budget:</b> when switched on, money you did not spend in a category last month is added to its limit this month.</li>
+<li>The Budget card follows the month you are viewing. Months use the same dates as the rest of the app.</li>
 </ul>
 </details>
 
@@ -1635,7 +1690,7 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 const CATS=["Bills","Food","Shop","Hotel","Transport","Fuel","Health","Withdrawal","Transfer","Foreign","Other"];
 const COLORS=["#0b8f86","#e0a526","#6a7be0","#e0645a","#58b368","#a35fc7","#7a8b99","#d96aa0","#8d6e4f","#3ab0d9","#e07b39"];
 const TCATS=CATS.concat(["Shopping","Movie","Breakfast","Lunch","Dinner"]),TCOLORS=COLORS.concat(["#c9528a","#5b6cc4","#e8b23c","#3f9d6b","#8a5fd0"]);
-const KEYS=["c1","c2","c3","c6","c5"];
+const KEYS=["c1","c2","c7","c3","c6","c5"];
 function blank(){return {exi:[],loans:[],bank:0,income:0,budget:0,end:23,rlkr:0.05,rusd:15.42,exp:[],inc:[],up:[],closed:{},cl:[],pm:{}}}
 let S=blank(),PEND=[],PENDI=[],EQ=[],ready=false,saving=false,unsaved=false,timer=null,lastLoad=0,curMon=null,q="",tab="",hiddenAt=0,tt=null;
 const $=id=>document.getElementById(id);
@@ -1984,6 +2039,7 @@ function totals(){
     $("budp").textContent=Math.round(p)+"%";$("budf").style.width=Math.min(100,p)+"%";
     $("budm").textContent=p>=100?"Over budget by "+fmt(msp-bud):p>=80?"Close to your budget – "+fmt(bud-msp)+" left":"";
   }else box.style.display="none";
+  try{budRender()}catch(e){}
   try{trendRender(tm)}catch(e){}
   try{vpUi()}catch(e){}
   try{pmUi();cqCheck()}catch(e){}
@@ -2175,7 +2231,7 @@ $("eadd").onclick=()=>{
   if(!(num(a)>0)){toast("Enter an amount");return}
   const it={n,t:$("et").value.trim(),a,c:$("ec").value,d:todayISO(),id:uid()};
   S.exp.push(it);PEND.push(it);["en","et","ea"].forEach(k=>$(k).value="");$("ec").value="Bills";
-  render();totals();persist();$("en").focus();toast("Expense added");
+  render();totals();persist();$("en").focus();toast("Expense added"+budCheck(it.c));$("ebw").style.display="none";
 };
 $("fadd").onclick=()=>{
   const raw=num($("fa").value),rate=num($("fr").value),cur=$("fcur").value;
@@ -2183,7 +2239,7 @@ $("fadd").onclick=()=>{
   if(!(rate>0)){toast("Enter the rate");return}
   const it={n:$("fn").value.trim(),t:$("ft").value.trim(),a:Math.round(raw*rate*100)/100,c:$("fc").value,d:todayISO(),id:uid(),o:raw,cur,r:rate};
   S.exp.push(it);PEND.push(it);["fn","ft","fa"].forEach(k=>$(k).value="");$("fc").value="Bills";useRate();
-  render();totals();persist();$("fn").focus();toast("Expense-Foreign added");
+  render();totals();persist();$("fn").focus();toast("Expense-Foreign added"+budCheck(it.c));
 };
 function renderForeign(){
   const all=S.exp.filter(x=>x.cur).sort((p,q)=>String(q.d||"").localeCompare(String(p.d||""))),tm=tmk(),T={};
@@ -3409,7 +3465,7 @@ function smSave(it){
   const mv=foreign?Math.round(it.a*it.r*100)/100:it.a,id=uid();
   if(it.k==="in"){const e={n:it.n||"Income",a:mv,d:it.d||todayISO(),id};S.inc.push(e);PENDI.push(e)}
   else{const e={n:it.n,t:"Bank SMS",a:mv,c:it.c||"Other",d:it.d||todayISO(),id};if(foreign){e.o=it.a;e.cur=it.cur;e.r=it.r}S.exp.push(e);PEND.push(e)}
-  render();totals();persist();smDone(it,it.k==="in"?"Income added":"Expense added");
+  render();totals();persist();smDone(it,it.k==="in"?"Income added":"Expense added"+(it.k==="in"?"":budCheck(it.c||"Other")));
 }
 function smOpen(t){$("smv").hidden=false;document.body.style.overflow="hidden";$("smv").scrollTop=0;if(t)$("smt").value=t;smRender();if(t)smRead()}
 $("smv").addEventListener("click",e=>{if(e.target===$("smv"))$("smb").click()});
@@ -4081,7 +4137,7 @@ function thClose(){$("thub").hidden=true;document.body.style.overflow=""}
 $("thb").onclick=thClose;$("thub").addEventListener("keydown",ev=>{if(ev.key==="Escape"&&$("fpv").hidden&&$("cav").hidden&&$("trv").hidden&&$("mov").hidden&&$("itv").hidden&&$("flv").hidden)thClose()});
 dtRender();
 /* ---------- phone Back button / swipe: close the open page or sheet instead of leaving the app ---------- */
-const NAVO=[["hlp",()=>hlpClose()],["inb",()=>inbClose()],["lnv",()=>lnvClose()],["mv",()=>mvClose()],["ed",()=>closeEdit()],["tsh",()=>tpClose()],["dt",()=>closeDetail()],["cav",()=>caClose()],["fpv",()=>fpClose()],["trv",()=>trClose()],["mov",()=>moClose()],["smv",()=>smClose()],["qv",()=>setTab("")],["itv",()=>itClose()],["flv",()=>flClose()],["thub",()=>thClose()],["fsx",()=>fsClose()]];
+const NAVO=[["hlp",()=>hlpClose()],["bgv",()=>bgClose()],["inb",()=>inbClose()],["lnv",()=>lnvClose()],["mv",()=>mvClose()],["ed",()=>closeEdit()],["tsh",()=>tpClose()],["dt",()=>closeDetail()],["cav",()=>caClose()],["fpv",()=>fpClose()],["trv",()=>trClose()],["mov",()=>moClose()],["smv",()=>smClose()],["qv",()=>setTab("")],["itv",()=>itClose()],["flv",()=>flClose()],["thub",()=>thClose()],["fsx",()=>fsClose()]];
 let NAVD=0,NAVSKIP=0;
 function navOpenCount(){return NAVO.filter(o=>$(o[0])&&!$(o[0]).hidden).length}
 function navSync(){
@@ -4152,7 +4208,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="230",APP_DATE="3 Dec 2026";
+const APP_VER="231",APP_DATE="3 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
@@ -4529,6 +4585,101 @@ $("inbk").onclick=async()=>{
 };
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(inbCount,900)});
 setTimeout(inbCount,3500);
+
+/* ---- Budget: a limit per category, progress bars, daily allowance, forecast, warnings ---- */
+function budGet(){const p=S.pm=S.pm||{};if(!p.bud||typeof p.bud!=="object")p.bud={};return p.bud}
+function budSpent(k){const T={};S.exp.forEach(r=>{if(mkey(r.d)!==k)return;const c=catOf(r);T[c]=(T[c]||0)+num(r.a)});return T}
+function budDiff(a,b){return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5)}
+function budInfo(k){
+  const B=budGet(),sp=budSpent(k),ps=budSpent(prevKey(k)),co=!!(S.pm||{}).bco,had=Object.keys(ps).length>0,rows=[];
+  let L=0,X=0,free=0;
+  Object.keys(sp).forEach(c=>{if(!(num(B[c])>0))free+=sp[c]});
+  Object.keys(B).forEach(c=>{
+    const lim=num(B[c]);if(!(lim>0))return;
+    const carry=co&&had?Math.max(0,lim-(ps[c]||0)):0,eff=lim+carry,x=sp[c]||0;
+    rows.push({c,lim,carry,eff,sp:x,prev:ps[c]||0,hadPrev:had});L+=eff;X+=x;
+  });
+  rows.sort((a,b)=>b.sp/b.eff-a.sp/a.eff);
+  return {rows,L,X,free,hadPrev:had};
+}
+function budRender(){
+  const k=vkey()||tmk(),I=budInfo(k),sm=$("bgsum"),R=$("bgrows");
+  sm.textContent="";R.textContent="";
+  if(!I.rows.length){
+    $("s7").textContent="";sm.append(mk("p",{className:"mute",textContent:"No limits yet. Tap “Set category limits” to choose how much you want to spend on each category this month."}));
+    $("bgn").textContent="";return;
+  }
+  const pc=I.X/I.L*100;$("s7").textContent=Math.round(pc)+"% used";
+  const t=mk("div",{className:"bgt"});
+  t.append(mk("div",{className:"sm mute",textContent:"Budget · "+mlabel(k)}),mk("b",{textContent:fmt(I.X)+" of "+fmt(I.L)}),mk("div",{className:"sm",textContent:I.X<=I.L?fmt(I.L-I.X)+" left":"Over by "+fmt(I.X-I.L)}));
+  if(k===tmk()){
+    const st=pStart(k),en=pEnd(k),td=todayISO(),tot=Math.max(1,budDiff(st,en)+1),el=Math.min(tot,Math.max(1,budDiff(st,td)+1)),left=tot-el;
+    if(left>0){
+      const per=Math.max(0,I.L-I.X)/left,proj=I.X/el*tot;
+      t.append(mk("div",{className:"sm",textContent:I.X<I.L?"You can spend about "+fmt(per)+" a day for the next "+left+" days.":"No budget left for the next "+left+" days."}));
+      t.append(mk("div",{className:"sm",textContent:proj>I.L?"At this pace you will spend about "+fmt(proj)+" this month: "+fmt(proj-I.L)+" over.":"At this pace you will spend about "+fmt(proj)+": "+fmt(I.L-proj)+" under."}));
+    }else t.append(mk("div",{className:"sm",textContent:"Last day of the month."}));
+  }
+  sm.append(t);
+  I.rows.forEach(r=>{
+    const p=r.sp/r.eff*100,d=mk("div",{className:"bgr"+(p>=100?" over":p>=80?" warn":"")}),rt=mk("div",{className:"rt"});
+    rt.append(mk("span",{textContent:r.c}),mk("span",{textContent:fmt(r.sp)+" / "+fmt(r.eff)}));
+    const bar=mk("div",{className:"bar"}),f=mk("i");f.style.width=Math.min(100,p)+"%";bar.append(f);
+    const nt=[];
+    nt.push(r.sp<=r.eff?fmt(r.eff-r.sp)+" left":"Over by "+fmt(r.sp-r.eff));
+    if(r.carry>0)nt.push("includes "+fmt(r.carry)+" carried over");
+    if(r.hadPrev){const df=r.sp-r.prev;nt.push(df===0?"same as last month":(df>0?"▲ ":"▼ ")+fmt(Math.abs(df))+" vs last month")}
+    d.append(rt,bar,mk("div",{className:"nt",textContent:nt.join(" · ")}));R.append(d);
+  });
+  $("bgn").textContent=I.free>0?"Spent in categories without a limit: "+fmt(I.free):"";
+}
+/* message added to the toast after an expense is saved */
+function budCheck(cat){
+  try{
+    const B=budGet(),lim=num(B[cat]);if(!(lim>0))return"";
+    const k=tmk(),I=budInfo(k),r=I.rows.find(x=>x.c===cat);if(!r)return"";
+    const p=r.sp/r.eff*100;
+    if(p>=100)return" · "+cat+" is over budget by "+fmt(r.sp-r.eff);
+    if(p>=80)return" · "+cat+": only "+fmt(r.eff-r.sp)+" left ("+Math.round(p)+"% used)";
+  }catch(e){}
+  return"";
+}
+/* live line under the amount while adding an expense */
+function budPrev(){
+  const e=$("ebw"),c=$("ec").value,a=num($("ea").value);
+  try{
+    const B=budGet();if(!(num(B[c])>0)){e.style.display="none";return}
+    const I=budInfo(tmk()),r=I.rows.find(x=>x.c===c);if(!r){e.style.display="none";return}
+    const after=r.sp+(a>0?a:0),p=after/r.eff*100;
+    e.textContent=c+": "+fmt(r.sp)+" of "+fmt(r.eff)+" used"+(a>0?". After this: "+fmt(after)+" ("+Math.round(p)+"%)"+(p>100?" – over by "+fmt(after-r.eff):""):".");
+    e.style.color=p>100?"#dc2626":p>=80?"#d97706":"";e.style.display="";
+  }catch(x){e.style.display="none"}
+}
+["ea","ec","en"].forEach(id=>{$(id).addEventListener("input",budPrev);$(id).addEventListener("change",budPrev)});
+function bgOpen(){
+  const B=budGet(),F=$("bgf");F.textContent="";
+  CATS.forEach(c=>{
+    const r=mk("div",{className:"bgl"}),i=mk("input",{type:"number",step:"1",inputMode:"decimal",placeholder:"No limit",value:num(B[c])>0?B[c]:""});
+    i.dataset.c=c;r.append(mk("label",{textContent:c}),i);F.append(r);
+  });
+  $("bgco").checked=!!(S.pm||{}).bco;$("bgsm").textContent="";
+  $("bgv").hidden=false;document.body.style.overflow="hidden";$("bgv").scrollTop=0;
+}
+function bgClose(){$("bgv").hidden=true;document.body.style.overflow=""}
+$("bgset").onclick=bgOpen;$("bgb").onclick=bgClose;
+$("bgsg").onclick=()=>{
+  const ks=[];let k=prevKey(tmk());for(let n=0;n<3;n++){ks.push(k);k=prevKey(k)}
+  const T={};let used=0;
+  ks.forEach(x=>{const sp=budSpent(x);if(Object.keys(sp).length){used++;Object.keys(sp).forEach(c=>{T[c]=(T[c]||0)+sp[c]})}});
+  if(!used){$("bgsm").textContent="Not enough past spending yet to suggest limits.";return}
+  let n=0;document.querySelectorAll("#bgf input").forEach(i=>{const a=(T[i.dataset.c]||0)/used;if(a>0){i.value=Math.ceil(a/50)*50;n++}});
+  $("bgsm").textContent="Filled "+n+" categories from the average of your last "+used+" month"+(used===1?"":"s")+" (rounded up to 50). Change them if you like, then tap Save.";
+};
+$("bgsv").onclick=()=>{
+  const B={};document.querySelectorAll("#bgf input").forEach(i=>{const v=num(i.value);if(v>0)B[i.dataset.c]=v});
+  S.pm=S.pm||{};S.pm.bud=B;S.pm.bco=$("bgco").checked;
+  render();totals();persist();bgClose();toast("Budget saved");
+};
 </script>
 </body>
 </html>
