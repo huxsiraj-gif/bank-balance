@@ -1397,6 +1397,7 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 <li><b>New messages</b> show the sender, the time and the full text. A bank message also shows what the app understood, for example "Spent: MVR 12.50 · TEST SHOP".</li>
 <li><b>Approve as expense / income:</b> opens the Bank SMS review card. Check the name, amount, date and category, then tap <b>Add as expense</b>. The message is marked <b>Added</b>.</li>
 <li><b>Ignore:</b> for messages that are not transactions. <b>Skip</b> on the review card does the same. Use the <b>All messages</b> filter and <b>Back to new</b> to bring one back.</li>
+<li>The app suggests a category from the shop name and from what you chose for the same shop before. You can change it on the review card.</li>
 <li>The same SMS is never added twice.</li>
 </ul>
 </details>
@@ -3345,6 +3346,8 @@ function smDate(t){
 }
 function smCat(n){
   n=(n||"").toLowerCase();
+  /* learn from you: the category you used last time for the same shop wins */
+  try{if(n.length>2&&typeof S!=="undefined"&&S.exp)for(let i=S.exp.length-1;i>=0;i--){const e=S.exp[i],en=(e.n||"").toLowerCase();if(en&&(en===n||(en.length>3&&(n.includes(en)||en.includes(n))))){const c=catOf(e);if(CATS.includes(c)&&c!=="Other")return c}}}catch(e){}
   const R=[["Fuel",/fuel|petrol|diesel|\bmtcc\b|\bsto\b|\bshell\b/],["Transport",/taxi|ferry|speedboat|bus|airline|flight|airport|uber|grab|\bmal\b.*(ferry)|mtcc/],["Food",/cafe|café|restaurant|pizza|burger|coffee|food|kitchen|bakery|grill|hotdaka|shawarma|mart|super|\bsto\b|foodmart|fahi|dhonveli/],["Shop",/shop|store|mall|retail|amazon|aliexpress|daraz|lulu|market|fashion|pharm.*shop/],["Health",/pharmacy|hospital|clinic|medic|health|dental|\bigmh\b|\bada\b/],["Bills",/dhiraagu|ooredoo|stelco|\bmwsc\b|\bmwsc\b|bill|utility|insurance|netflix|spotify|subscription|apple\.com|google/],["Hotel",/hotel|resort|guesthouse|inn\b|booking\.com|agoda|airbnb|lodge/],["Withdrawal",/atm|cash withdraw|withdrawal/],["Transfer",/transfer|trf|sent to|ibft|fund/]];
   for(const [c,r] of R)if(r.test(n))return c;return "Other";
 }
@@ -4149,7 +4152,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="228",APP_DATE="1 Dec 2026";
+const APP_VER="229",APP_DATE="3 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
@@ -4486,7 +4489,7 @@ function inbRender(){
     c.append(h,mk("div",{className:"mb",textContent:m.t}));
     const it=smParse(m.t),a=mk("div",{className:"ma"});
     if(m.s==="new"){
-      if(it){c.append(mk("div",{className:"pv",textContent:(it.k==="in"?"Money in: ":"Spent: ")+it.cur+" "+fmt(it.a)+" · "+it.n}));
+      if(it){c.append(mk("div",{className:"pv",textContent:(it.k==="in"?"Money in: ":"Spent: ")+it.cur+" "+fmt(it.a)+" · "+it.n+(it.k==="in"?"":" · Category: "+it.c)}));
         const ok=mk("button",{textContent:it.k==="in"?"Approve as income":"Approve as expense"});ok.onclick=()=>inbReview(m);a.append(ok)}
       const ig=mk("button",{className:"ghost",textContent:"Ignore"});ig.onclick=()=>inbMark(m.id,"ignored");a.append(ig);
     }else{
