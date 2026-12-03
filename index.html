@@ -1435,6 +1435,7 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 <details class="hs"><summary>🎯 Budget (limit for each category)</summary>
 <ul>
 <li>Open the <b>Budget</b> card on the dashboard. Tap <b>Set category limits</b> and type how much you want to spend this month on each category. Leave a category empty for no limit. Tap <b>Save limits</b>.</li>
+<li>To change or remove one limit, tap that category on the Budget card, then <b>Save</b> or <b>Remove limit</b> (you can undo a removal).</li>
 <li>Each category shows a bar: green is fine, <b>orange from 80%</b>, <b>red when over</b>. Under each bar you see how much is left and whether you spent more or less than last month (▲ / ▼).</li>
 <li>At the top you see the total, how much you can spend <b>per day</b> for the rest of the month, and a <b>forecast</b>: where you will end up if you keep spending at the same pace.</li>
 <li><b>When you add an expense</b>, a line under the amount shows how much of that category's limit is used and what it will be after this expense. After saving you get a message if the category is near or over its limit.</li>
@@ -4208,7 +4209,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="231",APP_DATE="3 Dec 2026";
+const APP_VER="232",APP_DATE="3 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
@@ -4629,7 +4630,9 @@ function budRender(){
     nt.push(r.sp<=r.eff?fmt(r.eff-r.sp)+" left":"Over by "+fmt(r.sp-r.eff));
     if(r.carry>0)nt.push("includes "+fmt(r.carry)+" carried over");
     if(r.hadPrev){const df=r.sp-r.prev;nt.push(df===0?"same as last month":(df>0?"▲ ":"▼ ")+fmt(Math.abs(df))+" vs last month")}
-    d.append(rt,bar,mk("div",{className:"nt",textContent:nt.join(" · ")}));R.append(d);
+    d.append(rt,bar,mk("div",{className:"nt",textContent:nt.join(" · ")}),mk("div",{className:"nt",style:"color:var(--accent);font-weight:600",textContent:"Tap to edit or remove the limit"}));
+    d.style.cursor="pointer";d.onclick=ev=>{if(ev.target.closest(".bge"))return;const o=d.querySelector(".bge");if(o){o.remove();return}budEdit(d,r.c)};
+    R.append(d);
   });
   $("bgn").textContent=I.free>0?"Spent in categories without a limit: "+fmt(I.free):"";
 }
@@ -4656,6 +4659,14 @@ function budPrev(){
   }catch(x){e.style.display="none"}
 }
 ["ea","ec","en"].forEach(id=>{$(id).addEventListener("input",budPrev);$(id).addEventListener("change",budPrev)});
+function budEdit(d,c){
+  const B=budGet(),e=mk("div",{className:"bge"}),i=mk("input",{type:"number",step:"1",inputMode:"decimal",value:B[c]||"",placeholder:"Monthly limit",className:"w"});
+  const ok=mk("button",{type:"button",textContent:"Save"}),rm=mk("button",{type:"button",className:"ghost",textContent:"Remove limit"}),row=mk("div",{className:"w",style:"display:flex;gap:8px;margin-top:8px"});
+  ok.style.flex=rm.style.flex="1";
+  ok.onclick=()=>{const v=num(i.value);if(!(v>0)){toast("Enter a limit, or tap Remove limit");return}budGet()[c]=v;render();totals();persist();toast(c+" limit set to "+fmt(v))};
+  rm.onclick=()=>{const old=B[c];delete budGet()[c];render();totals();persist();toast(c+" limit removed",()=>{budGet()[c]=old;render();totals();persist()})};
+  row.append(ok,rm);e.append(i,row);d.append(e);i.focus();
+}
 function bgOpen(){
   const B=budGet(),F=$("bgf");F.textContent="";
   CATS.forEach(c=>{
