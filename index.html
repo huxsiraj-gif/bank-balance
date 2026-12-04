@@ -3958,7 +3958,6 @@ function dtRender(){
     b.onclick=()=>thOpen(t.id);D.append(b);
   });
   if(!live.length)D.append(mk("p",{className:"mute sm",textContent:TRIPS.length?"No current trips. Finished trips are in Settings → Trips → Archived.":"No trips yet. Create one in Settings → Trips."}));
-  if(live.length>1){const ab=mk("button",{className:"pg",textContent:"All trips together"});ab.style.textAlign="center";ab.onclick=()=>thOpen("all");D.append(ab)}
   PGP=PGP.filter(k=>{const id=k.split("|")[1];if(!PGN[k.split("|")[0]])return false;return id==="all"||TRIPS.some(t=>t.id===id)});
   if(PGP.length)D.append(mk("div",{className:"dtt",textContent:"Pinned",style:"margin-top:6px"}));
   PGP.forEach(k=>{
@@ -4258,7 +4257,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="246",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="247",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
