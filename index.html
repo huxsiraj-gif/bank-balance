@@ -1296,6 +1296,13 @@ body.localtrip .f>div:has(>#fpo){grid-column:1/-1}
   </div>
   <div id="fpst"></div>
   <div class="card">
+    <details id="smsbox"><summary><b>📩 Paste a bank SMS</b></summary>
+      <p class="mute sm">Copy the transaction SMS from your messages and paste it here. The amount, currency, shop and date are read into the form below. Check them, then save.</p>
+      <textarea id="smstx" rows="4" placeholder="Paste the bank SMS here" style="width:100%;box-sizing:border-box"></textarea>
+      <button id="smsgo" type="button" class="w">Read SMS into the form</button>
+    </details>
+  </div>
+  <div class="card">
     <h2 id="fph2">New card transaction</h2>
     <div class="f">
       <div><label for="fpd">Date</label><input id="fpd" type="date"></div>
@@ -1526,6 +1533,8 @@ body.localtrip .f>div:has(>#fpo){grid-column:1/-1}
 <li><b>Dashboard:</b> trips show at the top of the dashboard. A trip is pinned there until one day after it ends, then it moves to <b>Archived trips</b> in Settings (tap Open or Restore any time).</li>
 <li><b>Trip hub tiles:</b>
   <ul>
+  <li>📩 <b>Paste a bank SMS:</b> on the Card Transactions page (inside a trip), paste the bank's transaction SMS and tap <b>Read SMS into the form</b>. The amount, currency, shop and date are filled in for you; check them and tap Add. In a local (MVR) trip it fills the MVR amount. Nothing is saved until you tap Add.</li>
+  <li>↕️ <b>Trip order:</b> current and upcoming trips are listed by departure date, soonest first. Finished trips come after them.</li>
   <li>💳 <b>Card Transactions:</b> card payments abroad. Enter the foreign amount now, and the amount your bank deducted (MVR) later when it appears. The total deducted from bank is shown on top.</li>
   <li>💵 <b>Daily Expenses:</b> cash side. Add <b>Cash in</b>, <b>Spent</b>, or <b>Exchange</b> (for example USD to LKR with the rate). It shows your cash balance per currency.</li>
   <li>🧳 <b>Trip Summary:</b> total trip spending in MVR, spending by day and by category, and the trip budget.</li>
@@ -2538,7 +2547,7 @@ function scoped(list){const t=scopeTrip();return t?list.filter(r=>inTrip(t,r.d))
 function scopeBuild(id,cb){
   const e=$(id);if(!e)return;e.textContent="";
   const t=scopeTrip();
-  TRIPS.slice().sort((a,b)=>String(b.d1).localeCompare(String(a.d1))).forEach(x=>e.append(mk("option",{value:x.id,textContent:"🧳 "+tripName(x)})));
+  TRIPS.slice().sort(tripCmp).forEach(x=>e.append(mk("option",{value:x.id,textContent:"🧳 "+tripName(x)})));
   e.append(mk("option",{value:"all",textContent:"All trips / everything"}));
   e.value=t?t.id:"all";e.style.display=TRIPS.length?"":"none";
   e.onchange=()=>{const v=e.value;try{if(v==="all")localStorage.setItem("scope","all");else{localStorage.setItem("scope","");localStorage.setItem("tripact",v)}}catch(x){}tpRender();fpRender();caRender();trRender()};
@@ -2773,6 +2782,41 @@ function fpDel(r){
   FP=FP.filter(x=>x.id!==r.id);fpPush({k:"d",id:r.id});
   toast("Deleted "+(r.n||"transaction"),()=>{FP.push(r);fpPush({k:"s",r})});
 }
+function smsRead(tx){                                      // pull amount, currency, shop, date and card digits out of a bank SMS
+  const t=String(tx||"").replace(/\s+/g," ").trim();if(!t)return null;
+  const CU="MVR|MRF|USD|LKR|EUR|GBP|SGD|INR|AED|THB|MYR|AUD|CAD|JPY|CNY|SAR|QAR|IDR|LKR|Rs\\.?|\\$|€|£";
+  let m=t.match(new RegExp("\\b("+CU+")\\s*([0-9][0-9,]*(?:\\.[0-9]+)?)","i"))||t.match(new RegExp("([0-9][0-9,]*(?:\\.[0-9]+)?)\\s*("+CU+")\\b","i"));
+  if(!m)return null;
+  let cu,am;if(/^[0-9]/.test(m[1])){am=m[1];cu=m[2]}else{cu=m[1];am=m[2]}
+  cu=String(cu).toUpperCase().replace(/\.$/,"");cu=({"$":"USD","€":"EUR","£":"GBP","RS":"LKR","MRF":"MVR"})[cu]||cu;
+  if(cu==="LKR"&&/\bMVR\b/i.test(t)&&!/\bLKR\b|Rs/i.test(t))cu="MVR";
+  const amt=parseFloat(am.replace(/,/g,""));if(!(amt>0))return null;
+  let shop="";const sm=t.match(/\b(?:at|@|to|merchant:?)\s+([A-Za-z0-9][A-Za-z0-9 &.'*\-_\/]{1,40}?)(?=\s+(?:on|dated|date|with|ref|using|via|card|from|bal|avail|\d{1,2}[\/\-.])|[.,;]|$)/i);
+  if(sm)shop=sm[1].trim();
+  let d="";const MO={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+  const d1=t.match(/\b(\d{1,2})[\/\-. ]([A-Za-z]{3})[a-z]*[\/\-. ,]*(\d{2,4})\b/),d2=t.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/),d3=t.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+  const mk2=(y,mo,da)=>{y=+y;if(y<100)y+=2000;if(mo>=1&&mo<=12&&da>=1&&da<=31)return y+"-"+String(mo).padStart(2,"0")+"-"+String(da).padStart(2,"0");return""};
+  if(d3)d=mk2(d3[1],+d3[2],+d3[3]);else if(d1&&MO[d1[2].toLowerCase()])d=mk2(d1[3],MO[d1[2].toLowerCase()],+d1[1]);else if(d2)d=mk2(d2[3],+d2[2],+d2[1]);
+  const cm=t.match(/(?:card|a\/c|acc(?:ount)?)[^0-9]{0,14}[xX*]*(\d{4})\b/i);
+  return {cur:cu,amt:amt,shop:shop,date:d,card:cm?cm[1]:""};
+}
+$("smsgo").onclick=()=>{
+  const r=smsRead($("smstx").value);
+  if(!r){toast("Could not find an amount in that SMS – type it in below");return}
+  if(fpEditId)fpFormReset();
+  const LOC=LCUR==="MVR";
+  let skip=false;
+  if(LOC){if(r.cur==="MVR")$("fpo").value=r.amt.toFixed(2);else skip=true}
+  else if(r.cur!=="MVR"){$("fpo").value=r.amt.toFixed(2);$("fpc").value=r.cur}
+  else $("fpbm").value=r.amt.toFixed(2);
+  if(r.shop)$("fpname").value=r.shop;
+  if(r.date)$("fpd").value=r.date;
+  if(r.card)$("fpt").value="Card ending "+r.card;
+  fpCalc();$("smstx").value="";$("smsbox").open=false;
+  if(skip){toast("This SMS is in "+r.cur+" but this trip uses MVR only – amount not filled");return}
+  toast("Read "+r.cur+" "+fmt(r.amt)+(r.shop?" at "+r.shop:"")+" – check it and tap Add");
+  $("fpv").scrollTo({top:$("fph2").offsetTop-10,behavior:"smooth"});
+};
 function fpOpen(){
   $("fpv").hidden=false;document.body.style.overflow="hidden";$("fpv").scrollTop=0;
   if(!fpEditId)$("fpd").value=todayISO();fpRender();fpCalc();fxRender();cvMode();fxLoad(false);fpSync();
@@ -3085,7 +3129,7 @@ function tpRender(){
       row.onclick=()=>tpOpen(t);row.onkeydown=ev=>{if(ev.key==="Enter")tpOpen(t)};AL.append(row);
     });
   }
-  TRIPS.filter(t=>!tripArchived(t)).sort((a,b)=>String(b.d1||"").localeCompare(String(a.d1||""))).forEach(t=>{
+  TRIPS.filter(t=>!tripArchived(t)).sort(tripCmp).forEach(t=>{
     const row=mk("div",{className:"tpr"});row.tabIndex=0;row.setAttribute("role","button");
     row.append(mk("div",{className:"n",textContent:"🧳 "+tripName(t)}));
     const a=mk("div",{className:"act"}),ob=mk("button",{className:"ghost use",textContent:"Open ›"});ob.onclick=ev=>{ev.stopPropagation();thOpen(t.id)};a.append(ob);
@@ -3283,7 +3327,7 @@ function trRender(){
   }
   {
     const al=$("tralll");al.textContent="";$("trall").style.display=TRIPS.length>1?"":"none";
-    TRIPS.slice().sort((a,b)=>String(b.d1).localeCompare(String(a.d1))).forEach(t=>{
+    TRIPS.slice().sort(tripCmp).forEach(t=>{
       const X=trCalc(t),row=mk("div",{className:"tar"});
       row.append(mk("div",{className:"n",textContent:"🧳 "+tripName(t)+(at&&at.id===t.id?" ✓":"")}),mk("div",{className:"v",textContent:"MVR "+fmt(r2(X.total))}),
         mk("div",{className:"m",textContent:dlabel(t.d1)+" → "+dlabel(t.d2)+" · card "+fmt(r2(X.card))+" · cash "+fmt(r2(X.cash))+" · "+(t.d2<today?"finished":t.d1>today?"upcoming":"in progress")}));
@@ -3941,6 +3985,12 @@ $("flclr").onclick=()=>{const t=itTrip();if(!t)return;if(!FLSURE){FLSURE=true;$(
 
 /* ---------- pin a page (Card Transactions / Daily Expenses / Trip Summary) as a dashboard shortcut ---------- */
 const PGN={fp:["💳 Card Transactions",()=>fpOpen()],ca:["💵 Daily Expenses",()=>caOpen()],tr:["🧳 Trip Summary",()=>trOpen()],mo:["🎬 Movies",()=>moOpen()],it:["🗺️ Itinerary",()=>itOpen()],fl:["✈️ Flights",()=>flOpen()]};
+function tripCmp(a,b){                                   // current & upcoming trips first (soonest departure first), finished ones after (latest first)
+  const t=todayISO(),fa=String(a.d2||a.d1||"")<t,fb=String(b.d2||b.d1||"")<t;
+  if(fa!==fb)return fa?1:-1;
+  const c=String(a.d1||"").localeCompare(String(b.d1||""));
+  return fa?-c:c;
+}
 let PGP=lsGet("pgpins")||[];
 function pgKey(p){const t=scopeTrip();return p+"|"+(t?t.id:"all")}
 function pgPinned(p){return PGP.indexOf(pgKey(p))>=0}
@@ -3951,7 +4001,7 @@ function dtRender(){
   D.append(mk("div",{className:"dtt",textContent:"Trips"}));
   const today=todayISO();
   const live=TRIPS.filter(t=>!tripArchived(t));
-  live.filter(isPinned).sort((a,b)=>String(b.d1).localeCompare(String(a.d1))).forEach(t=>{
+  live.filter(isPinned).sort(tripCmp).forEach(t=>{
     const X=trCalc(t),b=mk("button",{className:"pg"});
     b.append(mk("b",{textContent:"🧳 "+tripName(t)}),(()=>{const sp=mk("span",{textContent:dlabel(t.d1)+" → "+dlabel(t.d2)});sp.append(document.createElement("br"),"MVR "+fmt(Math.round(X.total*100)/100)+" spent");return sp})(),
       mk("i",{textContent:t.d2<today?"Finished ›":t.d1>today?"Upcoming ›":"In progress ›"}));
@@ -4257,7 +4307,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="247",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="248",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
