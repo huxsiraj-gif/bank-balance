@@ -544,6 +544,7 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 .card>.grid>.stat[data-d="ab"]{--tc:var(--h1)}.card>.grid>.stat[data-d="ab"]::before{content:"🧮"}
 .card>.grid>.stat[data-d="rb"]{--tc:#4f8cff}.card>.grid>.stat[data-d="rb"]::before{content:"📈"}
 .card>.grid>.stat[data-d="upt"]{--tc:#f0a020}.card>.grid>.stat[data-d="upt"]::before{content:"⏳"}
+.card>.grid>.stat[data-d="tdy"]{--tc:#e5503f}.card>.grid>.stat[data-d="tdy"]::before{content:"📅"}.card>.grid>.stat[data-d="dav"]{--tc:#4f8cff}.card>.grid>.stat[data-d="dav"]::before{content:"📊"}
 .card>.grid>.stat[data-d="lnb"]{--tc:#a06ae8}.card>.grid>.stat[data-d="lnb"]::before{content:"🏦"}
 .stat[data-d]::after{top:12px;right:12px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:rgba(127,127,127,.14);font-size:16px;opacity:.8}
 .stat.big{position:relative;overflow:hidden;padding:20px 20px 18px!important;border-radius:26px!important;background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.28),transparent 48%),radial-gradient(circle at 5% 120%,rgba(45,212,191,.28),transparent 45%),linear-gradient(135deg,#075e5a 0%,#0a7f77 100%)!important}
@@ -985,6 +986,9 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 .pqn{font-size:12px;opacity:.75;margin-top:8px}
 
 .ur button.paid.pend{border-color:#d97706!important;color:#d97706!important}
+
+.dh{display:flex;justify-content:space-between;gap:8px;margin:14px 2px 4px;font-size:12.5px;font-weight:700;opacity:.75;letter-spacing:.2px}
+.dh span:last-child{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -1048,6 +1052,8 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
     <div class="stat" id="rbBox" data-d="rb"><small>Real Balance (+ expected income)</small><b id="rb">0.00</b></div>
     <div class="stat" data-d="upt"><small>Expense pending</small><b id="upt">0.00</b></div>
     <div class="stat" data-d="lnb"><small id="mlab">Loan balance</small><b id="lnbal">0.00</b></div>
+    <div class="stat" data-d="tdy"><small>Spent today</small><b id="tdy">0.00</b></div>
+    <div class="stat" data-d="dav"><small>Daily average</small><b id="dav">0.00</b></div>
   </div>
   <div class="bud" id="bud" style="display:none">
     <div class="bl"><span id="budt"></span><span id="budp"></span></div>
@@ -1394,6 +1400,9 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 <li><b>Real Balance (+ expected income):</b> Actual Balance plus income you are waiting for.</li>
 <li><b>Expense pending:</b> what is still to pay this month. Tap it to see the list.</li>
 <li><b>Loan balance:</b> what is left to pay on your active loans. Tap it for each loan.</li>
+<li><b>Spent today:</b> everything you spent today. Tap it to see today's expenses.</li>
+<li><b>Daily average:</b> what you spent this month divided by the days so far. Tap it to see the total for each day.</li>
+<li>In <b>History</b>, each day has a heading with the total spent that day.</li>
 <li><b>Spending this month:</b> the chart of this month's running total. Tap it to open spending by category.</li>
 <li>Tap any tile to see the entries behind the number.</li>
 </ul>
@@ -1925,6 +1934,12 @@ function showDetail(k){
     rows=[{n:"Actual Balance",v:fmt(ab)},{n:"Expected income",v:"+"+fmt(num(S.income)),k:"in"}];tot=["Real Balance",rb]}
   else if(k==="upt"){title="Expense pending";note=upl.length?"Still to pay. Recurring bills you already paid this month are not counted.":"Nothing pending.";
     rows=upl.map(r=>({n:(r.n||"(no name)")+(r.rep?" 🔁":""),m:r.rep?"Repeats monthly":"",v:fmt(num(r.a)),k:"out"}));tot=["Total pending",upt]}
+  else if(k==="tdy"){const td=todayISO(),l=S.exp.filter(r=>isoOf(r.d)===td);
+    title="Spent today";note=l.length?l.length+" expense(s) today, newest first.":"Nothing spent today.";rows=exRows(l);tot=["Total today",sum(l)]}
+  else if(k==="dav"){const cm=tmk(),l=S.exp.filter(r=>mkey(r.d)===cm),days={};l.forEach(r=>{const i=isoOf(r.d);days[i]=(days[i]||0)+num(r.a)});
+    const st=pStart(cm),el=Math.min(Math.max(1,budDiff(st,pEnd(cm))+1),Math.max(1,budDiff(st,todayISO())+1));
+    title="Daily average";note="Spent this month ("+fmt(sum(l))+") divided by the "+el+" day"+(el===1?"":"s")+" so far. Spent per day:";
+    rows=Object.keys(days).sort().reverse().map(i=>({n:dlabel(i),v:"−"+fmt(days[i]),k:"out"}));tot=["Average per day",sum(l)/el]}
   else if(k==="lnb"){const ls=(S.loans||[]).map((l,ix)=>({c:lnCalc(l),ix})).filter(x=>!x.c.bad&&x.c.state==="active");
     title="Loan balance";note=ls.length?"What is left to pay on your active loans.":"No active loans.";
     rows=ls.map(x=>({n:"Loan "+(x.ix+1),m:fmt(x.c.I)+" a month · "+x.c.left+" left",v:fmt(x.c.bal)}));tot=["Total left to pay",lnTotal()]}
@@ -1995,6 +2010,9 @@ function totals(){
   const msp=sum(S.exp.filter(r=>mkey(r.d)===tm));
   const set=(id,v,box)=>{$(id).textContent=fmt(v);$(id).dataset.v=v;if(box)$(box).classList.toggle("neg",v<0)};
   set("spent",spent);set("incd",num(S.bank)+incd);set("bal",bal,"balBox");set("ab",ab,"abBox");set("rb",rb,"rbBox");
+  try{const td=todayISO(),tdv=sum(S.exp.filter(r=>isoOf(r.d)===td));set("tdy",tdv);
+    const cm=tmk(),st=pStart(cm),en2=pEnd(cm),tot=Math.max(1,budDiff(st,en2)+1),el=Math.min(tot,Math.max(1,budDiff(st,td)+1));
+    set("dav",sum(S.exp.filter(r=>mkey(r.d)===cm))/el)}catch(e){set("tdy",0);set("dav",0)}
   set("upt",up);set("upt2",up);try{set("lnbal",lnTotal())}catch(e){set("lnbal",0)}set("s1",spent);set("s2",up);set("bb",bal);set("br",rb);
   const bud=num(S.budget),box=$("bud");
   if(bud>0){
@@ -2023,7 +2041,10 @@ function renderHist(){
   const list=sortedItems(S.exp,S.inc).filter(it=>matches(it.r,curMon,q,it.t==="e"));
   if(!list.length)box.append(mk("p",{className:"mute",textContent:(S.exp.length||S.inc.length)?"Nothing matches.":"No entries yet."}));
   const CIC={Bills:"🧾",Food:"🍽️",Shop:"🛍️",Hotel:"🏨",Transport:"🚕",Fuel:"⛽",Health:"💊",Withdrawal:"🏧",Transfer:"🔁",Foreign:"🌍",Other:"🧩"};
+  const dayT={};list.forEach(it=>{if(it.t==="e")dayT[it.iso]=(dayT[it.iso]||0)+num(it.r.a)});
+  let lastIso=null;
   list.forEach(it=>{
+    if(it.iso!==lastIso){lastIso=it.iso;const h=mk("div",{className:"dh"});h.append(mk("span",{textContent:it.iso?dlabel(it.iso):"No date"}),mk("span",{textContent:dayT[it.iso]>0?"Spent "+fmt(dayT[it.iso]):""}));box.append(h)}
     const r=it.r,inc=it.t==="i",cat=inc?"Income":catOf(r),d=mk("div",{className:"h hv2"});
     const av=mk("div",{className:"hav"+(inc?" in":""),textContent:inc?"💰":(CIC[cat]||"🧩")});av.setAttribute("aria-hidden","true");
     const l=mk("div",{className:"hn"}),meta=mk("small");
@@ -4179,7 +4200,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="235",APP_DATE="4 Dec 2026";
+const APP_VER="236",APP_DATE="4 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
