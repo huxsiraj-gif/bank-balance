@@ -1004,6 +1004,9 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
  #prt td,#prt th{border-bottom:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}
  #prt td.n,#prt th.n{text-align:right;white-space:nowrap}
 }
+
+body.localtrip #cvcard,body.localtrip #fprate,body.localtrip .cam,body.localtrip #carsrc,body.localtrip #cakex,body.localtrip #caexw,body.localtrip #cacurw,body.localtrip #fpcalc,body.localtrip .cab>div:first-child,body.localtrip .f>div:has(>#fpbm),body.localtrip .f>div:has(>#fpc){display:none!important}
+body.localtrip .f>div:has(>#fpo){grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -1516,7 +1519,8 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 <details class="hs"><summary>🧳 Managing a trip</summary>
 <ul>
 <li><b>Where you stay:</b> after typing the country, choose the <b>Atoll / region</b> and then the <b>Island / city</b> from the lists (they come from the app's database, for the Maldives, Sri Lanka, India, Thailand, Malaysia, Singapore and the UAE). Or type your own place in the Location box. Prayer times and weather use the place you chose. For Maldives islands the position is that of the atoll, so times can differ by about a minute.</li>
-<li><b>Trip inside the Maldives:</b> choose country <b>Maldives</b>. The currency becomes <b>MVR</b> and the USD box is hidden, because no money exchange is needed. Cash you take and cash you spend are all in MVR.</li>
+<li><b>Trip inside the Maldives (local trip):</b> choose country <b>Maldives</b>. The currency becomes <b>MVR</b> and everything is in MVR only. There is no USD, no money exchange and no currency converter. In Card Transactions you type just the amount in MVR, and in Daily Expenses you add cash in and cash spent in MVR.</li>
+<li><b>Trip to another country:</b> the trip uses US dollars and the local currency: cash in USD, exchanges with their rate, the currency converter, and card transactions with the bank deduction in MVR.</li>
 <li><b>Create a trip:</b> Settings → <b>Trips</b> → <b>Create trip</b>. Enter the country, dates and the cash you are taking (for example USD 2000). That cash becomes the trip's cash budget.</li>
 <li><b>Dashboard:</b> trips show at the top of the dashboard. A trip is pinned there until one day after it ends, then it moves to <b>Archived trips</b> in Settings (tap Open or Restore any time).</li>
 <li><b>Trip hub tiles:</b>
@@ -2521,7 +2525,7 @@ document.addEventListener("visibilitychange",()=>{
 let FP=lsGet("fp")||[],FPQ=lsGet("fpq")||[],fpMon="",fpFlushing=false,fpEditId=null;
 /* ---------- trip scope: Card Transactions and Daily Expenses show one trip (or all) ---------- */
 function tripName(t){return t?(t.c||"Trip")+" – "+dlabel(t.d1):""}
-function scopeTrip(){let v="";try{v=localStorage.getItem("scope")||""}catch(e){}if(v==="all")return null;const t=typeof activeTrip==="function"?activeTrip():null;if(t)LCUR=tripCur(t);return t}
+function scopeTrip(){let v="";try{v=localStorage.getItem("scope")||""}catch(e){}if(v==="all")return null;const t=typeof activeTrip==="function"?activeTrip():null;if(t){LCUR=tripCur(t);document.body.classList.toggle("localtrip",LCUR==="MVR")}return t}
 function tripWin(t){                       // entries made before departure (e.g. the dollars you exchange at home) belong to the upcoming trip; later ones to the last trip
   if(!t||!t.id)return {a:t&&t.d1||"",b:t&&t.d2||""};
   const L=TRIPS.slice().sort((x,y)=>String(x.d1).localeCompare(String(y.d1))),i=L.findIndex(x=>x.id===t.id);
@@ -2753,8 +2757,9 @@ function fpEdit(r){
 }
 function fpAdd(){
   const o=num($("fpo").value),b=num($("fpbm").value);
-  if(o<=0){toast("Enter the amount in the foreign currency");$("fpo").focus();return}
-  const v={d:$("fpd").value||todayISO(),n:$("fpname").value.trim(),cur:($("fpc").value||LCUR).trim().toUpperCase()||LCUR,o:Math.round(o*100)/100,b:b>0?Math.round(b*100)/100:0,bk:$("fpbk").value.trim(),t:$("fpt").value.trim(),c:$("fpcat").value};
+  const LOC=LCUR==="MVR";
+  if(o<=0){toast(LOC?"Enter the amount in MVR":"Enter the amount in the foreign currency");$("fpo").focus();return}
+  const v={d:$("fpd").value||todayISO(),n:$("fpname").value.trim(),cur:LOC?"MVR":($("fpc").value||LCUR).trim().toUpperCase()||LCUR,o:Math.round(o*100)/100,b:LOC?Math.round(o*100)/100:(b>0?Math.round(b*100)/100:0),bk:$("fpbk").value.trim(),t:$("fpt").value.trim(),c:$("fpcat").value};
   const cur=fpEditId?FP.find(x=>x.id===fpEditId):null;
   let r,msg;
   if(cur){Object.assign(cur,v);r=cur;msg="Card transaction updated"}
@@ -2831,7 +2836,9 @@ function caRateEff(lc,list){                       // local currency per 1 USD: 
 }
 function lcUI(){   // keeps labels/options in step with the trip's local currency
   scopeTrip();const c=LCUR,o=$("cacur"),cur=o.value;
-  if(o.dataset.lc!==c){o.textContent="";[c,"USD"].forEach(x=>o.append(mk("option",{value:x,textContent:x})));o.dataset.lc=c;o.value=(cur==="USD"?"USD":c)}
+  if(o.dataset.lc!==c){o.textContent="";(c==="MVR"?[c]:[c,"USD"]).forEach(x=>o.append(mk("option",{value:x,textContent:x})));o.dataset.lc=c;o.value=(cur==="USD"&&c!=="MVR"?"USD":c)}
+  const lo=document.querySelector('label[for="fpo"]');if(lo)lo.textContent=c==="MVR"?"Amount (MVR)":"Amount in foreign currency";
+  if(c==="MVR"&&typeof caKind!=="undefined"&&caKind==="ex"){try{caKind="out"}catch(e){}}
   const e=$("cbll");if(e)e.textContent=c;
   const l=document.querySelector('label[for="carate"]');if(l)l.textContent="Rate ("+c+" per 1 USD)";
   const r=document.querySelector('label[for="carecv"]');if(r)r.textContent=c+" received";
@@ -2944,7 +2951,7 @@ function caExCalc(src){
   else if(src==="amt"&&!(a>0))$("carecv").value="";
 }
 function caHint(){
-  const e=$("cahint");e.textContent="";
+  scopeTrip();const e=$("cahint");e.textContent="";
   const rest=scoped(CA).filter(z=>z.id!==caEditId),b=caBal(rest),a=num($("caamt").value);
   if(caKind==="ex"){
     const g=num($("carecv").value);
@@ -3221,7 +3228,7 @@ function trRender(){
   chip("Card (bank deducted)","MVR "+fmt(r2(T.card)),T.nCard+(T.nCard===1?" transaction":" transactions")+(T.nPend?" · "+T.nPend+" awaiting bank"+(T.pend>0?" (≈ MVR "+fmt(r2(T.pend))+" more)":""):""));
   chip("Cash spent","MVR "+fmt(r2(T.cash)),Object.keys(T.cashCur).sort().map(c=>c+" "+fmt(T.cashCur[c])).join(" · ")||"nothing yet");
   chip("Average per day","MVR "+fmt(r2(per)),T.start>todayISO()?"trip not started yet":T.nDays+(T.nDays===1?" day":" days")+" ("+dlabel(T.start)+" – "+dlabel(T.end)+")");
-  chip("Foreign card spend",Object.keys(T.cardCur).sort().map(c=>c+" "+fmt(T.cardCur[c])).join(" · ")||"–","before conversion");
+  if(tripCur(R.at)!=="MVR")chip("Foreign card spend",Object.keys(T.cardCur).sort().map(c=>c+" "+fmt(T.cardCur[c])).join(" · ")||"–","before conversion");
   const bd=$("trbud");bd.textContent="";
   if(at){
     const bg=R.b,spent=T.cash,left=bg-spent,pc=bg>0?Math.min(100,Math.max(0,spent/bg*100)):0,CT=CA.filter(r=>inTrip(at,r.d)),b2=caBal(CT,tripCur(at)),V2=caValue(CT,tripCur(at));
@@ -3233,7 +3240,7 @@ function trRender(){
       if(at.d2&&at.d2>=today&&left>0){const dl=trDiff(today<at.d1?at.d1:today,at.d2)+1;ex.push("about MVR "+fmt(r2(left/dl))+" per day for the remaining "+dl+" days")}
       bd.append(mk("span",{textContent:ex.join(" · ")}));
     }else bd.append(document.createTextNode("No opening cash set for this trip – edit it in Settings → Trips to set a cash budget."));
-    bd.append(mk("div",{textContent:"Cash left now ≈ MVR "+fmt(r2(hand))+" · card payments are not counted against the cash budget",style:"font-size:12px;opacity:.9;margin-top:4px"}));
+    if(tripCur(R.at)!=="MVR")bd.append(mk("div",{textContent:"Cash left now ≈ MVR "+fmt(r2(hand))+" · card payments are not counted against the cash budget",style:"font-size:12px;opacity:.9;margin-top:4px"}));
   }else{
     const bg=R.b;
     if(bg>0){
@@ -3253,7 +3260,7 @@ function trRender(){
     box2("Busiest day",dd?"MVR "+fmt(r2(dd[1])):"–",dd?dlabel(dd[0]):"");
     box2("Biggest spend",T.big?"MVR "+fmt(r2(T.big.v)):"–",T.big?T.big.n:"");
     if(at){const bg=R.b;box2("Cash left from budget",bg>0?"MVR "+fmt(r2(bg-T.cash)):"–",bg>0?"of MVR "+fmt(r2(bg))+" taken":"no opening cash")}
-    box2("Money exchanged",T.ex.n?"USD "+fmt(r2(T.ex.usd)):"–",T.ex.n?"→ "+tripCur(R.at)+" "+fmt(r2(T.ex.lkr))+" · avg "+fmt(r2(T.ex.lkr/T.ex.usd))+" per USD":"no exchanges");
+    if(tripCur(R.at)!=="MVR")box2("Money exchanged",T.ex.n?"USD "+fmt(r2(T.ex.usd)):"–",T.ex.n?"→ "+tripCur(R.at)+" "+fmt(r2(T.ex.lkr))+" · avg "+fmt(r2(T.ex.lkr/T.ex.usd))+" per USD":"no exchanges");
     const sp=$("trsplit");sp.textContent="";
     if(T.total>0){const cp=T.card/T.total*100,b=mk("div",{className:"sp"}),a1=mk("i"),a2=mk("i");a1.style.cssText="width:"+cp.toFixed(1)+"%;background:#4c7bd9";a2.style.cssText="width:"+(100-cp).toFixed(1)+"%;background:#f0a04b";b.append(a1,a2);
       sp.append(b,mk("span",{className:"mute sm",textContent:"Card "+Math.round(cp)+"% · Cash "+Math.round(100-cp)+"%"}))}
@@ -4250,7 +4257,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="244",APP_DATE="4 Dec 2026";
+const APP_VER="245",APP_DATE="4 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
