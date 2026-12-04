@@ -978,6 +978,11 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 .bgr.warn .bar i{background:#f59e0b}.bgr.over .bar i{background:#dc2626}
 .bgr.over .rt span:last-child{color:#dc2626;font-weight:700}
 .bgr .nt{font-size:12px;opacity:.75;margin-top:3px}
+
+.pq{grid-column:1/-1;margin-top:6px;padding:12px;border-radius:14px;background:rgba(127,127,127,.12)}
+.pqt{font-weight:600;font-size:14.5px}
+.pqb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pqb button{flex:1 1 auto;min-height:40px}
+.pqn{font-size:12px;opacity:.75;margin-top:8px}
 </style>
 </head>
 <body>
@@ -1105,7 +1110,7 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
     <button id="uadd" class="w">Add pending</button>
   </div>
   <div class="tot"><span>Total ahead</span><span id="upt2">0.00</span></div>
-  <p class="mute">Tap “Paid” to move an item into Expenses. 🔁 items come back every month.</p>
+  <p class="mute">Tap “Paid”, then choose whether to add it to Expenses. 🔁 items come back every month.</p>
 </div>
 
 <div class="card" id="c7">
@@ -1418,7 +1423,7 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 <details class="hs"><summary>⏳ Expenses ahead (bills you have to pay)</summary>
 <ul>
 <li>This is your list of regular payments, for example rent, school fees and loan installments. It is the <b>Expenses ahead</b> card on the dashboard, and its total is your <b>Expense pending</b>.</li>
-<li>Items <b>repeat every month</b> by default. When you tap <b>Paid</b>, the amount is added to your expenses and the row shows <b>✓ Paid</b> for this month. In the next month it becomes unpaid again.</li>
+<li>Items <b>repeat every month</b> by default. When you tap <b>Paid</b>, the app asks <b>Add to Expenses?</b>. Choose <b>Yes, add expense</b> to add it to your expenses, or <b>No, just mark paid</b> if it is already in History (your balance does not change). Either way the row shows <b>✓ Paid</b> for this month. In the next month it becomes unpaid again.</li>
 <li>Untick <b>Repeats monthly</b> when adding an item that is only for one time. A one-time item disappears once paid.</li>
 <li>Rows named <b>🏦 Loan 1, Loan 2…</b> come from your Loans. They are locked (🔒) and cannot be deleted unless you delete the loan.</li>
 </ul>
@@ -2081,9 +2086,15 @@ function renderUp(){
     let p;
     if(paid)p=mk("span",{className:"pd",textContent:"✓ Paid"});
     else{p=mk("button",{className:"paid",textContent:"Paid"});p.onclick=()=>{
-      const it={n:r.n,t:"",a:r.a,c:"Bills",d:todayISO(),id:uid()};S.exp.push(it);PEND.push(it);
-      if(r.rep)r.last=tm;else S.up.splice(i,1);
-      render();totals();persist();toast("Moved to Expenses")}}
+      const old=d.querySelector(".pq");if(old){old.remove();return}
+      const q=mk("div",{className:"pq"}),done=add=>{
+        if(add){const it={n:r.n,t:"",a:r.a,c:"Bills",d:todayISO(),id:uid()};S.exp.push(it);PEND.push(it)}
+        if(r.rep)r.last=tm;else S.up.splice(i,1);
+        render();totals();persist();toast(add?"Marked paid and added to Expenses":"Marked paid. Not added to Expenses")};
+      q.append(mk("div",{className:"pqt",textContent:"Add “"+(r.n||"this item")+"” ("+fmt(num(r.a))+") to Expenses?"}));
+      const row=mk("div",{className:"pqb"}),y=mk("button",{type:"button",textContent:"Yes, add expense"}),n=mk("button",{type:"button",className:"ghost",textContent:"No, just mark paid"}),c=mk("button",{type:"button",className:"ghost",textContent:"Cancel"});
+      y.onclick=()=>done(true);n.onclick=()=>done(false);c.onclick=()=>q.remove();
+      row.append(y,n,c);q.append(row,mk("div",{className:"pqn",textContent:"“Just mark paid” does not change your balance. Use it when the expense is already in History."}));d.append(q)}}
     let x;
     if(LK){x=mk("button",{className:"ghost",textContent:"🔒",title:"Linked to your loan. Delete the loan in Settings to remove it."});x.onclick=()=>toast("Linked to your loan. It goes away when the loan is deleted or paid off.")}
     else{x=mk("button",{className:"ghost",textContent:"✕",title:"Delete"});
@@ -4166,7 +4177,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="233",APP_DATE="3 Dec 2026";
+const APP_VER="234",APP_DATE="4 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
