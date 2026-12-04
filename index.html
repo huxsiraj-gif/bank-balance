@@ -1533,6 +1533,7 @@ body.localtrip .f>div:has(>#fpo){grid-column:1/-1}
 <li><b>Dashboard:</b> trips show at the top of the dashboard. A trip is pinned there until one day after it ends, then it moves to <b>Archived trips</b> in Settings (tap Open or Restore any time).</li>
 <li><b>Trip hub tiles:</b>
   <ul>
+  <li>🎨 <b>Phone bars:</b> the top status bar and the bottom navigation bar of your phone always stay teal. Changing the app colour no longer changes them. If the bottom bar still shows an old colour, close the app fully and open it twice (or reinstall it once).</li>
   <li>📩 <b>Paste a bank SMS:</b> on the Card Transactions page (inside a trip), paste the bank's transaction SMS and tap <b>Read SMS into the form</b>. The amount, currency, shop and date are filled in for you; check them and tap Add. In a local (MVR) trip it fills the MVR amount. Nothing is saved until you tap Add.</li>
   <li>↕️ <b>Trip order:</b> current and upcoming trips are listed by departure date, soonest first. Finished trips come after them.</li>
   <li>💳 <b>Card Transactions:</b> card payments abroad. Enter the foreign amount now, and the amount your bank deducted (MVR) later when it appears. The total deducted from bank is shown on top.</li>
@@ -4307,7 +4308,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="250",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="251",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
@@ -4317,7 +4318,6 @@ function thApply(t){
   const r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else delete r.dataset.theme;
   document.querySelectorAll("#thm button").forEach(b=>b.classList.toggle("on",b.dataset.th===(t||"auto")));
   const dark=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=(typeof ACC!=="undefined"&&ACC[lsGet("accent")])||"#0b8f86";
   thIcon(dark);
 }
 const SUN='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>';
@@ -4331,7 +4331,7 @@ const ACC={teal:"#0b8f86",blue:"#1d5fd1",purple:"#7c3aed",rose:"#e11d48",orange:
 function acApply(a){
   a=ACC[a]?a:"teal";const r=document.documentElement;if(a==="teal")delete r.dataset.accent;else r.dataset.accent=a;
   document.querySelectorAll("#acc button,#acpop button").forEach(b=>b.classList.toggle("on",b.dataset.ac===a));
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=ACC[a];
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#0b8f86";   // phone status bar / bottom bar stay one fixed colour whatever accent you pick
 }
 document.querySelectorAll("#acc button,#acpop button").forEach(b=>b.onclick=()=>{lsSet("accent",b.dataset.ac);acApply(b.dataset.ac);$("acpop").hidden=true;buzz(8)});
 $("actg").onclick=ev=>{ev.stopPropagation();const pp=$("acpop");if(!pp.hidden){pp.hidden=true;return}const r=$("actg").getBoundingClientRect();pp.style.top=(r.bottom+8)+"px";pp.hidden=false};
