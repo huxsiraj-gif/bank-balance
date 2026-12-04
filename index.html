@@ -1116,6 +1116,7 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 <div class="card" id="c1">
   <h2 class="tg" data-k="c1"><span><i>▾</i><em class="ti">🕘</em>History</span><span class="sum" id="s1"></span></h2>
   <div class="fl"><select id="mon" aria-label="Month"></select><input id="q" type="search" placeholder="Search…" aria-label="Search"></div>
+  <div class="fl" style="margin-top:8px"><select id="hcat" class="w" aria-label="Category"></select></div>
   <div id="exp"></div>
   <div class="tot"><span>Spent (shown)</span><span id="hs">0.00</span></div>
   <div class="tot in"><span>Income (shown)</span><span id="hi">0.00</span></div>
@@ -1147,8 +1148,10 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 <div class="card" id="c8">
   <h2 class="tg" data-k="c8"><span><i>▾</i><em class="ti">📆</em>Monthly summary</span><span class="sum" id="s8"></span></h2>
   <div id="msrows"></div>
-  <h3 style="margin:18px 0 6px;font-size:15px">Export</h3>
-  <select id="xsel" class="w" aria-label="Period to export"></select>
+  <h3 style="margin:18px 0 6px;font-size:15px">Where the money went</h3>
+  <select id="xsel" class="w" aria-label="Period"></select>
+  <div id="xcat"></div>
+  <h3 style="margin:18px 0 6px;font-size:15px">Export (uses the period above)</h3>
   <div style="display:flex;gap:8px;margin-top:8px"><button id="xcsv" type="button" style="flex:1">Excel file</button><button id="xpdf" type="button" class="ghost" style="flex:1">Save as PDF</button></div>
   <p class="mute sm" id="xnote">Excel file opens in Excel and Google Sheets. For PDF, choose “Save as PDF” in the print window.</p>
 </div>
@@ -1448,6 +1451,14 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 <li><b>Export:</b> choose a month or <b>All time</b> in the same card.</li>
 <li><b>Excel file</b> downloads a .csv file with every income and expense and the totals. It opens in Excel and Google Sheets.</li>
 <li><b>Save as PDF</b> opens the print window with a clean report. Choose <b>Save as PDF</b> as the printer.</li>
+</ul>
+</details>
+
+<details class="hs"><summary>🔎 Category filter, category report and shortcuts</summary>
+<ul>
+<li><b>History:</b> under the month and search boxes, pick a category to see only those entries. The totals at the bottom follow the filter.</li>
+<li><b>Where the money went:</b> in the Monthly summary card, pick a month or All time to see each category's amount and share of your spending.</li>
+<li><b>Home-screen shortcuts:</b> press and hold the app icon on your phone to see <b>Add expense</b>, <b>Add foreign expense</b> and <b>Add income</b>. They open the app directly on that form. (After an update you may need to reinstall the app once for the shortcuts to appear.)</li>
 </ul>
 </details>
 
@@ -2072,7 +2083,7 @@ function renderHist(){
   sel.append(new Option("All time","all"));keys.forEach(k=>{const sh=(k==="0000")?"No date":new Date(+k.split("-")[0],+k.split("-")[1]-1,1).toLocaleDateString(undefined,{month:"short",year:"numeric"});sel.append(new Option(sh,k))});sel.value=curMon;sel.title=mlabel(curMon);
   try{const vp=$("vper");if(vp){vp.textContent="";vp.append(new Option("All time","all"));keys.forEach(k=>vp.append(new Option(k==="0000"?"No date":mlabel(k)+(k===tmk()?" – current":""),k)));vp.value=curMon}}catch(e){}
   const box=$("exp");box.textContent="";
-  const list=sortedItems(S.exp,S.inc).filter(it=>matches(it.r,curMon,q,it.t==="e"));
+  const list=sortedItems(S.exp,S.inc).filter(it=>matches(it.r,curMon,q,it.t==="e")&&catOk(it.r,it.t==="e"));
   if(!list.length)box.append(mk("p",{className:"mute",textContent:(S.exp.length||S.inc.length)?"Nothing matches.":"No entries yet."}));
   const CIC={Bills:"🧾",Food:"🍽️",Shop:"🛍️",Hotel:"🏨",Transport:"🚕",Fuel:"⛽",Health:"💊",Withdrawal:"🏧",Transfer:"🔁",Foreign:"🌍",Other:"🧩"};
   const dayT={};list.forEach(it=>{if(it.t==="e")dayT[it.iso]=(dayT[it.iso]||0)+num(it.r.a)});
@@ -2090,8 +2101,8 @@ function renderHist(){
     d.classList.add("tap");d.tabIndex=0;d.setAttribute("role","button");d.onclick=()=>openEdit(it.t,r);d.onkeydown=ev=>{if(ev.key==="Enter")openEdit(it.t,r)};
     box.append(d);
   });
-  $("hs").textContent=fmt(sum(S.exp.filter(r=>matches(r,curMon,q,true))));
-  $("hi").textContent=fmt(sum(S.inc.filter(r=>matches(r,curMon,q,false))));
+  $("hs").textContent=fmt(sum(S.exp.filter(r=>matches(r,curMon,q,true)&&catOk(r,true))));
+  $("hi").textContent=fmt(sum(S.inc.filter(r=>matches(r,curMon,q,false)&&catOk(r,false))));
 }
 function renderMini(){
   const tm=(curMon&&curMon!=="all")?curMon:tmk(),all=curMon==="all",rows=all?S.exp.slice():S.exp.filter(r=>mkey(r.d)===tm),tot=sum(rows),box=$("mini");
@@ -4234,7 +4245,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="240",APP_DATE="4 Dec 2026";
+const APP_VER="241",APP_DATE="4 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
@@ -4303,6 +4314,9 @@ m.querySelectorAll("button").forEach(b=>b.onclick=()=>{shut();setTab(b.dataset.t
 document.addEventListener("click",e=>{if(!m.hidden&&!m.contains(e.target)&&e.target!==f)shut()});
 const vis=()=>{const open=[...document.querySelectorAll("[role=dialog]:not([hidden]):not(#acpop)")].some(e=>e.getClientRects().length>0)||document.querySelector(".card.fs")||document.body.classList.contains("locked");const d=open?"none":"flex";if(f.style.display!==d)f.style.display=d;if(open)shut()};
 new MutationObserver(vis).observe(document.body,{attributes:true,subtree:true,attributeFilter:["hidden","class"]});vis()})();
+
+/* open straight to a form from the home-screen shortcut (long-press the app icon) */
+(function(){try{const a=new URLSearchParams(location.search).get("add");if(!/^[efi]$/.test(a||""))return;let n=0;const t=setInterval(()=>{n++;if(typeof ready!=="undefined"&&ready&&!document.body.classList.contains("locked")){clearInterval(t);setTimeout(()=>{try{setTab(a)}catch(e){}},400)}else if(n>80)clearInterval(t)},250);history.replaceState(null,"",location.pathname)}catch(e){}})();
 
 /* ---------- Real Balance alert ---------- */
 let ALST="";
@@ -4572,7 +4586,24 @@ function msRender(){
   d.append(t,mk("div",{className:"d",textContent:"Income "+fmt(TI)+" · Spent "+fmt(TS)+(TI>0?" · Saved "+Math.round(sv/TI*100)+"%":"")}));
   R.append(d);
   if(sel.options.length!==ks.length+1){sel.textContent="";sel.append(new Option("All time","all"));ks.forEach(k=>sel.append(new Option(mlabel(k),k)));sel.value=cur&&[...sel.options].some(o=>o.value===cur)?cur:(ks.includes(tmk())?tmk():"all")}
+  xRender();
 }
+function xRender(){
+  const per=$("xsel").value||"all",L=S.exp.filter(r=>per==="all"||mkey(r.d)===per),ct=catTotals(L).filter(c=>c[1]>0),tot=sum(L),B=$("xcat");
+  B.textContent="";
+  if(!ct.length){B.append(mk("p",{className:"mute",textContent:"No spending in this period."}));return}
+  ct.forEach(c=>{
+    const pc=tot>0?c[1]/tot*100:0,d=mk("div",{className:"bgr"}),rt=mk("div",{className:"rt"});
+    rt.append(mk("span",{textContent:c[0]}),mk("span",{textContent:fmt(c[1])+" · "+Math.round(pc)+"%"}));
+    const bar=mk("div",{className:"bar"}),f=mk("i");f.style.width=pc+"%";f.style.background="var(--accent)";bar.append(f);d.append(rt,bar);B.append(d);
+  });
+  B.append(mk("div",{className:"msr sumr"}).appendChild(mk("div",{className:"t"})).parentNode);
+  const t=B.lastChild.firstChild;t.append(mk("span",{textContent:"Total spent"}),mk("span",{textContent:fmt(tot)}));
+}
+$("xsel").onchange=xRender;
+var HC="all";
+function catOk(r,isExp){return HC==="all"||(isExp?catOf(r)===HC:HC==="Income")}
+(function(){const h=$("hcat");h.append(new Option("All categories","all"));CATS.forEach(c=>h.append(new Option(c,c)));h.append(new Option("Income only","Income"));h.onchange=()=>{HC=h.value;renderHist()}})();
 function xData(){
   const per=$("xsel").value,inP=r=>per==="all"||mkey(r.d)===per;
   const rows=[];
