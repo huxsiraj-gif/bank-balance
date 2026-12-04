@@ -1150,14 +1150,6 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
   <h2 class="tg" data-k="c3"><span><i>▾</i><em class="ti">⚙️</em>Settings</span><span class="sum" id="s3"></span></h2>
   <div class="sset first"><h3><span class="ico">💰</span>Income</h3>
     <div class="grid"><div class="full"><label for="bank">Money in bank now</label><input id="bank" type="number" step="0.01" inputmode="decimal"><p class="hint">Income already in your account.</p></div></div>
-    <button id="cwo" class="ghost w" type="button" style="margin-top:8px">✔ Check balance with bank</button>
-    <div id="cwp" hidden style="margin-top:10px;padding:12px;border-radius:14px;background:rgba(127,127,127,.1)">
-      <label for="cwi">Balance your bank shows now</label>
-      <input id="cwi" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 9604.71">
-      <p class="sm" id="cwr" style="margin-top:8px"></p>
-      <div style="display:flex;gap:8px;margin-top:8px"><button id="cwm" type="button" hidden style="flex:1">Make app match bank</button><button id="cwx" class="ghost" type="button" style="flex:1">Close</button></div>
-      <p class="mute sm" id="cwl" style="margin-top:8px"></p>
-    </div>
     <div id="exw"><div class="exh"><b>Waiting to receive</b><span id="ext"></span></div>
       <div id="exl"></div>
       <div class="exa"><input id="exn" type="text" placeholder="Name (e.g. Salary)" autocomplete="off"><input id="exm" type="number" step="0.01" inputmode="decimal" placeholder="Amount"><button id="exb" type="button">＋ Add</button></div>
@@ -1408,7 +1400,6 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 <li><b>Real Balance (+ expected income):</b> Actual Balance plus income you are waiting for.</li>
 <li><b>Expense pending:</b> what is still to pay this month. Tap it to see the list.</li>
 <li><b>Loan balance:</b> what is left to pay on your active loans. Tap it for each loan.</li>
-<li><b>Check balance with bank:</b> Settings → Income → <b>Check balance with bank</b>. Type the balance your bank shows. The app tells you if it matches or by how much it is different. If you tap <b>Make app match bank</b>, the app changes “Money in bank now” by that difference, so Balance equals your bank. You can undo it.</li>
 <li><b>Spent today:</b> everything you spent today. Tap it to see today's expenses.</li>
 <li><b>Daily average:</b> what you spent this month divided by the days so far. Tap it to see the total for each day.</li>
 <li>In <b>History</b>, each day has a heading with the total spent that day.</li>
@@ -4209,7 +4200,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="237",APP_DATE="4 Dec 2026";
+const APP_VER="238",APP_DATE="4 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
@@ -4525,28 +4516,6 @@ $("hlpq").oninput=e=>{
   const ds=[...document.querySelectorAll("#hlpbody .hs")];
   document.querySelectorAll("#hlpg button").forEach((b,i)=>{const m=!q||ds[i].textContent.toLowerCase().indexOf(q)>=0;b.style.display=m?"":"none";if(m)n++});
   $("hlpn").style.display=n?"none":"";
-};
-
-/* ---- Check the app balance against the real bank balance ---- */
-function cwBal(){return Math.round((num(S.bank)+sum(S.inc)-sum(S.exp))*100)/100}
-function cwCalc(){
-  const r=$("cwr"),m=$("cwm"),v=$("cwi").value;m.hidden=true;
-  if(v===""||!isFinite(+v)){r.textContent="";return}
-  const app=cwBal(),bk=Math.round(+v*100)/100,df=Math.round((bk-app)*100)/100;
-  if(Math.abs(df)<0.005){r.textContent="✓ Matches. The app balance is "+fmt(app)+", the same as your bank.";r.style.color="#16a34a";return}
-  r.style.color="";
-  r.textContent="App shows "+fmt(app)+". Bank shows "+fmt(bk)+". The app is "+fmt(Math.abs(df))+(df<0?" higher":" lower")+" than the bank. "+(df<0?"An expense or bank charge may be missing from the app.":"An income entry may be missing, or an expense was added twice.")+" Check History, or tap the button to match the bank.";
-  m.hidden=false;
-}
-$("cwo").onclick=()=>{const p=$("cwp");p.hidden=!p.hidden;if(!p.hidden){$("cwi").focus();const c=(S.pm||{}).chk;$("cwl").textContent=c?"Last matched with bank: "+dlabel(c):"";cwCalc()}};
-$("cwx").onclick=()=>{$("cwp").hidden=true};
-$("cwi").oninput=cwCalc;
-$("cwm").onclick=()=>{
-  const v=Math.round(+$("cwi").value*100)/100;if(!isFinite(v)||$("cwi").value==="")return;
-  const old=S.bank,df=Math.round((v-cwBal())*100)/100;
-  S.bank=String(Math.round((num(S.bank)+df)*100)/100);S.pm=S.pm||{};const oc=S.pm.chk;S.pm.chk=todayISO();
-  $("bank").value=S.bank;totals();persist();cwCalc();$("cwl").textContent="Last matched with bank: "+dlabel(S.pm.chk);
-  toast("Balance now matches the bank ("+fmt(v)+")",()=>{S.bank=old;S.pm.chk=oc;$("bank").value=S.bank;totals();persist();cwCalc()});
 };
 
 /* ---- Budget: a limit per category, progress bars, daily allowance, forecast, warnings ---- */
