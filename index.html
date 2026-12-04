@@ -1515,7 +1515,8 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 
 <details class="hs"><summary>🧳 Managing a trip</summary>
 <ul>
-<li><b>Trip inside the Maldives:</b> choose country <b>Maldives</b>. The currency becomes <b>MVR</b> and the USD box is hidden, because no money exchange is needed. In <b>Location</b> start typing an island (Malé, Hulhumalé, Maafushi, Muli, Hithadhoo, Fuvahmulah and more) or type your own, for example “M.Muli”. Prayer times are found from the island; for islands that are not in the list the app may not find them. Cash you take and cash you spend are all in MVR.</li>
+<li><b>Where you stay:</b> after typing the country, choose the <b>Atoll / region</b> and then the <b>Island / city</b> from the lists (they come from the app's database, for the Maldives, Sri Lanka, India, Thailand, Malaysia, Singapore and the UAE). Or type your own place in the Location box. Prayer times and weather use the place you chose. For Maldives islands the position is that of the atoll, so times can differ by about a minute.</li>
+<li><b>Trip inside the Maldives:</b> choose country <b>Maldives</b>. The currency becomes <b>MVR</b> and the USD box is hidden, because no money exchange is needed. Cash you take and cash you spend are all in MVR.</li>
 <li><b>Create a trip:</b> Settings → <b>Trips</b> → <b>Create trip</b>. Enter the country, dates and the cash you are taking (for example USD 2000). That cash becomes the trip's cash budget.</li>
 <li><b>Dashboard:</b> trips show at the top of the dashboard. A trip is pinned there until one day after it ends, then it moves to <b>Archived trips</b> in Settings (tap Open or Restore any time).</li>
 <li><b>Trip hub tiles:</b>
@@ -1674,7 +1675,8 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 <div id="tsh" hidden><div class="dtbox" role="dialog" aria-modal="true" aria-labelledby="tpt"><div class="dth"><b id="tpt">Create trip</b><button class="ghost" id="tpx" aria-label="Close">✕</button></div>
 <div class="f">
   <div class="w"><label for="tpc">Country</label><input id="tpc" placeholder="e.g. Sri Lanka" autocomplete="off" list="tpcl"><datalist id="tpcl"><option>Sri Lanka</option><option>India</option><option>Thailand</option><option>Malaysia</option><option>Singapore</option><option>United Arab Emirates</option></datalist></div>
-  <div class="w"><label for="tpcity">📍 Location (city or place you will stay)</label><input id="tpcity" placeholder="e.g. Cochin" autocomplete="off" list="tpcityl"><datalist id="tpcityl"></datalist><small class="mute">Used for prayer times, movies and news.</small></div>
+  <div class="w" id="plbox" style="display:none;grid-template-columns:1fr 1fr;gap:12px"><div><label for="tpreg">Atoll / region</label><select id="tpreg"></select></div><div><label for="tppl">Island / city</label><select id="tppl"></select></div></div>
+  <div class="w"><label for="tpcity">📍 Location (choose above, or type your own)</label><input id="tpcity" placeholder="e.g. Cochin" autocomplete="off" list="tpcityl"><datalist id="tpcityl"></datalist><small class="mute">Used for prayer times, movies and news.</small></div>
   <div><label for="tpcu">Local currency</label><select id="tpcu"></select></div>
   <div><label for="tpd1">Departure date</label><input id="tpd1" type="date"></div>
   <div><label for="tpd2">Arrival date (back home)</label><input id="tpd2" type="date"></div>
@@ -3106,10 +3108,10 @@ async function tripsLoad(){
   }
 }
 function tpPush(op){TPQ.push(op);lsSet("tpq",TPQ);lsSet("trips",TRIPS);tpRender();tpFlush().catch(e=>{$("tpnote").textContent="Saved on this phone, will sync later ("+String(e.message||e).slice(0,80)+")"})}
-function tpOpen(t){
+function tpOpen(t){try{setTimeout(plRefresh,0)}catch(e){}
   tpEdit=t||null;tpSure=false;
   $("tpt").textContent=t?"Edit trip":"Create trip";
-  $("tpc").value=t?t.c:"";$("tpcity").value=t&&t.cash&&t.cash._city||"";delete $("tpcity").dataset.u;$("tpd1").value=t?t.d1||"":"";$("tpd2").value=t?t.d2||"":"";
+  $("tpc").value=t?t.c:"";$("tpcity").value=t&&t.cash&&t.cash._city||"";delete $("tpcity").dataset.u;try{const xy=t&&t.cash&&t.cash._xy;if(xy)$("tpcity").dataset.xy=JSON.stringify(xy);else delete $("tpcity").dataset.xy}catch(e){}$("tpd1").value=t?t.d1||"":"";$("tpd2").value=t?t.d2||"":"";
   const c=(t&&t.cash)||{},lc=t?tripCur(t):"LKR";tpCurSet(lc);$("tpu").value=c.USD?c.USD.a:"";$("tpl").value=c[lc]?c[lc].a:"";
   const b=$("tpdel");b.style.display=t?"":"none";b.textContent="Delete trip";b.classList.remove("sure");b.classList.remove("locked");if(t)tpDelNote();
   tpBud();tpCitySugg();$("tsh").hidden=false;
@@ -3128,8 +3130,8 @@ function tpSave(){
   if(!d2){toast("Enter the arrival date");$("tpd2").focus();return}
   if(d2<d1){toast("Arrival date must be after the departure date");$("tpd2").focus();return}
   const lc=$("tpcu").value,prev=tpEdit&&tpEdit.cash||{},cash={_c:lc},amts={USD:num($("tpu").value)};amts[lc]=num($("tpl").value);
-  cash._city=$("tpcity").value.trim();if(prev._it)cash._it=prev._it;if(prev._fl)cash._fl=prev._fl;if(prev._fld)cash._fld=prev._fld;if(prev._arc!==undefined)cash._arc=prev._arc;
-  Object.keys(prev).forEach(k=>{if(k!=="_c"&&k!=="_city"&&k!=="_it"&&k!=="_fl"&&k!=="_fld"&&k!=="_arc"&&k!=="USD"&&k!==lc&&prev[k]&&prev[k].id){CA=CA.filter(x=>x.id!==prev[k].id);caPush({k:"d",id:prev[k].id})}});
+  cash._city=$("tpcity").value.trim();try{const xy=$("tpcity").dataset.xy;if(xy)cash._xy=JSON.parse(xy)}catch(e){}if(prev._it)cash._it=prev._it;if(prev._fl)cash._fl=prev._fl;if(prev._fld)cash._fld=prev._fld;if(prev._arc!==undefined)cash._arc=prev._arc;
+  Object.keys(prev).forEach(k=>{if(k!=="_c"&&k!=="_city"&&k!=="_xy"&&k!=="_it"&&k!=="_fl"&&k!=="_fld"&&k!=="_arc"&&k!=="USD"&&k!==lc&&prev[k]&&prev[k].id){CA=CA.filter(x=>x.id!==prev[k].id);caPush({k:"d",id:prev[k].id})}});
   ["USD",lc].forEach(cur=>{
     const a=Math.round(amts[cur]*100)/100,pid=prev[cur]&&prev[cur].id,ex=pid?CA.find(x=>x.id===pid):null;
     if(a>0){
@@ -4033,6 +4035,7 @@ async function ptMonth(t,ym){
     const base="https://api.aladhan.com/v1/",mn=parseInt(mo,10),cl0=String(city).trim().toLowerCase().replace(/^[a-z]{1,3}\.\s*/,""),
       get=async u=>{const r=await fetch(u,{signal:ac.signal}),j=await r.json();if(!j||j.code!==200||!Array.isArray(j.data))throw new Error("no data");return j},
       tries=[()=>get(base+"calendarByCity/"+y+"/"+mn+"?city="+encodeURIComponent(city)+"&country="+encodeURIComponent(t.c)+"&method="+m)];
+    {const xy=t.cash&&t.cash._xy;if(Array.isArray(xy)&&xy.length>=2)tries.unshift(()=>get(base+"calendar/"+y+"/"+mn+"?latitude="+xy[0]+"&longitude="+xy[1]+"&method="+m+(xy[2]?"&timezonestring="+encodeURIComponent(xy[2]):"")))}
     if(PTALT[cl0])tries.push(()=>get(base+"calendarByCity/"+y+"/"+mn+"?city="+encodeURIComponent(PTALT[cl0])+"&country="+encodeURIComponent(t.c)+"&method="+m));
     if(PTXY[cl0]){const c=PTXY[cl0];tries.push(()=>get(base+"calendar/"+y+"/"+mn+"?latitude="+c[0]+"&longitude="+c[1]+"&method="+m+"&timezonestring="+encodeURIComponent(c[2])))}
     let j=null,err=null;
@@ -4121,7 +4124,7 @@ async function wxLoad(t,force){
   if(!force&&c&&Date.now()-c.f<30*60000)return;
   if(WXBUSY)return;WXBUSY=true;
   try{
-    const g=await wxGeo(city,t.c);
+    const g=(t.cash&&Array.isArray(t.cash._xy))?{la:t.cash._xy[0],lo:t.cash._xy[1]}:await wxGeo(city,t.c);
     const u="https://api.open-meteo.com/v1/forecast?latitude="+g.la+"&longitude="+g.lo+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=16";
     const r=await fetch(u),j=await r.json();if(!j||!j.current||!j.daily)throw new Error("no data");
     WXC[key]={f:Date.now(),g:g,cur:j.current,d:j.daily};lsSet("wx",WXC);wxRender(t,city,WXC[key]);
@@ -4247,7 +4250,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="243",APP_DATE="4 Dec 2026";
+const APP_VER="244",APP_DATE="4 Dec 2026";
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
@@ -4637,6 +4640,47 @@ $("xpdf").onclick=()=>{
   const done=()=>{el.textContent="";window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);
   setTimeout(()=>window.print(),150);
 };
+
+/* ---------- places directory (atolls/regions and islands/cities from the database) ---------- */
+var PL={},PLT=0;
+async function plGet(country){
+  const k=String(country||"").trim().toLowerCase();if(!k)return null;
+  if(PL[k])return PL[k];
+  try{const c=lsGet("pl|"+k);if(c&&c.t&&Date.now()-c.t<30*864e5&&Array.isArray(c.d)&&c.d.length){PL[k]=c.d;return c.d}}catch(e){}
+  const d=await rpc("places_list",{p_country:String(country).trim()});
+  if(Array.isArray(d)&&d.length){PL[k]=d;try{lsSet("pl|"+k,{t:Date.now(),d:d})}catch(e){}return d}
+  return null;
+}
+function plLabel(x,country){return String(country).trim().toLowerCase()==="maldives"&&x.k&&x.k!=="Malé"?x.k+"."+x.n:x.n}
+function plRefresh(){
+  clearTimeout(PLT);
+  PLT=setTimeout(async()=>{
+    const box=$("plbox"),c=$("tpc").value.trim();let d=null;
+    try{d=c?await plGet(c):null}catch(e){}
+    if(c!==$("tpc").value.trim())return;
+    if(!d){box.style.display="none";return}
+    box.style.display="grid";box._d=d;
+    const rs=$("tpreg"),ps=$("tppl");rs.textContent="";rs.append(new Option("Choose…",""));
+    [...new Set(d.map(x=>x.r))].forEach(r=>rs.append(new Option(r,r)));
+    ps.textContent="";ps.append(new Option("Choose atoll / region first",""));
+    const cur=$("tpcity").value.trim(),m=d.find(x=>plLabel(x,c)===cur||x.n===cur);
+    if(m){rs.value=m.r;plFill(m.r);ps.value=String(d.indexOf(m))}
+  },350);
+}
+function plFill(r){
+  const d=$("plbox")._d||[],ps=$("tppl");ps.textContent="";
+  if(!r){ps.append(new Option("Choose atoll / region first",""));return}
+  ps.append(new Option("Choose…",""));
+  d.forEach((x,i)=>{if(x.r===r)ps.append(new Option(x.n,String(i)))});
+}
+$("tpreg").addEventListener("change",()=>plFill($("tpreg").value));
+$("tppl").addEventListener("change",()=>{
+  const d=$("plbox")._d||[],x=d[+$("tppl").value];if(!x)return;
+  const ci=$("tpcity");ci.value=plLabel(x,$("tpc").value);ci.dataset.u="1";
+  if(x.la!=null&&x.lo!=null)ci.dataset.xy=JSON.stringify([x.la,x.lo,x.z||""]);else delete ci.dataset.xy;
+});
+$("tpcity").addEventListener("input",()=>{delete $("tpcity").dataset.xy;$("tpcity").dataset.u="1"});
+$("tpc").addEventListener("input",plRefresh);$("tpc").addEventListener("change",plRefresh);
 
 /* ---- Budget: a limit per category, progress bars, daily allowance, forecast, warnings ---- */
 function budGet(){const p=S.pm=S.pm||{};if(!p.bud||typeof p.bud!=="object")p.bud={};return p.bud}
