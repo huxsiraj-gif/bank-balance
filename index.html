@@ -1534,6 +1534,7 @@ body.localtrip .f>div:has(>#fpo){grid-column:1/-1}
 <li><b>Trip hub tiles:</b>
   <ul>
   <li>🎨 <b>Phone bars:</b> the top status bar and the bottom navigation bar of your phone always stay teal. Changing the app colour no longer changes them. If the bottom bar still shows an old colour, close the app fully and open it twice (or reinstall it once).</li>
+  <li>📅 <b>Spent today</b> does not include expenses in the <b>Bills</b> category. Bills still count in Spent, Balance, History and the Budget.</li>
   <li>📩 <b>Paste a bank SMS:</b> on the Card Transactions page (inside a trip), paste the bank's transaction SMS and tap <b>Read SMS into the form</b>. The amount, currency, shop and date are filled in for you; check them and tap Add. In a local (MVR) trip it fills the MVR amount. Nothing is saved until you tap Add.</li>
   <li>↕️ <b>Trip order:</b> current and upcoming trips are listed by departure date, soonest first. Finished trips come after them.</li>
   <li>💳 <b>Card Transactions:</b> card payments abroad. Enter the foreign amount now, and the amount your bank deducted (MVR) later when it appears. The total deducted from bank is shown on top.</li>
@@ -1996,8 +1997,8 @@ function showDetail(k){
     rows=[{n:"Actual Balance",v:fmt(ab)},{n:"Expected income",v:"+"+fmt(num(S.income)),k:"in"}];tot=["Real Balance",rb]}
   else if(k==="upt"){title="Expense pending";note=upl.length?"Still to pay. Recurring bills you already paid this month are not counted.":"Nothing pending.";
     rows=upl.map(r=>({n:(r.n||"(no name)")+(r.rep?" 🔁":""),m:r.rep?"Repeats monthly":"",v:fmt(num(r.a)),k:"out"}));tot=["Total pending",upt]}
-  else if(k==="tdy"){const td=todayISO(),l=S.exp.filter(r=>isoOf(r.d)===td);
-    title="Spent today";note=l.length?l.length+" expense(s) today, newest first.":"Nothing spent today.";rows=exRows(l);tot=["Total today",sum(l)]}
+  else if(k==="tdy"){const td=todayISO(),l=S.exp.filter(r=>isoOf(r.d)===td&&r.c!=="Bills");
+    title="Spent today";note=l.length?l.length+" expense(s) today, newest first. Bills are not counted here.":"Nothing spent today (bills are not counted).";rows=exRows(l);tot=["Total today",sum(l)]}
   else if(k==="dav"){const cm=tmk(),l=S.exp.filter(r=>mkey(r.d)===cm),days={};l.forEach(r=>{const i=isoOf(r.d);days[i]=(days[i]||0)+num(r.a)});
     const st=pStart(cm),el=Math.min(Math.max(1,budDiff(st,pEnd(cm))+1),Math.max(1,budDiff(st,todayISO())+1));
     title="Daily average";note="Spent this month ("+fmt(sum(l))+") divided by the "+el+" day"+(el===1?"":"s")+" so far. Spent per day:";
@@ -2072,7 +2073,7 @@ function totals(){
   const msp=sum(S.exp.filter(r=>mkey(r.d)===tm));
   const set=(id,v,box)=>{$(id).textContent=fmt(v);$(id).dataset.v=v;if(box)$(box).classList.toggle("neg",v<0)};
   set("spent",spent);set("incd",num(S.bank)+incd);set("bal",bal,"balBox");set("ab",ab,"abBox");set("rb",rb,"rbBox");
-  try{const td=todayISO(),tdv=sum(S.exp.filter(r=>isoOf(r.d)===td));set("tdy",tdv);
+  try{const td=todayISO(),tdv=sum(S.exp.filter(r=>isoOf(r.d)===td&&r.c!=="Bills"));set("tdy",tdv);
     const cm=tmk(),st=pStart(cm),en2=pEnd(cm),tot=Math.max(1,budDiff(st,en2)+1),el=Math.min(tot,Math.max(1,budDiff(st,td)+1));
     set("dav",sum(S.exp.filter(r=>mkey(r.d)===cm))/el)}catch(e){set("tdy",0);set("dav",0)}
   set("upt",up);set("upt2",up);try{set("lnbal",lnTotal())}catch(e){set("lnbal",0)}set("s1",spent);set("s2",up);set("bb",bal);set("br",rb);
@@ -4308,7 +4309,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="251",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="252",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?"\ninstalled app":"\nbrowser");
   e.onclick=()=>$("rf").click();
