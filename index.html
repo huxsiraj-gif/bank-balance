@@ -1591,6 +1591,7 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
   <li>🎬 <b>Loading effect:</b> when the dashboard appears the numbers count up and the spending chart draws itself. It is switched off automatically if your phone has "reduce motion" turned on.</li>
   <li>👋 <b>Welcome card:</b> each time you open the app (after unlocking) a welcome card shows your bank balance and a button <b>Update expenses from bank SMS</b>, which opens the Bank SMS window. Tap Continue to go straight to the dashboard.</li>
   <li>✨ <b>Dashboard look:</b> flat white cards (dark in dark mode) with soft shadows, one large Balance card on top. The Balance / Real Balance bar stays at the top as you scroll.</li>
+  <li>📆 <b>Monthly summary:</b> each month shows <b>Income received</b> (the balance you started the month with + the income added in that month, the same way the dashboard counts it), <b>Spent</b> and <b>Left</b>. Left for this month equals the Balance on the dashboard. Transfer and Withdrawal amounts are pointed out, because they move money rather than being everyday spending. The "Last N months" total only appears when there is more than one month.</li>
   <li>📅 <b>Spent today</b> and <b>Daily average</b> do not include expenses in the <b>Bills</b> category. Bills still count in Spent, Balance, History and the Budget.</li>
   <li>📩 <b>Paste a bank SMS:</b> on the Card Transactions page (inside a trip), paste the bank's transaction SMS and tap <b>Read SMS into the form</b>. The amount, currency, shop and date are filled in for you; check them and tap Add. In a local (MVR) trip it fills the MVR amount. Nothing is saved until you tap Add.</li>
   <li>↕️ <b>Trip order:</b> current and upcoming trips are listed by departure date, soonest first. Finished trips come after them.</li>
@@ -4366,7 +4367,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="260",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="262",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
@@ -4695,16 +4696,22 @@ function msRender(){
   let TI=0,TS=0;const show=ks.slice(0,12);
   show.forEach((k,ix)=>{
     const inc=sum(S.inc.filter(r=>mkey(r.d)===k)),sp=sum(S.exp.filter(r=>mkey(r.d)===k)),sv=inc-sp;TI+=inc;TS+=sp;
+    const st0=pStart(k),op=num(S.bank)+sum(S.inc.filter(r=>isoOf(r.d)<st0))-sum(S.exp.filter(r=>isoOf(r.d)<st0)),got=op+inc,left=got-sp;
     const d=mk("div",{className:"msr"}),t=mk("div",{className:"t"});
-    t.append(mk("span",{textContent:mlabel(k)+(k===tmk()?" (this month)":"")}),mk("span",{className:sv<0?"neg":"pos",textContent:(sv<0?"−":"+")+fmt(Math.abs(sv))}));
-    d.append(t,mk("div",{className:"d",textContent:"Income "+fmt(inc)+" · Spent "+fmt(sp)+(inc>0?" · Saved "+Math.round(sv/inc*100)+"%":"")}));
+    t.append(mk("span",{textContent:mlabel(k)+(k===tmk()?" (this month)":"")}),mk("span",{className:left<0?"neg":"pos",textContent:(left<0?"−":"")+fmt(Math.abs(left))}));
+    d.append(t,mk("div",{className:"d",textContent:"Income received "+fmt(got)+" · Spent "+fmt(sp)+" · Left "+fmt(left)}));
+    d.append(mk("div",{className:"d",textContent:"Income received = "+fmt(op)+(ix===ks.length-1?" opening balance":" carried from last month")+" + "+fmt(inc)+" income this month"}));
+    const mv=sum(S.exp.filter(r=>mkey(r.d)===k&&(catOf(r)==="Transfer"||catOf(r)==="Withdrawal")));
+    if(mv>0)d.append(mk("div",{className:"d",textContent:"Spent includes "+fmt(mv)+" of Transfer + Withdrawal (money moved, not everyday spending)"}));
     R.append(d);
-    if(ix===0)$("s8").textContent=(sv<0?"−":"+")+fmt(Math.abs(sv));
+    if(ix===0)$("s8").textContent=(left<0?"−":"")+fmt(Math.abs(left));
   });
   const sv=TI-TS,d=mk("div",{className:"msr sumr"}),t=mk("div",{className:"t"});
+  if(show.length>1){
   t.append(mk("span",{textContent:"Last "+show.length+" month"+(show.length===1?"":"s")}),mk("span",{className:sv<0?"neg":"pos",textContent:(sv<0?"−":"+")+fmt(Math.abs(sv))}));
-  d.append(t,mk("div",{className:"d",textContent:"Income "+fmt(TI)+" · Spent "+fmt(TS)+(TI>0?" · Saved "+Math.round(sv/TI*100)+"%":"")}));
+  d.append(t,mk("div",{className:"d",textContent:"Income "+fmt(TI)+" · Spent "+fmt(TS)+(TI>0?(sv>=0?" · Saved "+Math.round(sv/TI*100)+"%":" · Spent "+Math.round(TS/TI*100)+"% of income"):"")}));
   R.append(d);
+  }
   if(sel.options.length!==ks.length+1){sel.textContent="";sel.append(new Option("All time","all"));ks.forEach(k=>sel.append(new Option(mlabel(k),k)));sel.value=cur&&[...sel.options].some(o=>o.value===cur)?cur:(ks.includes(tmk())?tmk():"all")}
   xRender();
 }
