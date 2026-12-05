@@ -1040,6 +1040,24 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
 #cards .card:not(.fs)>h2.tg .sum{font-weight:700}
 #foot{background:transparent;box-shadow:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 #foot a,#foot span,#foot #ver{text-shadow:none}
+
+/* v258: welcome card */
+#wel{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:18px 14px calc(18px + env(safe-area-inset-bottom,0px));background:rgba(5,20,20,.45);opacity:0;transition:opacity .25s}
+#wel.on{opacity:1}
+#wel .wc{width:100%;max-width:420px;background:var(--mc);color:var(--ink);border-radius:26px;padding:22px 20px 18px;box-shadow:0 20px 50px rgba(0,0,0,.35);transform:translateY(24px);transition:transform .28s cubic-bezier(.2,.9,.3,1.1)}
+#wel.on .wc{transform:none}
+#wel h2{margin:0 0 4px;font-size:22px;text-transform:none;letter-spacing:0;color:var(--ink)}
+#wel .ws{color:var(--mute);font-size:13.5px;margin:0 0 14px}
+#wel .wb{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px;border-radius:16px;background:var(--chip);margin-bottom:14px}
+#wel .wb b{font-size:21px;color:var(--accent);font-variant-numeric:tabular-nums}
+#wel button{width:100%;margin-top:8px}
+
+@keyframes trdraw{to{stroke-dashoffset:0}}@keyframes trfade{from{opacity:0}}@keyframes trpop{from{transform:scale(0)}}
+#trend.play svg path[stroke]{stroke-dasharray:1;stroke-dashoffset:1;animation:trdraw 1.2s cubic-bezier(.4,0,.2,1) .2s forwards}
+#trend.play svg path[fill]:not([stroke]){animation:trfade 1s ease .5s both}
+#trend.play svg circle{transform-box:fill-box;transform-origin:center;animation:trpop .35s cubic-bezier(.2,1.6,.4,1) 1.3s both}
+#cards .stat.big.play{animation:herop .6s ease both}@keyframes herop{from{transform:scale(.97);opacity:.6}}
+@media (prefers-reduced-motion:reduce){#trend.play svg *{animation:none!important;stroke-dashoffset:0!important}}
 </style>
 </head>
 <body>
@@ -1570,6 +1588,8 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
   <ul>
   <li>🎨 <b>Phone bars:</b> the top status bar and the bottom navigation bar of your phone always stay teal. Changing the app colour no longer changes them. If the bottom bar still shows an old colour, close the app fully and open it twice (or reinstall it once).</li>
   <li>🎯 <b>Budget page:</b> every category you spent in this month is listed. Categories with a limit show a bar; the rest are under <b>No limit set yet</b>. Tap any category to set, change or remove its limit. The percentage and "left" figures only use categories that have a limit, so categories without one never push the budget over.</li>
+  <li>🎬 <b>Loading effect:</b> when the dashboard appears the numbers count up and the spending chart draws itself. It is switched off automatically if your phone has "reduce motion" turned on.</li>
+  <li>👋 <b>Welcome card:</b> each time you open the app (after unlocking) a welcome card shows your bank balance and a button <b>Update expenses from bank SMS</b>, which opens the Bank SMS window. Tap Continue to go straight to the dashboard.</li>
   <li>✨ <b>Dashboard look:</b> flat white cards (dark in dark mode) with soft shadows, one large Balance card on top. The small Balance / Real Balance bar now appears only when you scroll past the large card.</li>
   <li>📅 <b>Spent today</b> and <b>Daily average</b> do not include expenses in the <b>Bills</b> category. Bills still count in Spent, Balance, History and the Budget.</li>
   <li>📩 <b>Paste a bank SMS:</b> on the Card Transactions page (inside a trip), paste the bank's transaction SMS and tap <b>Read SMS into the form</b>. The amount, currency, shop and date are filled in for you; check them and tap Add. In a local (MVR) trip it fills the MVR amount. Nothing is saved until you tap Add.</li>
@@ -2096,7 +2116,7 @@ function trendRender(tm){
   const col=over?"#f87171":"var(--accent)";
   add("line",{x1:px,x2:W-px,y1:H-py,y2:H-py,stroke:"var(--line)","stroke-width":1});
   if(bud>0)add("line",{x1:px,x2:W-px,y1:Y(bud),y2:Y(bud),stroke:"#f59e0b","stroke-width":1.2,"stroke-dasharray":"4 4"});
-  add("path",{d:area,fill:col,opacity:.16});add("path",{d:d,fill:"none",stroke:col,"stroke-width":2.2,"stroke-linejoin":"round","stroke-linecap":"round"});
+  add("path",{d:area,fill:col,opacity:.16});add("path",{d:d,pathLength:1,fill:"none",stroke:col,"stroke-width":2.2,"stroke-linejoin":"round","stroke-linecap":"round"});
   add("circle",{cx:X(last),cy:Y(cum),r:3.4,fill:col});
   el.append(head,svg);
   const ft=mk("div",{className:"trf"});ft.append(mk("span",{textContent:st.toLocaleDateString(undefined,f)}),mk("span",{textContent:bud>0?(over?"Over budget by "+fmt(cum-bud):"Budget "+fmt(bud)+" (dashed)"):"Running total"}),mk("span",{textContent:en.toLocaleDateString(undefined,f)}));
@@ -4346,7 +4366,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="257",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="259",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
@@ -4901,6 +4921,41 @@ $("bgsv").onclick=()=>{
 };
 
 try{const hb=$("balBox"),br=$("bar");if(hb&&br&&window.IntersectionObserver)new IntersectionObserver(es=>br.classList.toggle("show",!es[0].isIntersecting),{threshold:0}).observe(hb)}catch(e){}
+
+
+/* loading effect: numbers count up and the chart draws itself */
+function cuRun(){
+  try{
+    const red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ids=["bal","spent","incd","ab","rb","upt","lnbal","tdy","dav"],t0=performance.now(),D=950;
+    const tr=$("trend");if(tr){tr.classList.remove("play");void tr.offsetWidth;if(!red)tr.classList.add("play")}
+    const hb=$("balBox");if(hb){hb.classList.remove("play");void hb.offsetWidth;if(!red)hb.classList.add("play")}
+    if(red)return;
+    const tgt={};ids.forEach(i=>{const e=$(i);if(e&&e.dataset.v!==undefined)tgt[i]=parseFloat(e.dataset.v)||0});
+    const step=now=>{
+      const k=Math.min(1,(now-t0)/D),ease=1-Math.pow(1-k,3);
+      ids.forEach(i=>{const e=$(i);if(!e||!(i in tgt))return;e.textContent=k<1?fmt(tgt[i]*ease):fmt(parseFloat(e.dataset.v)||0)});
+      if(k<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  }catch(e){}
+}
+/* welcome card, once each time the app is opened (after unlock) */
+let welDone=false;
+function welShow(){
+  if(welDone)return;welDone=true;
+  const h=new Date().getHours(),g=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+  const o=document.createElement("div");o.id="wel";o.setAttribute("role","dialog");o.setAttribute("aria-label","Welcome");
+  const c=document.createElement("div");c.className="wc";
+  const t=document.createElement("h2");t.textContent="👋 "+g+", Siraj";
+  const sb=document.createElement("p");sb.className="ws";sb.textContent="Welcome back to My Money & Trips. "+new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  const bx=document.createElement("div");bx.className="wb";const l=document.createElement("span");l.textContent="Bank balance";const v=document.createElement("b");v.textContent="MVR "+($("bal")?$("bal").textContent:"");bx.append(l,v);
+  const go=document.createElement("button");go.type="button";go.textContent="📩 Update expenses from bank SMS ›";
+  const cl=document.createElement("button");cl.type="button";cl.className="ghost";cl.textContent="Continue";
+  const end=()=>{o.classList.remove("on");setTimeout(()=>o.remove(),260);setTimeout(cuRun,120)};
+  go.onclick=()=>{end();$("smopen").click()};cl.onclick=end;o.onclick=e=>{if(e.target===o)end()};
+  c.append(t,sb,bx,go,cl);o.append(c);document.body.append(o);requestAnimationFrame(()=>o.classList.add("on"));
+}
+const welT=setInterval(()=>{try{const sp=$("splash");if(ready&&$("appwrap")&&!$("appwrap").hidden&&$("lock").hidden&&(!sp||sp.classList.contains("out")||!sp.isConnected||getComputedStyle(sp).visibility==="hidden")){clearInterval(welT);setTimeout(welShow,300)}}catch(e){}},400);
 </script>
 </body>
 </html>
