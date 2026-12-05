@@ -1008,6 +1008,38 @@ body.vp #fab,body.vp #fabm,body.vp .hdel{display:none!important}
 
 body.localtrip #cvcard,body.localtrip #fprate,body.localtrip .cam,body.localtrip #carsrc,body.localtrip #cakex,body.localtrip #caexw,body.localtrip #cacurw,body.localtrip #fpcalc,body.localtrip .cab>div:first-child,body.localtrip .f>div:has(>#fpbm),body.localtrip .f>div:has(>#fpc){display:none!important}
 body.localtrip .f>div:has(>#fpo){grid-column:1/-1}
+
+/* v257: modern dashboard – flat surfaces, soft shadows, one hero card */
+:root{--mb:#eef3f4;--mc:#fff;--msh:0 1px 2px rgba(15,40,40,.06),0 8px 22px rgba(15,40,40,.07)}
+html[data-theme=dark]{--mb:#0a1315;--mc:#13211f;--msh:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.3)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]){--mb:#0a1315;--mc:#13211f;--msh:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.3)}}
+body::before{background:var(--mb)!important;filter:none!important}body::after{background:none!important}
+.top{background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:2px 0 2px 4px;margin-bottom:12px}
+.top h1{font-size:19px;font-weight:800;letter-spacing:-.3px}
+.top>span{gap:8px}
+.top button.ghost{width:38px;height:38px;min-height:0;padding:0;display:grid;place-items:center;border-radius:13px;background:var(--mc);color:var(--ink);box-shadow:var(--msh)}
+#bar{position:sticky;margin-bottom:-58px;opacity:0;pointer-events:none;transform:translateY(-10px);transition:opacity .2s,transform .2s;background:var(--mc);border:0;border-radius:16px;box-shadow:var(--msh);-webkit-backdrop-filter:none;backdrop-filter:none}
+#bar.show{opacity:1;pointer-events:auto;transform:none}
+#dtrips .dtt{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:4px 2px 8px}
+#dtrips .pg{background:var(--mc);color:var(--ink);border:0;border-radius:20px;box-shadow:var(--msh);-webkit-backdrop-filter:none;backdrop-filter:none}
+#bar+.card{background:transparent;border:0;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+#cards .stat.big{border-radius:26px;padding:20px 20px 18px;box-shadow:0 14px 30px rgba(5,70,66,.28)}
+#cards .stat.big small{font-size:12.5px;font-weight:600;opacity:.92}
+#cards .stat.big b{font-size:38px;letter-spacing:-.5px}
+#cards .card>.grid{gap:10px}
+#cards .card>.grid>.stat:not(.big){background:var(--mc);border:0;border-radius:20px;box-shadow:var(--msh);padding:14px;-webkit-backdrop-filter:none;backdrop-filter:none}
+#cards .card>.grid>.stat:not(.big)::before{width:30px;height:30px;font-size:15px;border-radius:10px;margin-bottom:10px}
+#cards .card>.grid>.stat:not(.big) small{font-size:12px;font-weight:500;color:var(--mute);opacity:1}
+#cards .card>.grid>.stat:not(.big) b{font-size:21px;font-weight:700;letter-spacing:-.2px}
+#cards .card>.grid>.stat[data-d]::after{opacity:.3}
+#cards #trend{background:var(--mc);border:0;box-shadow:var(--msh);border-radius:20px;padding:14px;margin-top:10px}
+#c1:not(.fs),#c2:not(.fs),#c7:not(.fs),#c8:not(.fs),#c6:not(.fs),#c5:not(.fs),#c3:not(.fs){background:var(--mc);border:0;border-radius:20px;box-shadow:var(--msh);-webkit-backdrop-filter:none;backdrop-filter:none}
+#cards .card:not(.fs)>h2.tg{text-transform:none;letter-spacing:0;font-size:15.5px;font-weight:700;color:var(--ink)}
+#cards .card:not(.fs)>h2.tg i{opacity:.4}
+#cards .card:not(.fs)>h2.tg .ti{width:34px;height:34px;border-radius:12px}
+#cards .card:not(.fs)>h2.tg .sum{font-weight:700}
+#foot{background:transparent;box-shadow:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+#foot a,#foot span,#foot #ver{text-shadow:none}
 </style>
 </head>
 <body>
@@ -1538,6 +1570,7 @@ body.localtrip .f>div:has(>#fpo){grid-column:1/-1}
   <ul>
   <li>🎨 <b>Phone bars:</b> the top status bar and the bottom navigation bar of your phone always stay teal. Changing the app colour no longer changes them. If the bottom bar still shows an old colour, close the app fully and open it twice (or reinstall it once).</li>
   <li>🎯 <b>Budget page:</b> every category you spent in this month is listed. Categories with a limit show a bar; the rest are under <b>No limit set yet</b>. Tap any category to set, change or remove its limit. The percentage and "left" figures only use categories that have a limit, so categories without one never push the budget over.</li>
+  <li>✨ <b>Dashboard look:</b> flat white cards (dark in dark mode) with soft shadows, one large Balance card on top. The small Balance / Real Balance bar now appears only when you scroll past the large card.</li>
   <li>📅 <b>Spent today</b> and <b>Daily average</b> do not include expenses in the <b>Bills</b> category. Bills still count in Spent, Balance, History and the Budget.</li>
   <li>📩 <b>Paste a bank SMS:</b> on the Card Transactions page (inside a trip), paste the bank's transaction SMS and tap <b>Read SMS into the form</b>. The amount, currency, shop and date are filled in for you; check them and tap Add. In a local (MVR) trip it fills the MVR amount. Nothing is saved until you tap Add.</li>
   <li>↕️ <b>Trip order:</b> current and upcoming trips are listed by departure date, soonest first. Finished trips come after them.</li>
@@ -4313,7 +4346,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="256",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="257",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
@@ -4866,6 +4899,8 @@ $("bgsv").onclick=()=>{
   S.pm=S.pm||{};S.pm.bud=B;S.pm.bco=$("bgco").checked;
   render();totals();persist();bgClose();toast("Budget saved");
 };
+
+try{const hb=$("balBox"),br=$("bar");if(hb&&br&&window.IntersectionObserver)new IntersectionObserver(es=>br.classList.toggle("show",!es[0].isIntersecting),{threshold:0}).observe(hb)}catch(e){}
 </script>
 </body>
 </html>
