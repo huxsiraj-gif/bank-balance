@@ -2236,7 +2236,6 @@ function renderUp(){
       const q=mk("div",{className:"pq"}),done=add=>{
         if(add){const it={n:r.n,t:"",a:r.a,c:"Bills",d:todayISO(),id:uid()};S.exp.push(it);PEND.push(it)}
         if(r.rep)r.last=tm;else S.up.splice(i,1);
-        if(LK){try{const li=(S.loans||[])[parseInt(String(r.n).replace(/\D+/g,""),10)-1];if(li){const c=lnCalc(li);if(!c.bad&&c.state==="active"&&c.next&&mkey(lnIso(c.next))===tm)li.pn=c.k+1}}catch(e){}}
         render();totals();persist();toast(add?"Marked paid and added to Expenses":"Marked paid. Not added to Expenses")};
       q.append(mk("div",{className:"pqt",textContent:"Mark “"+(r.n||"this item")+"” ("+fmt(num(r.a))+") as paid. Add it to Expenses too?"}));
       const row=mk("div",{className:"pqb"}),y=mk("button",{type:"button",textContent:"Paid + add expense"}),n=mk("button",{type:"button",className:"ghost",textContent:"Paid, don't add"}),c=mk("button",{type:"button",className:"ghost",textContent:"Cancel"});
@@ -4369,7 +4368,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="264",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="265",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
@@ -4474,9 +4473,10 @@ function lnCalc(l){
   if(!s0||!e0||e0<=s0)return {bad:true,P:P,I:I,R:R};
   const N=Math.max(1,(e0.getFullYear()-s0.getFullYear())*12+(e0.getMonth()-s0.getMonth())),today=new Date();today.setHours(0,0,0,0);
   let k=0;for(let i=1;i<=N;i++){if(lnDue(s0,e0,i)<=today)k=i;else break}
-  let pn=Math.min(N,Math.max(0,parseInt(l.pn,10)||0));      // installment already marked Paid in Expenses ahead before its due date
+  let pn=0;      // this month's installment marked Paid in Expenses ahead before its due date has come
   try{const ix=(S.loans||[]).indexOf(l);if(ix>=0&&k<N){const row=(S.up||[]).find(r=>r.n==="\uD83C\uDFE6 Loan "+(ix+1));
-    if(row&&row.rep&&row.last===tmk()&&mkey(lnIso(lnDue(s0,e0,k+1)))===tmk())pn=Math.max(pn,k+1)}}catch(e){}
+    const T=tmk(),doneThis=k>=1&&mkey(lnIso(lnDue(s0,e0,k)))===T;      // an installment of this period has already come due, so the Paid mark belongs to it
+    if(row&&row.rep&&row.last===T&&!doneThis&&mkey(lnIso(lnDue(s0,e0,k+1)))===T)pn=k+1}}catch(e){}
   if(pn>k)k=pn;
   const r=R/1200;let bal;
   if(k>=N)bal=0;else if(r>0&&I>0)bal=P*Math.pow(1+r,k)-I*((Math.pow(1+r,k)-1)/r);else bal=P-I*k;
