@@ -1,6 +1,25 @@
 {
   "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "^(Bash|exec)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/understand-anything-plugin/hooks/post-tool-use-auto-update.mjs\""
+          }
+        ]
+      }
+    ],
     "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/understand-anything-plugin/hooks/session-start-stale-check.mjs\""
+          }
+        ]
+      },
       {
         "matcher": "startup|clear|compact",
         "hooks": [
