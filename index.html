@@ -1086,6 +1086,10 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
 #trend.play svg circle{transform-box:fill-box;transform-origin:center;animation:trpop .35s cubic-bezier(.2,1.6,.4,1) 1.3s both}
 #cards .stat.big.play{animation:herop .6s ease both}@keyframes herop{from{transform:scale(.97);opacity:.6}}
 @media (prefers-reduced-motion:reduce){#trend.play svg *{animation:none!important;stroke-dashoffset:0!important}}
+/* v274 no sideways overflow */
+.top button.ghost{overflow:hidden}
+html{overflow-x:hidden;max-width:100%}
+main,#appwrap{overflow-x:clip;max-width:100%}
 </style>
 </head>
 <body>
@@ -4492,7 +4496,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="273",APP_DATE="9 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="274",APP_DATE="9 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
