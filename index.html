@@ -1048,6 +1048,16 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
 .uts .utr b{font-variant-numeric:tabular-nums}
 .uts .utr:first-child{border-bottom:1px dashed var(--line,rgba(0,0,0,.15));padding-bottom:8px;margin-bottom:3px}
 .uts .utr.pn b{color:#c2410c}.uts .utr.pd b{color:#15803d}
+
+.ahr{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line,rgba(0,0,0,.15))}
+.ahr input{min-width:0}.ahr .ahn{grid-column:1}.ahr .aha{display:flex;gap:6px;align-items:center;grid-column:2}
+.ahr .aha input{width:96px;text-align:right}.ahr .aha b{font-size:12px;color:var(--mute)}
+.ahr .ahb{grid-column:1/-1;display:flex;gap:8px;align-items:center}.ahr .ahb button{min-height:0;padding:7px 12px}
+.ahr .pd{color:#15803d;font-weight:700}.ahr .ahq{grid-column:1/-1}
+.aht{margin-top:12px;padding:10px 14px;border-radius:16px;background:var(--chip,rgba(0,0,0,.04))}
+.aht .ahc{padding:6px 0;border-bottom:1px dashed var(--line,rgba(0,0,0,.15))}.aht .ahc:last-child{border:0}
+.aht .ahc b{display:block}.aht .ahc span{display:flex;justify-content:space-between;font-size:13.5px}
+.aht .pn{color:#c2410c}.aht .pk{color:#15803d}
 /* v258: welcome card */
 #wel{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:18px 14px calc(18px + env(safe-area-inset-bottom,0px));background:rgba(5,20,20,.45);opacity:0;transition:opacity .25s}
 #wel.on{opacity:1}
@@ -1402,6 +1412,18 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
     <div id="carsrc"></div>
   </div>
   <div id="cast"></div>
+  <div class="card" id="cahead" style="display:none">
+    <h2>🗓️ Expenses ahead <span class="mute sm" id="cahsum" style="font-weight:600;margin-left:6px"></span></h2>
+    <p class="mute sm" style="margin:0 0 8px">Money you still plan to spend on this trip. Mark each one paid when it is done.</p>
+    <div id="cahl"></div>
+    <div class="f" style="margin-top:10px">
+      <div id="cahcw"><label for="cahcur">Currency</label><select id="cahcur"></select></div>
+      <div><label for="cahamt">Amount</label><input id="cahamt" type="number" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+      <input id="cahnm" class="w" placeholder="What for (e.g. Hotel, Tour, Taxi)" autocomplete="off">
+      <button id="cahadd" class="w" type="button">Add to expenses ahead</button>
+    </div>
+    <div id="caht"></div>
+  </div>
   <div class="card">
     <h2 id="cah2">Add cash entry</h2>
     <div class="seg ca3 two"><button id="cakin" style="display:none">＋ Cash in</button><button id="cakout" class="on">− Spent</button><button id="cakex">⇄ Exchange</button></div>
@@ -1603,6 +1625,7 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
   <li>✨ <b>Dashboard look:</b> flat white cards (dark in dark mode) with soft shadows, one large Balance card on top. The Balance / Real Balance bar stays at the top as you scroll.</li>
   <li>🏷️ <b>Loan names:</b> in Settings → Loans, tap a loan, then <b>Edit</b>, and type the name your bank uses. It shows on the loan card, in the Loan balance list and on the locked row in Expenses ahead. Leave it empty to keep "Loan 1", "Loan 2".</li>
   <li>🏦 <b>Loan balance and Expenses ahead:</b> when you tap <b>Pending → Paid</b> on a loan installment, the Loan balance drops by that installment straight away (you don't have to wait for the due date). The installment is counted once, even after the due date passes.</li>
+  <li>🧳 <b>Expenses ahead in a trip:</b> on a trip's <b>Daily Expenses</b> page, the card <b>Expenses ahead</b> lists what you still plan to pay on that trip. Add a name, an amount and (on a foreign trip) a currency: the trip currency, USD or MVR. Tap <b>Pending</b> to mark an item paid; for trip-currency and USD items you can also add it to Daily Expenses as cash spent. At the bottom you see Total, Pending and Paid for each currency, and a rough MVR total. Local (MVR) trips only use MVR. Nothing here changes your bank balance.</li>
   <li>🧮 <b>Expenses ahead totals:</b> at the bottom of the list you see the total of all items, the <b>Pending</b> amount still to pay and the <b>Paid this month</b> amount. Pending is what the Expense pending tile counts. A one-time item disappears once marked paid, so Paid this month only counts repeating items.</li>
   <li>🗓️ <b>Day by day:</b> in the Monthly summary, below "Where the money went", the chosen month is listed day by day, newest first: how much you spent each day, how many expenses, and a bar to compare days. Bills are included here so the total matches the month's Spent; the bills part of a day is shown under it.</li>
   <li>📆 <b>Monthly summary:</b> each month shows <b>Income received</b> (the balance you started the month with + the income added in that month, the same way the dashboard counts it), <b>Spent</b> and <b>Left</b>. Left for this month equals the Balance on the dashboard. Transfer and Withdrawal amounts are pointed out, because they move money rather than being everyday spending. The "Last N months" total only appears when there is more than one month.</li>
@@ -2973,9 +2996,68 @@ function lcUI(){   // keeps labels/options in step with the trip's local currenc
   const f=$("fpc");if(f&&!fpEditId&&!$("fpo").value&&f.dataset.lc!==c){f.value=c;f.dataset.lc=c}
 }
 function caStat(t,bad){const e=$("cast");e.textContent=t;e.className=bad?"bad":""}
+
+/* ---------- Expenses ahead inside a trip (several currencies on foreign trips) ---------- */
+function ahTrip(){return scopeTrip()}
+function ahList(t){const l=t&&t.cash&&Array.isArray(t.cash._ah)?t.cash._ah:[];l.forEach(x=>{if(x&&!x.id)x.id=uid()});return l}
+function ahStore(t,list){t.cash=Object.assign({},t.cash||{},{_ah:list});tpPush({k:"s",r:Object.assign({},t)})}
+function ahCurs(t){const lc=tripCur(t);return lc==="MVR"?["MVR"]:[lc,"USD","MVR"]}
+function ahMvr(c,v,lc,rt){if(c==="MVR")return v;const mu=caMvrUsd();if(c==="USD")return v*mu;if(c===lc&&rt.v>0)return v/rt.v*mu;return null}
+function ahRender(){
+  const card=$("cahead");if(!card)return;const t=ahTrip();
+  if(!t){card.style.display="none";return}
+  card.style.display="";const lc=tripCur(t),cs=ahCurs(t),L=$("cahl"),list=ahList(t);L.textContent="";
+  const sel=$("cahcur");if(sel.dataset.k!==cs.join()){const cur=sel.value;sel.textContent="";cs.forEach(c=>sel.append(new Option(c,c)));sel.dataset.k=cs.join();sel.value=cs.indexOf(cur)>=0?cur:cs[0]}
+  $("cahcw").style.display=cs.length>1?"":"none";
+  const save=()=>ahStore(t,list);
+  list.forEach((it,ix)=>{
+    const row=mk("div",{className:"ahr"}),nm=mk("input",{value:it.n||"",placeholder:"Name"}),am=mk("input",{value:it.a||"",placeholder:"0.00"});
+    am.type="number";am.step="0.01";am.inputMode="decimal";
+    nm.className="ahn";nm.onchange=()=>{it.n=nm.value.trim();save()};am.onchange=()=>{it.a=String(num(am.value));save();ahRender()};
+    const a=mk("div",{className:"aha"});a.append(mk("b",{textContent:it.cur||lc}),am);
+    const b=mk("div",{className:"ahb"});
+    if(it.p){const pb=mk("button",{type:"button",className:"ghost pd",textContent:"✓ Paid"});pb.title="Tap to set back to Pending";pb.onclick=()=>{it.p=false;save();ahRender();toast("Set back to Pending")};b.append(pb)}
+    else{const pb=mk("button",{type:"button",className:"paid pend",textContent:"Pending"});pb.title="Not paid yet. Tap to mark as paid";
+      pb.onclick=()=>{
+        const old=row.querySelector(".pq");if(old){old.remove();return}
+        const c=it.cur||lc,canAdd=(c===lc||c==="USD"),q=mk("div",{className:"pq ahq"}),done=add=>{
+          it.p=true;save();
+          if(add){const r={id:uid(),d:todayISO(),k:"out",n:it.n||"Planned expense",t:"From expenses ahead",a:Math.round(num(it.a)*100)/100,to:null,ta:null,r:null,c:$("cacat").value||"",cur:c};CA.push(r);caPush({k:"s",r:Object.assign({},r)})}
+          ahRender();toast(add?"Marked paid and added to Daily Expenses":"Marked paid. Not added to Daily Expenses")};
+        q.append(mk("div",{className:"pqt",textContent:"Mark “"+(it.n||"this item")+"” ("+c+" "+fmt(num(it.a))+") as paid."+(canAdd?" Add it to Daily Expenses as cash spent too?":"")}));
+        const rw=mk("div",{className:"pqb"});
+        if(canAdd){const y=mk("button",{type:"button",textContent:"Paid + add to cash spent"});y.onclick=()=>done(true);rw.append(y)}
+        const n=mk("button",{type:"button",className:canAdd?"ghost":"",textContent:canAdd?"Paid, don't add":"Mark as paid"}),cn=mk("button",{type:"button",className:"ghost",textContent:"Cancel"});
+        n.onclick=()=>done(false);cn.onclick=()=>q.remove();rw.append(n,cn);q.append(rw);
+        if(!canAdd)q.append(mk("div",{className:"pqn",textContent:c+" is paid by card or bank, so it is not a cash entry. Add it in Card Transactions if you want it counted there."}));
+        row.append(q)};b.append(pb)}
+    const x=mk("button",{type:"button",className:"ghost",textContent:"✕"});x.title="Delete";
+    x.onclick=()=>{const gone=list.splice(ix,1)[0];save();ahRender();toast("Removed "+(gone.n||"item"),()=>{list.splice(Math.min(ix,list.length),0,gone);save();ahRender()})};
+    b.append(x);row.append(nm,a,b);L.append(row)});
+  $("cahsum").textContent=list.length?list.length+(list.length===1?" item":" items"):"";
+  const T=$("caht");T.textContent="";
+  if(!list.length){L.append(mk("p",{className:"mute",textContent:"Nothing planned yet. Add the hotel, tours or transport you still have to pay for."}));return}
+  const rt=caRateEff(lc),box=mk("div",{className:"aht"});let pm=0,km=0,ok=true;
+  cs.forEach(c=>{const it=list.filter(x=>(x.cur||lc)===c);if(!it.length)return;
+    const tot=sum(it),pd=sum(it.filter(x=>x.p)),pn=tot-pd,d=mk("div",{className:"ahc"});
+    d.append(mk("b",{textContent:c}));
+    [["Total expenses ahead",tot,""],["Pending",pn,"pn"],["Paid",pd,"pk"]].forEach(a=>d.append((()=>{const r=mk("span",{className:a[2]});r.append(mk("em",{textContent:a[0],style:"font-style:normal"}),mk("strong",{textContent:c+" "+fmt(a[1])}));return r})()));
+    box.append(d);
+    const a1=ahMvr(c,pn,lc,rt),a2=ahMvr(c,pd,lc,rt);if(a1===null)ok=false;else{pm+=a1;km+=a2}});
+  if(cs.length>1||lc!=="MVR"){const d=mk("div",{className:"ahc"});d.append(mk("b",{textContent:"All currencies in MVR"+(ok?"":" (some not counted)")}));
+    const r1=mk("span",{className:"pn"});r1.append(mk("em",{textContent:"Pending ≈",style:"font-style:normal"}),mk("strong",{textContent:"MVR "+fmt(Math.round(pm*100)/100)}));
+    const r2=mk("span",{className:"pk"});r2.append(mk("em",{textContent:"Paid ≈",style:"font-style:normal"}),mk("strong",{textContent:"MVR "+fmt(Math.round(km*100)/100)}));d.append(r1,r2);box.append(d)}
+  T.append(box);
+}
+$("cahadd").onclick=()=>{
+  const t=ahTrip();if(!t)return toast("Pick a trip first");
+  const a=num($("cahamt").value);if(!(a>0)){toast("Enter the amount");$("cahamt").focus();return}
+  const list=ahList(t).slice();list.push({id:uid(),n:$("cahnm").value.trim(),a:String(Math.round(a*100)/100),cur:$("cahcur").value||tripCur(t),p:false});
+  ahStore(t,list);$("cahamt").value="";$("cahnm").value="";ahRender();toast("Added to expenses ahead");
+};
 function caRender(){
   const CAs=scoped(CA);scopeBuild("catrip");
-  lcUI();
+  lcUI();try{ahRender()}catch(e){console.error(e)}
   const b=caBal(CAs);
   [["USD","cbu","cbui"],[LCUR,"cbl","cbli"]].forEach(([c,id,ii])=>{
     const x=b[c],e=$(id);
@@ -3263,8 +3345,8 @@ function tpSave(){
   if(!d2){toast("Enter the arrival date");$("tpd2").focus();return}
   if(d2<d1){toast("Arrival date must be after the departure date");$("tpd2").focus();return}
   const lc=$("tpcu").value,prev=tpEdit&&tpEdit.cash||{},cash={_c:lc},amts={USD:num($("tpu").value)};amts[lc]=num($("tpl").value);
-  cash._city=$("tpcity").value.trim();try{const xy=$("tpcity").dataset.xy;if(xy)cash._xy=JSON.parse(xy)}catch(e){}if(prev._it)cash._it=prev._it;if(prev._fl)cash._fl=prev._fl;if(prev._fld)cash._fld=prev._fld;if(prev._arc!==undefined)cash._arc=prev._arc;
-  Object.keys(prev).forEach(k=>{if(k!=="_c"&&k!=="_city"&&k!=="_xy"&&k!=="_it"&&k!=="_fl"&&k!=="_fld"&&k!=="_arc"&&k!=="USD"&&k!==lc&&prev[k]&&prev[k].id){CA=CA.filter(x=>x.id!==prev[k].id);caPush({k:"d",id:prev[k].id})}});
+  cash._city=$("tpcity").value.trim();try{const xy=$("tpcity").dataset.xy;if(xy)cash._xy=JSON.parse(xy)}catch(e){}if(prev._it)cash._it=prev._it;if(prev._ah)cash._ah=prev._ah;if(prev._fl)cash._fl=prev._fl;if(prev._fld)cash._fld=prev._fld;if(prev._arc!==undefined)cash._arc=prev._arc;
+  Object.keys(prev).forEach(k=>{if(k!=="_c"&&k!=="_city"&&k!=="_xy"&&k!=="_it"&&k!=="_ah"&&k!=="_fl"&&k!=="_fld"&&k!=="_arc"&&k!=="USD"&&k!==lc&&prev[k]&&prev[k].id){CA=CA.filter(x=>x.id!==prev[k].id);caPush({k:"d",id:prev[k].id})}});
   ["USD",lc].forEach(cur=>{
     const a=Math.round(amts[cur]*100)/100,pid=prev[cur]&&prev[cur].id,ex=pid?CA.find(x=>x.id===pid):null;
     if(a>0){
@@ -4388,7 +4470,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="268",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="269",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
