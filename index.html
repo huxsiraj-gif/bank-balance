@@ -1423,7 +1423,6 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
     <div id="carsrc"></div>
   </div>
   <div id="cast"></div>
-  <button id="cahlink" type="button" class="ghost" style="display:none;width:100%;margin:0 0 10px;text-align:left;font-weight:700;background:var(--mc);color:var(--ink);box-shadow:var(--msh);border-radius:16px;padding:13px 16px">🗓️ Expenses ahead ›</button>
   <div class="card">
     <h2 id="cah2">Add cash entry</h2>
     <div class="seg ca3 two"><button id="cakin" style="display:none">＋ Cash in</button><button id="cakout" class="on">− Spent</button><button id="cakex">⇄ Exchange</button></div>
@@ -1639,7 +1638,7 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
   <li>✨ <b>Dashboard look:</b> flat white cards (dark in dark mode) with soft shadows, one large Balance card on top. The Balance / Real Balance bar stays at the top as you scroll.</li>
   <li>🏷️ <b>Loan names:</b> in Settings → Loans, tap a loan, then <b>Edit</b>, and type the name your bank uses. It shows on the loan card, in the Loan balance list and on the locked row in Expenses ahead. Leave it empty to keep "Loan 1", "Loan 2".</li>
   <li>🏦 <b>Loan balance and Expenses ahead:</b> when you tap <b>Pending → Paid</b> on a loan installment, the Loan balance drops by that installment straight away (you don't have to wait for the due date). The installment is counted once, even after the due date passes.</li>
-  <li>🧳 <b>Expenses ahead in a trip:</b> on a trip's <b>Daily Expenses</b> page, the <b>Expenses ahead</b> link (at the top) and card (at the bottom, tap to open) list what you still plan to pay on that trip. Add a name, an amount and (on a foreign trip) a currency: the trip currency, USD or MVR. Tap the round button to mark an item paid (tap it again to set it back); tap an item's name or amount to change or delete it; for trip-currency and USD items you can also add it to Daily Expenses as cash spent. At the bottom you see Total, Pending and Paid for each currency, and a rough MVR total. Local (MVR) trips only use MVR. Nothing here changes your bank balance.</li>
+  <li>🧳 <b>Expenses ahead in a trip:</b> on a trip's <b>Daily Expenses</b> page, the <b>Expenses ahead</b> card (at the bottom, tap to open) list what you still plan to pay on that trip. Add a name, an amount and (on a foreign trip) a currency: the trip currency, USD or MVR. Tap the round button to mark an item paid (tap it again to set it back); tap an item's name or amount to change or delete it; for trip-currency and USD items you can also add it to Daily Expenses as cash spent. At the bottom you see Total, Pending and Paid for each currency, and a rough MVR total. Local (MVR) trips only use MVR. Nothing here changes your bank balance.</li>
   <li>🧮 <b>Expenses ahead totals:</b> at the bottom of the list you see the total of all items, the <b>Pending</b> amount still to pay and the <b>Paid this month</b> amount. Pending is what the Expense pending tile counts. A one-time item disappears once marked paid, so Paid this month only counts repeating items.</li>
   <li>🗓️ <b>Day by day:</b> in the Monthly summary, below "Where the money went", the chosen month is listed day by day, newest first: how much you spent each day, how many expenses, and a bar to compare days. Bills are included here so the total matches the month's Spent; the bills part of a day is shown under it.</li>
   <li>📆 <b>Monthly summary:</b> each month shows <b>Income received</b> (the balance you started the month with + the income added in that month, the same way the dashboard counts it), <b>Spent</b> and <b>Left</b>. Left for this month equals the Balance on the dashboard. Transfer and Withdrawal amounts are pointed out, because they move money rather than being everyday spending. The "Last N months" total only appears when there is more than one month.</li>
@@ -3019,9 +3018,8 @@ function ahCurs(t){const lc=tripCur(t);return lc==="MVR"?["MVR"]:[lc,"USD","MVR"
 function ahMvr(c,v,lc,rt){if(c==="MVR")return v;const mu=caMvrUsd();if(c==="USD")return v*mu;if(c===lc&&rt.v>0)return v/rt.v*mu;return null}
 function ahRender(){
   const card=$("cahead");if(!card)return;const t=ahTrip();
-  const lk=$("cahlink");
-  if(!t){card.style.display="none";lk.style.display="none";return}
-  card.style.display="";lk.style.display="";const lc=tripCur(t),cs=ahCurs(t),L=$("cahl"),list=ahList(t);L.textContent="";
+  if(!t){card.style.display="none";return}
+  card.style.display="";const lc=tripCur(t),cs=ahCurs(t),L=$("cahl"),list=ahList(t);L.textContent="";
   const sel=$("cahcur");if(sel.dataset.k!==cs.join()){const cur=sel.value;sel.textContent="";cs.forEach(c=>sel.append(new Option(c,c)));sel.dataset.k=cs.join();sel.value=cs.indexOf(cur)>=0?cur:cs[0]}
   $("cahcw").style.display=cs.length>1?"":"none";
   const save=()=>ahStore(t,list);
@@ -3073,7 +3071,6 @@ function ahRender(){
     const r2=mk("span",{className:"pk"});r2.append(mk("em",{textContent:"Paid ≈",style:"font-style:normal"}),mk("strong",{textContent:"MVR "+fmt(Math.round(km*100)/100)}));d.append(r1,r2);box.append(d)}
   T.append(box);
 }
-$("cahlink").onclick=()=>{const c=$("cahead");c.open=true;c.scrollIntoView({behavior:"smooth",block:"start"})};
 $("cahadd").onclick=()=>{
   const t=ahTrip();if(!t)return toast("Pick a trip first");
   const a=num($("cahamt").value);if(!(a>0)){toast("Enter the amount");$("cahamt").focus();return}
@@ -4495,7 +4492,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="272",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="273",APP_DATE="9 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
