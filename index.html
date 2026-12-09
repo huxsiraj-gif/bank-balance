@@ -1205,6 +1205,8 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
   <h3 style="margin:18px 0 6px;font-size:15px">Where the money went</h3>
   <select id="xsel" class="w" aria-label="Period"></select>
   <div id="xcat"></div>
+  <h3 style="margin:18px 0 6px;font-size:15px">Day by day</h3>
+  <div id="xday"></div>
   <h3 style="margin:18px 0 6px;font-size:15px">Export (uses the period above)</h3>
   <div style="display:flex;gap:8px;margin-top:8px"><button id="xcsv" type="button" style="flex:1">Excel file</button><button id="xpdf" type="button" class="ghost" style="flex:1">Save as PDF</button></div>
   <p class="mute sm" id="xnote">Excel file opens in Excel and Google Sheets. For PDF, choose “Save as PDF” in the print window.</p>
@@ -1594,6 +1596,7 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
   <li>✨ <b>Dashboard look:</b> flat white cards (dark in dark mode) with soft shadows, one large Balance card on top. The Balance / Real Balance bar stays at the top as you scroll.</li>
   <li>🏷️ <b>Loan names:</b> in Settings → Loans, tap a loan, then <b>Edit</b>, and type the name your bank uses. It shows on the loan card, in the Loan balance list and on the locked row in Expenses ahead. Leave it empty to keep "Loan 1", "Loan 2".</li>
   <li>🏦 <b>Loan balance and Expenses ahead:</b> when you tap <b>Pending → Paid</b> on a loan installment, the Loan balance drops by that installment straight away (you don't have to wait for the due date). The installment is counted once, even after the due date passes.</li>
+  <li>🗓️ <b>Day by day:</b> in the Monthly summary, below "Where the money went", the chosen month is listed day by day, newest first: how much you spent each day, how many expenses, and a bar to compare days. Bills are included here so the total matches the month's Spent; the bills part of a day is shown under it.</li>
   <li>📆 <b>Monthly summary:</b> each month shows <b>Income received</b> (the balance you started the month with + the income added in that month, the same way the dashboard counts it), <b>Spent</b> and <b>Left</b>. Left for this month equals the Balance on the dashboard. Transfer and Withdrawal amounts are pointed out, because they move money rather than being everyday spending. The "Last N months" total only appears when there is more than one month.</li>
   <li>📅 <b>Spent today</b> and <b>Daily average</b> do not include expenses in the <b>Bills</b> category. Bills still count in Spent, Balance, History and the Budget.</li>
   <li>📩 <b>Paste a bank SMS:</b> on the Card Transactions page (inside a trip), paste the bank's transaction SMS and tap <b>Read SMS into the form</b>. The amount, currency, shop and date are filled in for you; check them and tap Add. In a local (MVR) trip it fills the MVR amount. Nothing is saved until you tap Add.</li>
@@ -4370,7 +4373,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="266",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="267",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
@@ -4723,7 +4726,29 @@ function msRender(){
   R.append(d);
   }
   if(sel.options.length!==ks.length+1){sel.textContent="";sel.append(new Option("All time","all"));ks.forEach(k=>sel.append(new Option(mlabel(k),k)));sel.value=cur&&[...sel.options].some(o=>o.value===cur)?cur:(ks.includes(tmk())?tmk():"all")}
-  xRender();
+  xRender();xDays();
+}
+/* spent each day of the selected month, newest first */
+function xDays(){
+  const B=$("xday");if(!B)return;B.textContent="";const per=$("xsel").value;
+  if(per==="all"){B.append(mk("p",{className:"mute sm",textContent:"Choose a month above to see what you spent each day."}));return}
+  const a=pStart(per),z=pEnd(per),td=todayISO(),last=z<td?z:td,by={};
+  S.exp.filter(r=>mkey(r.d)===per).forEach(r=>{const k=isoOf(r.d),o=by[k]||(by[k]={t:0,n:0,b:0});o.t+=num(r.a);o.n++;if(catOf(r)==="Bills")o.b+=num(r.a)});
+  const days=[];for(let d=last;d>=a;d=addDays(d,-1))days.push(d);
+  const act=days.filter(d=>by[d]);
+  if(!days.length||!act.length){B.append(mk("p",{className:"mute",textContent:"No spending in this period."}));return}
+  const mx=Math.max.apply(null,act.map(d=>by[d].t)),tot=sum(S.exp.filter(r=>mkey(r.d)===per)),hi=act.reduce((m,d)=>by[d].t>by[m].t?d:m,act[0]);
+  B.append(mk("p",{className:"mute sm",textContent:act.length+" of "+days.length+" days with spending · highest day "+dlabel(hi)+" ("+fmt(by[hi].t)+") · "+fmt(tot/days.length)+" a day on average"}));
+  days.forEach(d=>{
+    const o=by[d]||{t:0,n:0,b:0},r=mk("div",{className:"bgr"}),rt=mk("div",{className:"rt"});
+    rt.append(mk("span",{textContent:dlabel(d)+(d===td?" (today)":"")}),mk("span",{textContent:o.n?fmt(o.t):"–"}));
+    r.append(rt);
+    if(o.n){const bar=mk("div",{className:"bar"}),f=mk("i");f.style.width=(mx>0?o.t/mx*100:0)+"%";f.style.background="var(--accent)";bar.append(f);r.append(bar);
+      r.append(mk("div",{className:"nt",textContent:o.n+" expense"+(o.n===1?"":"s")+(o.b>0?" · bills "+fmt(o.b):"")}))}
+    else r.style.opacity=".55";
+    B.append(r)});
+  B.append(mk("div",{className:"msr sumr"}).appendChild(mk("div",{className:"t"})).parentNode);
+  B.lastChild.firstChild.append(mk("span",{textContent:"Total spent"}),mk("span",{textContent:fmt(tot)}));
 }
 function xRender(){
   const per=$("xsel").value||"all",L=S.exp.filter(r=>per==="all"||mkey(r.d)===per),ct=catTotals(L).filter(c=>c[1]>0),tot=sum(L),B=$("xcat");
@@ -4737,7 +4762,7 @@ function xRender(){
   B.append(mk("div",{className:"msr sumr"}).appendChild(mk("div",{className:"t"})).parentNode);
   const t=B.lastChild.firstChild;t.append(mk("span",{textContent:"Total spent"}),mk("span",{textContent:fmt(tot)}));
 }
-$("xsel").onchange=xRender;
+$("xsel").onchange=()=>{xRender();xDays()};
 var HC="all";
 function catOk(r,isExp){return HC==="all"||(isExp?catOf(r)===HC:HC==="Income")}
 (function(){const h=$("hcat");h.append(new Option("All categories","all"));CATS.forEach(c=>h.append(new Option(c,c)));h.append(new Option("Income only","Income"));h.onchange=()=>{HC=h.value;renderHist()}})();
