@@ -1041,6 +1041,13 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
 #foot a,#foot span,#foot #ver{text-shadow:none}
 
 @media(max-width:340px){.top h1{font-size:14px}.top button.ghost{width:32px;height:32px}.top>span{gap:4px}}
+
+.uts{margin:12px 2px 2px;padding:10px 14px;border-radius:16px;background:var(--chip,rgba(0,0,0,.04))}
+.uts .utr{display:flex;align-items:baseline;gap:8px;padding:5px 0}
+.uts .utr span{font-weight:600}.uts .utr small{color:var(--mute);margin-right:auto}
+.uts .utr b{font-variant-numeric:tabular-nums}
+.uts .utr:first-child{border-bottom:1px dashed var(--line,rgba(0,0,0,.15));padding-bottom:8px;margin-bottom:3px}
+.uts .utr.pn b{color:#c2410c}.uts .utr.pd b{color:#15803d}
 /* v258: welcome card */
 #wel{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:18px 14px calc(18px + env(safe-area-inset-bottom,0px));background:rgba(5,20,20,.45);opacity:0;transition:opacity .25s}
 #wel.on{opacity:1}
@@ -1596,6 +1603,7 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
   <li>✨ <b>Dashboard look:</b> flat white cards (dark in dark mode) with soft shadows, one large Balance card on top. The Balance / Real Balance bar stays at the top as you scroll.</li>
   <li>🏷️ <b>Loan names:</b> in Settings → Loans, tap a loan, then <b>Edit</b>, and type the name your bank uses. It shows on the loan card, in the Loan balance list and on the locked row in Expenses ahead. Leave it empty to keep "Loan 1", "Loan 2".</li>
   <li>🏦 <b>Loan balance and Expenses ahead:</b> when you tap <b>Pending → Paid</b> on a loan installment, the Loan balance drops by that installment straight away (you don't have to wait for the due date). The installment is counted once, even after the due date passes.</li>
+  <li>🧮 <b>Expenses ahead totals:</b> at the bottom of the list you see the total of all items, the <b>Pending</b> amount still to pay and the <b>Paid this month</b> amount. Pending is what the Expense pending tile counts. A one-time item disappears once marked paid, so Paid this month only counts repeating items.</li>
   <li>🗓️ <b>Day by day:</b> in the Monthly summary, below "Where the money went", the chosen month is listed day by day, newest first: how much you spent each day, how many expenses, and a bar to compare days. Bills are included here so the total matches the month's Spent; the bills part of a day is shown under it.</li>
   <li>📆 <b>Monthly summary:</b> each month shows <b>Income received</b> (the balance you started the month with + the income added in that month, the same way the dashboard counts it), <b>Spent</b> and <b>Left</b>. Left for this month equals the Balance on the dashboard. Transfer and Withdrawal amounts are pointed out, because they move money rather than being everyday spending. The "Last N months" total only appears when there is more than one month.</li>
   <li>📅 <b>Spent today</b> and <b>Daily average</b> do not include expenses in the <b>Bills</b> category. Bills still count in Spent, Balance, History and the Budget.</li>
@@ -2253,6 +2261,13 @@ function renderUp(){
       toast("Removed "+(gone.n||"item"),()=>{S.up.splice(i,0,gone);renderUp();totals();persist()})}}
     act.append(p,x);d.append(rp,mid,rt,act);u.append(d);
   });
+  if(S.up.length){
+    const isP=r=>r.rep&&r.last===tm,all=sum(S.up),pd=sum(S.up.filter(isP)),pn=sum(S.up.filter(r=>!isP(r))),nP=S.up.filter(isP).length;
+    const t=mk("div",{className:"uts"});
+    [["Total expenses ahead",all,S.up.length+" item"+(S.up.length===1?"":"s"),""],["Pending",pn,(S.up.length-nP)+" to pay","pn"],["Paid this month",pd,nP+" paid","pd"]].forEach(a=>{
+      const r=mk("div",{className:"utr "+a[3]});r.append(mk("span",{textContent:a[0]}),mk("small",{textContent:a[2]}),mk("b",{textContent:fmt(a[1])}));t.append(r)});
+    u.append(t);
+  }
 }
 function render(){try{if(lnSyncUp()&&ready)persist()}catch(e){}try{lnRender()}catch(e){}
   try{renderUp()}catch(e){console.error(e)}try{renderHist()}catch(e){console.error(e)}try{renderForeign()}catch(e){console.error(e)}try{renderChart()}catch(e){console.error(e)}
@@ -4373,7 +4388,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="267",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="268",APP_DATE="4 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
