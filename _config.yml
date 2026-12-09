@@ -1,0 +1,4 @@
+# GitHub Pages (Jekyll) build settings
+# Keep Claude Code skills and settings out of the published site.
+exclude:
+  - .claude
