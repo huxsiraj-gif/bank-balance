@@ -1092,6 +1092,8 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
 #updb span{flex:1;min-width:0}
 #updb button{background:#fff;color:#0b6f68;border:0;border-radius:12px;padding:8px 14px;font-weight:800;font-size:14px;box-shadow:none;min-height:36px}
 #updb button.x{background:transparent;color:#fff;padding:8px 6px;font-size:18px}
+/* v280 polish */
+#rf{min-height:36px;display:flex;align-items:center}
 /* v277 polish */
 button.rp,.ghost.rp{min-width:36px;min-height:36px}
 #appwrap{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
@@ -1448,7 +1450,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
   <p class="mute sm" style="text-align:center">This page is separate: nothing here changes your balance, expenses or income.</p>
 </div>
 </div>
-<div id="foot"><span id="who">Hussain Siraj | huxsiraj@gmail.com | 7652298</span><br><button id="ver" type="button" class="ghost" style="min-height:0;padding:4px 8px;font-size:12px;box-shadow:none;background:transparent" title="Tap to check for an update"></button></div>
+<div id="foot"><span id="who">Hussain Siraj | huxsiraj@gmail.com | 7652298</span><br><button id="ver" type="button" class="ghost" style="min-height:34px;padding:8px 12px;font-size:12px;box-shadow:none;background:transparent" title="Tap to check for an update"></button></div>
 </div>
 </main>
 
@@ -4280,7 +4282,7 @@ function pgPinned(p){return PGP.indexOf(pgKey(p))>=0}
 function pgToggle(p){const k=pgKey(p),i=PGP.indexOf(k);if(i>=0)PGP.splice(i,1);else PGP.push(k);lsSet("pgpins",PGP);dtRender();toast(i>=0?"Removed from the dashboard":"Pinned – it shows on the dashboard under Trips")}
 ["fp","ca","tr","mo","it","fl"].forEach(p=>$(p+"pin").onclick=()=>pgToggle(p));
 function dtRender(){
-  const D=$("dtrips");if(!D)return;D.textContent="";
+  const D=$("dtrips");if(!D)return;D.textContent="";if(!TRIPS.length){D.style.display="none";return}D.style.display="";
   D.append(mk("div",{className:"dtt",textContent:"Trips"}));
   const today=todayISO();
   const live=TRIPS.filter(t=>!tripArchived(t));
@@ -4619,7 +4621,7 @@ PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb"
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="279",APP_DATE="11 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="280",APP_DATE="11 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
