@@ -1086,6 +1086,12 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
 #trend.play svg circle{transform-box:fill-box;transform-origin:center;animation:trpop .35s cubic-bezier(.2,1.6,.4,1) 1.3s both}
 #cards .stat.big.play{animation:herop .6s ease both}@keyframes herop{from{transform:scale(.97);opacity:.6}}
 @media (prefers-reduced-motion:reduce){#trend.play svg *{animation:none!important;stroke-dashoffset:0!important}}
+/* v276 collapsible settings cards */
+.sset>h3{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.sset>h3::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2.5px solid var(--mute,#7a8a89);border-bottom:2.5px solid var(--mute,#7a8a89);transform:rotate(-135deg) translate(-2px,-2px);transition:transform .2s ease;flex:0 0 auto}
+.sset.col>h3::after{transform:rotate(45deg)}
+.sset.col>h3{margin-bottom:0!important}
+#c3 .sset.col>*:not(h3),.sset.col>*:not(h3){display:none!important}
 /* v275 pattern unlock */
 .patg{width:100%;max-width:250px;margin:6px auto 0;touch-action:none;-webkit-user-select:none;user-select:none}
 .patg svg{width:100%;height:auto;display:block;touch-action:none}
@@ -1687,6 +1693,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 <details class="hs"><summary>🔒 Security, backup and sync</summary>
 <ul>
 <li><b>PIN / pattern / fingerprint:</b> Settings → <b>Security</b>. The 🔒 icon at the top locks the app at once. The PIN and pattern are saved on this phone only.</li>
+<li><b>Settings cards:</b> every card in Settings starts closed when you open the app. Tap a card title (Budget &amp; month, Loans, Trips, Security and so on) to open it, tap again to close it.</li>
 <li><b>Unlock pattern:</b> in Settings → Security tap <b>Set pattern</b>, connect at least 4 dots, then draw it again to confirm. The lock screen then asks for the pattern. Tap <b>Use PIN instead</b> or <b>Use pattern instead</b> to switch. <b>Remove</b> turns it off.</li>
 <li><b>Your data</b> is saved in your own account. Only your login can read it.</li>
 <li><b>Backup:</b> Settings → Data &amp; sync → <b>Download backup of all my data</b>. Keep the file safe (Drive or email). Make one at the start of each month.</li>
@@ -4573,7 +4580,14 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="275",APP_DATE="11 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+/* collapsible settings cards: all closed when the app loads */
+(function(){
+  const L=[...document.querySelectorAll(".sset")];
+  L.forEach(c=>{c.classList.add("col");const h=c.querySelector(":scope>h3");if(!h)return;h.setAttribute("role","button");h.setAttribute("tabindex","0");h.setAttribute("aria-expanded","false");
+    const tg=()=>{const o=c.classList.toggle("col");h.setAttribute("aria-expanded",o?"false":"true")};
+    h.addEventListener("click",tg);h.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}});});
+})();
+const APP_VER="276",APP_DATE="11 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
