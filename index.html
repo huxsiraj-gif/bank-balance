@@ -1086,6 +1086,22 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
 #trend.play svg circle{transform-box:fill-box;transform-origin:center;animation:trpop .35s cubic-bezier(.2,1.6,.4,1) 1.3s both}
 #cards .stat.big.play{animation:herop .6s ease both}@keyframes herop{from{transform:scale(.97);opacity:.6}}
 @media (prefers-reduced-motion:reduce){#trend.play svg *{animation:none!important;stroke-dashoffset:0!important}}
+/* v275 pattern unlock */
+.patg{width:100%;max-width:250px;margin:6px auto 0;touch-action:none;-webkit-user-select:none;user-select:none}
+.patg svg{width:100%;height:auto;display:block;touch-action:none}
+.patg .pr{fill:rgba(255,255,255,.08);stroke:rgba(255,255,255,.4);stroke-width:2;transition:fill .12s}
+.patg .pc{fill:#fff;transition:r .12s}
+.patg .pd.on .pr{fill:rgba(255,255,255,.28);stroke:#fff}.patg .pd.on .pc{r:11}
+.patg .pl{stroke:rgba(255,255,255,.85);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.patg.bad .pl{stroke:#ffb4b4}.patg.bad .pd.on .pr{stroke:#ffb4b4;fill:rgba(255,120,120,.3)}.patg.bad{animation:lk-shake .45s ease}
+.patg.good .pl{stroke:#9ff5c8}.patg.good .pd.on .pr{stroke:#9ff5c8;fill:rgba(24,185,122,.35)}
+.lk-patw{display:none}
+#lock.patmode .lk-patw{display:block}#lock.patmode .lk-dots,#lock.patmode .lk-pad{display:none}
+#patdlg{position:fixed;inset:0;z-index:9500;background:rgba(5,40,40,.6);display:flex;align-items:center;justify-content:center;padding:18px}
+#patdlg[hidden]{display:none}
+#patdlg .pdc{width:100%;max-width:320px;text-align:center;color:#fff;border-radius:28px;padding:22px 18px 18px;background:linear-gradient(160deg,var(--h1),var(--h3));box-shadow:0 24px 60px rgba(0,0,0,.4)}
+#patdlg h3{margin:0 0 4px;color:#fff;font-size:18px}#patdlg p{margin:0 0 6px;font-size:14px;color:#d6f5f1;min-height:20px}
+#patdlg .ghost{margin-top:10px;background:none;border:0;color:#d6f5f1;text-decoration:underline;box-shadow:none}
 /* v274 no sideways overflow */
 .top button.ghost{overflow:hidden}
 html{overflow-x:hidden;max-width:100%}
@@ -1099,6 +1115,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 <button id="fab" type="button" aria-label="Add entry" title="Add expense or income">+</button>
 <div id="fabm" hidden><button type="button" data-t="e">💸 Expense</button><button type="button" data-t="f">🌍 Expense-Foreign</button><button type="button" data-t="i">💰 Income</button></div>
 
+<div id="patdlg" hidden role="dialog" aria-modal="true" aria-label="Set unlock pattern"><div class="pdc"><h3 id="patt">Draw your pattern</h3><p id="patm">Connect at least 4 dots.</p><div id="pat-set" class="patg"></div><button type="button" id="patx" class="ghost">Cancel</button></div></div>
 <div id="lock" hidden role="dialog" aria-modal="true" aria-label="Unlock My Money &amp; Trips"><div class="vv" id="lkv2" style="position:absolute;left:0;right:0;top:calc(14px + env(safe-area-inset-top,0px));text-align:center;color:rgba(255,255,255,.75);font-size:12px;letter-spacing:.3px"></div>
   <div class="lk-wrap">
     <img class="lk-logo" src="logo.png" alt="">
@@ -1108,9 +1125,11 @@ main,#appwrap{overflow-x:clip;max-width:100%}
     <p id="lkmsg" class="lk-msg" aria-live="polite"></p>
     <div id="lk-dots" class="lk-dots" aria-live="polite"></div>
     <p id="lerr" class="lk-err" role="alert"></p>
+    <div id="lk-patw" class="patg lk-patw"></div>
     <div id="lk-pad" class="lk-pad"></div>
     <button type="button" id="lkfp" class="lk-fp" hidden>👆 Use fingerprint</button>
     <button type="button" id="lkalt" class="lk-alt" style="display:none">Use PIN instead</button>
+    <button type="button" id="lkpat" class="lk-alt" style="display:none">Use pattern instead</button>
     <button type="button" id="lkre" class="lk-alt">Set up fingerprint again</button>
   </div>
 </div>
@@ -1332,6 +1351,9 @@ main,#appwrap{overflow-x:clip;max-width:100%}
     <label for="pin">App PIN <span class="hint" style="display:inline">(optional, 4–6 digits, kept on this phone)</span></label>
     <div class="pinrow"><input id="pin" type="tel" inputmode="numeric" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="New PIN (4–6 digits)" style="-webkit-text-security:disc"><button id="pset">Save</button><button id="prem" class="ghost">Remove</button></div>
     <p class="mute sm" id="pst"></p>
+    <label style="margin-top:14px">Unlock pattern <span class="hint" style="display:inline">(optional, connect 4 or more dots, kept on this phone)</span></label>
+    <div class="pinrow"><button id="patset" type="button">Set pattern</button><button id="patrem" class="ghost" type="button">Remove</button></div>
+    <p class="mute sm" id="patst"></p>
   </div>
   <div class="sset"><h3><span class="ico">☁️</span>Data &amp; sync</h3>
     <div id="st">Loading…</div>
@@ -1664,7 +1686,8 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 
 <details class="hs"><summary>🔒 Security, backup and sync</summary>
 <ul>
-<li><b>PIN / fingerprint:</b> Settings → <b>Security</b>. The 🔒 icon at the top locks the app at once. The PIN is saved on this phone only.</li>
+<li><b>PIN / pattern / fingerprint:</b> Settings → <b>Security</b>. The 🔒 icon at the top locks the app at once. The PIN and pattern are saved on this phone only.</li>
+<li><b>Unlock pattern:</b> in Settings → Security tap <b>Set pattern</b>, connect at least 4 dots, then draw it again to confirm. The lock screen then asks for the pattern. Tap <b>Use PIN instead</b> or <b>Use pattern instead</b> to switch. <b>Remove</b> turns it off.</li>
 <li><b>Your data</b> is saved in your own account. Only your login can read it.</li>
 <li><b>Backup:</b> Settings → Data &amp; sync → <b>Download backup of all my data</b>. Keep the file safe (Drive or email). Make one at the start of each month.</li>
 <li><b>Sync:</b> tap the app title at the top (or the version line at the bottom) to refresh and check for an update.</li>
@@ -2551,17 +2574,20 @@ function lkDots(){
   const n=lkLen()||Math.max(4,lkv.length),box=$("lk-dots");box.textContent="";
   for(let i=0;i<n;i++){const d=document.createElement("i");if(i<lkv.length)d.className="on";box.append(d)}
 }
-function lkView(f){
-  const L=$("lock");L.classList.remove("good","badfp","scan");L.classList.toggle("fpmode",f);
-  $("lkfp").hidden=f||!fpOn();$("lkalt").style.display=f&&lsGet("pin")?"inline-block":"none";
-  $("lksub").textContent=f?"Use your fingerprint to open My Money & Trips":"Enter your PIN to open My Money & Trips";
+function patOn(){return !!lsGet("pat")}
+function lkView(f,p){
+  const L=$("lock");L.classList.remove("good","badfp","scan");L.classList.toggle("fpmode",f);L.classList.toggle("patmode",!!p&&!f);p=!!p&&!f;
+  $("lkfp").hidden=f||!fpOn();$("lkalt").style.display=(f||p)&&lsGet("pin")?"inline-block":"none";$("lkpat").style.display=!p&&patOn()?"inline-block":"none";
+  $("lksub").textContent=f?"Use your fingerprint to open My Money & Trips":p?"Draw your pattern to open My Money & Trips":"Enter your PIN to open My Money & Trips";
   $("lkmsg").textContent=f?"Touch the fingerprint sensor":"";
+  if(p&&window.lkPatC)lkPatC.reset()
 }
+function lkPrimaryPat(){const m=lsGet("lkm");return patOn()&&(m==="pat"||!lsGet("pin"))&&m!=="pin"}
 function lock(){
-  if(!(fpOn()||(canPin&&lsGet("pin"))))return;
+  if(!(fpOn()||(canPin&&(lsGet("pin")||patOn()))))return;
   closeDetail();lkv="";lkBusy=false;$("lerr").textContent="";
   $("lock").classList.remove("ok","bad");$("lock").hidden=false;lkDots();
-  lkView(fpOn());if(fpOn())setTimeout(fpUnlock,350);
+  lkView(fpOn(),!fpOn()&&lkPrimaryPat());if(fpOn())setTimeout(fpUnlock,350);
 }
 function lkOpen(){
   $("lock").classList.add("ok");buzz(20);
@@ -2593,8 +2619,8 @@ async function fpUnlock(){
 async function fpUI(){try{window.lkIcon&&lkIcon()}catch(e){}
   const row=$("fprow");if(!row)return;
   const ok=await fpOK();row.style.display=ok?"":"none";if(!ok)return;
-  const on=fpOn();$("fpm1").classList.toggle("on",on);$("fpm0").classList.toggle("on",!on);
-  $("fgst").textContent=on?"The app opens with your fingerprint only. A PIN is optional."+(lsGet("pin")?" A 'Use PIN instead' link stays on the lock screen.":"")+"":lsGet("pin")?"The app opens with your PIN.":"No lock is set. Choose Fingerprint (no PIN needed) or set a PIN above.";
+  const on=fpOn();$("fpm1").classList.toggle("on",on);$("fpm0").classList.toggle("on",!on&&lsGet("lkm")!=="pat");
+  $("fgst").textContent=on?"The app opens with your fingerprint only. A PIN is optional."+(lsGet("pin")?" A 'Use PIN instead' link stays on the lock screen.":"")+"":lsGet("lkm")==="pat"&&patOn()?"The app opens with your pattern.":lsGet("pin")?"The app opens with your PIN.":"No lock is set. Choose Fingerprint (no PIN needed) or set a PIN above.";
 }
 async function lkPress(d){
   if(lkBusy||lkv.length>=PINMAX)return;
@@ -2626,17 +2652,68 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Backspace"){e.preventDefault();lkDel()}
   else if(e.key==="Escape"){lkClear()}
 });
-function pinUI(){fpUI();const on=!!lsGet("pin");$("pst").textContent=on?"PIN is on for this phone. It asks again after the app has been in the background for a minute.":"PIN is off.";$("prem").style.display=on?"":"none";if(!canPin)$("pinrow").style.display="none"}
+/* ---------- Pattern unlock ---------- */
+const PNS="http://www.w3.org/2000/svg";
+function patGrid(box,cb){
+  box.textContent="";const svg=document.createElementNS(PNS,"svg");svg.setAttribute("viewBox","0 0 240 240");
+  const pl=document.createElementNS(PNS,"polyline"),tl=document.createElementNS(PNS,"line");pl.setAttribute("class","pl");tl.setAttribute("class","pl");svg.append(pl,tl);
+  const G=[];for(let i=0;i<9;i++){const x=40+80*(i%3),y=40+80*Math.floor(i/3),g=document.createElementNS(PNS,"g");g.setAttribute("class","pd");
+    const r=document.createElementNS(PNS,"circle"),d=document.createElementNS(PNS,"circle");r.setAttribute("class","pr");d.setAttribute("class","pc");
+    [r,d].forEach((c,k)=>{c.setAttribute("cx",x);c.setAttribute("cy",y);c.setAttribute("r",k?8:24)});g.append(r,d);svg.append(g);G.push({x,y,g})}
+  box.append(svg);let sel=[],on=false,locked=false;
+  const draw=()=>{pl.setAttribute("points",sel.map(i=>G[i].x+","+G[i].y).join(" "));G.forEach((o,i)=>o.g.classList.toggle("on",sel.indexOf(i)>=0))};
+  const hideTl=()=>{tl.style.display="none"};hideTl();
+  const pos=e=>{const r=svg.getBoundingClientRect();return{x:(e.clientX-r.left)*240/r.width,y:(e.clientY-r.top)*240/r.height}};
+  const add=i=>{if(sel.indexOf(i)>=0)return;const l=sel[sel.length-1];
+    if(l!==undefined){const ax=l%3,ay=Math.floor(l/3),bx=i%3,by=Math.floor(i/3);
+      if(Math.abs(ax-bx)%2===0&&Math.abs(ay-by)%2===0){const m=((ay+by)/2)*3+(ax+bx)/2;if(sel.indexOf(m)<0)sel.push(m)}}
+    sel.push(i);buzz(6)};
+  const move=e=>{if(!on)return;const p=pos(e);for(let i=0;i<9;i++)if(Math.hypot(G[i].x-p.x,G[i].y-p.y)<30){add(i);break}
+    draw();if(sel.length){tl.style.display="";const l=G[sel[sel.length-1]];tl.setAttribute("x1",l.x);tl.setAttribute("y1",l.y);tl.setAttribute("x2",p.x);tl.setAttribute("y2",p.y)}};
+  svg.addEventListener("pointerdown",e=>{if(locked)return;e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(x){}sel=[];box.classList.remove("bad","good");on=true;move(e)});
+  svg.addEventListener("pointermove",move);
+  const end=e=>{if(!on)return;on=false;hideTl();if(sel.length)cb(sel.join("-"))};
+  svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
+  svg.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
+  return{reset(){sel=[];box.classList.remove("bad","good");draw();hideTl()},flag(c){box.classList.add(c)},lock(v){locked=v}};
+}
+window.lkPatC=patGrid($("lk-patw"),async seq=>{
+  if(lkBusy)return;const box=$("lk-patw");
+  if(seq.split("-").length<4){lkBusy=true;box.classList.add("bad");$("lerr").textContent="Connect at least 4 dots.";buzz([60,40,60]);setTimeout(()=>{lkPatC.reset();lkBusy=false},600);return}
+  lkBusy=true;const good=canPin&&(await sha("pat:"+seq))===lsGet("pat");
+  if(good){box.classList.add("good");$("lerr").textContent="";lkOpen();setTimeout(()=>lkPatC.reset(),400)}
+  else{box.classList.add("bad");$("lerr").textContent="Wrong pattern. Try again.";buzz([60,40,60]);setTimeout(()=>{lkPatC.reset();lkBusy=false},650)}
+});
+let patFirst="",patC2=null;
+function patUI(){const on=patOn();$("patst").textContent=on?"Pattern is on for this phone.":"Pattern is off.";$("patrem").style.display=on?"":"none";$("patset").textContent=on?"Change pattern":"Set pattern";if(!canPin)$("patset").disabled=true}
+function patClose(){$("patdlg").hidden=true;patFirst=""}
+function patOpen(){
+  patFirst="";$("patt").textContent="Draw your pattern";$("patm").textContent="Connect at least 4 dots.";$("patdlg").hidden=false;
+  if(!patC2)patC2=patGrid($("pat-set"),async seq=>{
+    const box=$("pat-set");
+    if(seq.split("-").length<4){box.classList.add("bad");$("patm").textContent="Too short. Connect at least 4 dots.";buzz([60,40,60]);setTimeout(()=>patC2.reset(),700);return}
+    if(!patFirst){patFirst=seq;$("patt").textContent="Draw it again";$("patm").textContent="Confirm your pattern.";setTimeout(()=>patC2.reset(),350);return}
+    if(seq!==patFirst){patFirst="";box.classList.add("bad");$("patt").textContent="Draw your pattern";$("patm").textContent="Did not match. Start again.";buzz([60,40,60]);setTimeout(()=>patC2.reset(),700);return}
+    lsSet("pat",await sha("pat:"+seq));lsSet("lkm","pat");box.classList.add("good");buzz(30);
+    setTimeout(()=>{patC2.reset();patClose();pinUI();toast("Pattern saved")},500);
+  });
+  patC2.reset();
+}
+$("patset").onclick=()=>{if(!canPin){toast("Pattern needs a secure (https) page");return}patOpen()};
+$("patx").onclick=patClose;
+$("patrem").onclick=()=>{try{localStorage.removeItem("pat");if(lsGet("lkm")==="pat")localStorage.removeItem("lkm")}catch(e){}pinUI();toast("Pattern removed")};
+function pinUI(){fpUI();try{patUI()}catch(e){}const on=!!lsGet("pin");$("pst").textContent=on?"PIN is on for this phone. It asks again after the app has been in the background for a minute.":"PIN is off.";$("prem").style.display=on?"":"none";if(!canPin)$("pinrow").style.display="none"}
 $("pset").onclick=async()=>{
   const v=$("pin").value.trim();
   if(!/^\d{4,6}$/.test(v)){toast("PIN must be 4–6 digits");return}
   lsSet("pin",await sha(v));lsSet("pinlen",v.length);$("pin").value="";pinUI();toast("PIN saved");
 };
-$("prem").onclick=()=>{try{localStorage.removeItem("pin");localStorage.removeItem("pinlen");if(lsGet("lkm")!=="fp")localStorage.removeItem("lkm")}catch(e){}pinUI();toast("PIN removed")};
+$("prem").onclick=()=>{try{localStorage.removeItem("pin");localStorage.removeItem("pinlen");if(lsGet("lkm")==="pin")localStorage.removeItem("lkm")}catch(e){}pinUI();toast("PIN removed")};
 $("fpm1").onclick=async()=>{if(!lsGet("fpid"))await fpEnable();else{lsSet("lkm","fp");toast("Fingerprint unlock is on")}fpUI()};
 $("fpm0").onclick=()=>{if(!lsGet("pin")){toast("Set a PIN above first");return}lsSet("lkm","pin");fpUI();toast("PIN unlock is on")};
-$("lkalt").onclick=()=>{lkView(false);$("lerr").textContent=""};
-$("lkfp").onclick=()=>{lkView(true);fpUnlock()};
+$("lkalt").onclick=()=>{lkView(false,false);$("lerr").textContent=""};
+$("lkpat").onclick=()=>{lkView(false,true);$("lerr").textContent=""};
+$("lkfp").onclick=()=>{lkView(true,false);fpUnlock()};
 $("lkring").onclick=fpUnlock;
 $("lkre").onclick=async()=>{
   try{
@@ -4475,7 +4552,7 @@ function logout(e){
   const msg=un?("You have "+un+" entry(s) not saved to the database yet. Logging out will lose them. Log out anyway?"):"Log out of My Money & Trips on this phone? Your data stays safe in your database.";
   if(!confirm(msg))return;
   if(SB&&SB.at){fetch(SB.url+"/auth/v1/logout",{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+SB.at}}).catch(()=>{})}
-  ["sb","cache","pend","pendi","eq","pin","pinlen","fpid","lkm","ca","caq","carate","trip","trips","tpq","tripact","tpins","pgpins","caclosed","fp","fpq"].forEach(k=>{try{localStorage.removeItem(k)}catch(x){}});
+  ["sb","cache","pend","pendi","eq","pin","pinlen","fpid","lkm","pat","ca","caq","carate","trip","trips","tpq","tripact","tpins","pgpins","caclosed","fp","fpq"].forEach(k=>{try{localStorage.removeItem(k)}catch(x){}});
   PEND=[];PENDI=[];EQ=[];SB=null;ready=false;S=blank();
   $("lock").hidden=true;$("appwrap").hidden=true;showSetup("You are logged out. Enter your password to log in again.");
 }
@@ -4483,9 +4560,9 @@ const FPSVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke=
 function lkIcon(){const b=$("lk");if(!b)return;if(fpOn()){b.innerHTML=FPSVG;b.title="Lock now (unlock with fingerprint)"}else{b.textContent="🔒";b.title="Lock the app"}}
 window.lkIcon=lkIcon;lkIcon();
 $("lk").onclick=async()=>{
-  if(!(lsGet("pin")||fpOn())){
+  if(!(lsGet("pin")||patOn()||fpOn())){
     if(await fpOK()){if(confirm("Use your fingerprint to lock and unlock this app?")){await fpEnable();lkIcon();if(fpOn())lock()}}
-    else toast("Set a PIN in Settings first");
+    else toast("Set a PIN or pattern in Settings first");
     return}
   lock()};
 
@@ -4496,7 +4573,7 @@ function start(){
 }
 PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb");
 /* app version – keep in step with CACHE in sw.js */
-const APP_VER="274",APP_DATE="9 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="275",APP_DATE="11 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
