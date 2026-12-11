@@ -1113,7 +1113,6 @@ button.rp,.ghost.rp{min-width:36px;min-height:36px}
 #patdlg .ghost{margin-top:10px;background:none;border:0;color:#d6f5f1;text-decoration:underline;box-shadow:none}
 /* v274 no sideways overflow */
 .top button.ghost{overflow:hidden}
-html{overflow-x:hidden;max-width:100%}
 main,#appwrap{overflow-x:clip;max-width:100%}
 </style>
 </head>
@@ -4590,7 +4589,7 @@ PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb"
     const tg=()=>{const o=c.classList.toggle("col");h.setAttribute("aria-expanded",o?"false":"true")};
     h.addEventListener("click",tg);h.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}});});
 })();
-const APP_VER="277",APP_DATE="11 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="278",APP_DATE="11 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
