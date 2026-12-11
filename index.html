@@ -1086,6 +1086,9 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
 #trend.play svg circle{transform-box:fill-box;transform-origin:center;animation:trpop .35s cubic-bezier(.2,1.6,.4,1) 1.3s both}
 #cards .stat.big.play{animation:herop .6s ease both}@keyframes herop{from{transform:scale(.97);opacity:.6}}
 @media (prefers-reduced-motion:reduce){#trend.play svg *{animation:none!important;stroke-dashoffset:0!important}}
+/* v277 polish */
+button.rp,.ghost.rp{min-width:36px;min-height:36px}
+#appwrap{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 /* v276 collapsible settings cards */
 .sset>h3{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
 .sset>h3::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2.5px solid var(--mute,#7a8a89);border-bottom:2.5px solid var(--mute,#7a8a89);transform:rotate(-135deg) translate(-2px,-2px);transition:transform .2s ease;flex:0 0 auto}
@@ -1244,7 +1247,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
     <label class="ck"><input id="ur" type="checkbox" checked> Repeats monthly</label>
     <button id="uadd" class="w">Add pending</button>
   </div>
-  <div class="tot"><span>Total ahead</span><span id="upt2">0.00</span></div>
+  <div class="tot" style="display:none"><span>Total ahead</span><span id="upt2">0.00</span></div>
   <p class="mute">Items show <b>Pending</b> until you tap them. Then choose whether to add the expense. 🔁 items come back every month.</p>
 </div>
 
@@ -1320,7 +1323,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
     <select id="vper" class="w" aria-label="Period to view"></select>
     <p class="hint">Pick a past month to see the whole app for that month. Adding and editing are locked until you go back to the current month.</p>
   </div>
-  <div class="sset" id="loanset"><h3><span class="ico">🏦</span>Loans <span class="sum" id="s7" style="margin-left:auto;font-weight:600"></span></h3>
+  <div class="sset" id="loanset"><h3><span class="ico">🏦</span>Loans <span class="sum" id="s7l" style="margin-left:auto;font-weight:600"></span></h3>
   <div id="lnl"></div>
   <details id="lnd"><summary id="lnsum">＋ Add a loan</summary>
   <div class="f" id="lnf">
@@ -4587,7 +4590,7 @@ PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb"
     const tg=()=>{const o=c.classList.toggle("col");h.setAttribute("aria-expanded",o?"false":"true")};
     h.addEventListener("click",tg);h.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}});});
 })();
-const APP_VER="276",APP_DATE="11 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="277",APP_DATE="11 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
@@ -4747,7 +4750,7 @@ function lnRender(){
     }
     L.append(card);
   });
-  $("s7").textContent=arr.length?(mo>0?fmt(mo)+"/mo":arr.length+" loan"+(arr.length===1?"":"s")):"";
+  $("s7l").textContent=arr.length?(mo>0?fmt(mo)+"/mo":arr.length+" loan"+(arr.length===1?"":"s")):"";
   if(arr.length&&tot>0){const t=mk("div",{className:"tot"});t.append(mk("span",{textContent:"Left to pay (active loans)"}),mk("span",{textContent:fmt(Math.round(tot*100)/100)}));L.append(t)}
 }
 function lnWhy(c,l){
