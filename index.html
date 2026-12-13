@@ -3662,7 +3662,8 @@ let MOV_NOW={from:"2026-11-27",to:"2026-12-03",cin:"Scope Cinemas, Colombo City 
  {n:"Drummer Boy",s:"drummer-boy",g:"Family",r:"",l:"English",t:[["2D","2:35 pm"]]},
  {n:"Teardrop Nation – Episodes 1 & 2",s:"teardrop-nation-episodes-1-2",g:"Documentary",r:"2h 39m",l:"English",t:[["2D","5:15 pm"]]}
 ]};
-let MOLIVE=null,MOBUSY=false;
+let MOLIVE=null,MOBUSY=false,MOIMG={};
+try{const c=lsGet("movimg");if(c&&typeof c==="object")MOIMG=c}catch(e){}
 try{const c=lsGet("movlive");if(c&&c.now&&Array.isArray(c.now.list)&&c.now.list.length&&c.at){MOV_NOW=c.now;MOV_AS=String(c.at).slice(0,10);MOLIVE=c.at}}catch(e){}
 async function moRefresh(manual){
   if(MOBUSY)return;
@@ -3670,9 +3671,10 @@ async function moRefresh(manual){
   MOBUSY=true;const b=$("morf");if(b)b.classList.add("spin");
   try{
     const tk=await token();
-    const r=await http(SB.url+"/functions/v1/movies",{headers:{apikey:SB.key,Authorization:"Bearer "+tk}});
+    const r=await http(SB.url+"/functions/v1/movies?x="+encodeURIComponent(MOV_SOON.map(m=>m.s).join(",")),{headers:{apikey:SB.key,Authorization:"Bearer "+tk}});
     if(r.ok&&r.j&&r.j.ok&&r.j.now&&r.j.now.list&&r.j.now.list.length){
       MOV_NOW=r.j.now;MOV_AS=String(r.j.at).slice(0,10);MOLIVE=r.j.at;lsSet("movlive",{at:r.j.at,now:r.j.now});
+      if(r.j.img&&typeof r.j.img==="object"){Object.keys(r.j.img).forEach(k=>{if(r.j.img[k])MOIMG[k]=r.j.img[k]});try{lsSet("movimg",MOIMG)}catch(e){}}
       if(manual)toast("Film list updated");
     }else if(manual)toast("Could not update right now – showing the saved list"+(r.j&&r.j.error?" ("+String(r.j.error).slice(0,40)+")":""));
   }catch(e){if(manual)toast("No connection – showing the saved list")}
@@ -3695,7 +3697,7 @@ const moMap=q=>{const a=mk("a",{href:"https://www.google.com/maps/search/?api=1&
 function moRange(a,b){return b&&b!==a?dlabel(a)+" – "+dlabel(b):dlabel(a)}
 let MOALL=false;
 function moPoster(m){
-  const w=mk("div",{className:"mpo"}),im=mk("img",{alt:m.n,loading:"lazy",referrerPolicy:"no-referrer",src:"https://fdfs.lk/images/posters/"+m.s+".webp"});
+  const w=mk("div",{className:"mpo"}),im=mk("img",{alt:m.n,loading:"lazy",referrerPolicy:"no-referrer",src:MOIMG[m.s]||"https://fdfs.lk/images/posters/"+m.s+".webp"});
   w.append(mk("span",{textContent:m.n.replace(/[^A-Za-z0-9 ]/g,"").split(" ").filter(x=>x.length>2).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"🎬"}),im);
   im.onerror=()=>im.remove();
   const a=mk("a",{href:"https://www.youtube.com/results?search_query="+encodeURIComponent(m.n+" official trailer"),target:"_blank",rel:"noopener noreferrer",className:"mpl",title:"Watch the trailer on YouTube",textContent:"▶"});
@@ -4621,7 +4623,7 @@ PEND=lsGet("pend")||[];PENDI=lsGet("pendi")||[];EQ=lsGet("eq")||[];SB=lsGet("sb"
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="280",APP_DATE="11 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="281",APP_DATE="11 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
