@@ -1129,6 +1129,15 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
 .thp .tl{min-height:118px;gap:2px}.thp .tl b{margin-top:auto}.thp .tl small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em;overflow-wrap:anywhere}
 .thp3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
 .thp3 .tl{min-height:104px;padding:11px 10px!important;border-radius:18px!important}.thp3 .tl .tic{width:34px!important;height:34px!important;font-size:18px!important;border-radius:11px!important;margin-bottom:4px!important}.thp3 .tl b{font-size:13px!important}.thp3 .tl small{font-size:11px!important;min-height:2.5em}
+
+/* v297 audit: no field wider than its card, roomier tap targets */
+.f>div{min-width:0}.f input,.f select,.f textarea{min-width:0;max-width:100%}.f input[type=date]{width:100%;box-sizing:border-box}
+#smsbox>summary,#cahsum,#cav details>summary{min-height:36px;display:flex;align-items:center}
+#smsbox>summary{padding:6px 0}
+.fpr .x{min-width:38px;min-height:38px}
+button.lnst{min-height:30px;padding:5px 12px}
+.card .mute.sm a{display:inline-block;padding:8px 4px}
+.mpl{min-width:36px;min-height:36px}
 /* v283 analysis restyle */
 .insh0{padding-bottom:20px;background:radial-gradient(120% 140% at 85% -10%,rgba(255,255,255,.22),transparent 55%),linear-gradient(145deg,var(--h1,#0b8f86),var(--h3,#06504f))}
 #inshero{display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px;border-radius:22px;background:rgba(255,255,255,.14);backdrop-filter:blur(6px)}
@@ -1772,7 +1781,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
   <li>📅 <b>Spent today</b> and <b>Daily average</b> do not include expenses in the <b>Bills</b> category. Bills still count in Spent, Balance, History and the Budget.</li>
   <li>📩 <b>Paste a bank SMS:</b> on the Card Transactions page (inside a trip), paste the bank's transaction SMS and tap <b>Read SMS into the form</b>. The amount, currency, shop and date are filled in for you; check them and tap Add. In a local (MVR) trip it fills the MVR amount. Nothing is saved until you tap Add.</li>
   <li>↕️ <b>Trip order:</b> current and upcoming trips are listed by departure date, soonest first. Finished trips come after them.</li>
-  <li>💳 <b>Card Transactions:</b> card payments abroad. Enter the foreign amount now, and the amount your bank deducted (MVR) later when it appears. The total deducted from bank is shown on top. As soon as a payment has the bank deduction, it is added to your main <b>Expenses</b> automatically (category Foreign, dated the day of the payment), so your Balance stays exact.</li>
+  <li>💳 <b>Card Transactions:</b> card payments abroad. Enter the foreign amount now, and the amount your bank deducted (MVR) later when it appears. The total deducted from bank is shown on top. As soon as a payment has the bank deduction, it is added to your main <b>Expenses</b> automatically (category Foreign, dated the day of the payment), so your Balance stays exact. Tap a transaction to edit it: its expense is updated too, and deleting the transaction removes its expense (Undo brings both back).</li>
   <li>💵 <b>Daily Expenses:</b> cash side. Add <b>Cash in</b>, <b>Spent</b>, or <b>Exchange</b> (for example USD to LKR with the rate). It shows your cash balance per currency.</li>
   <li>🏦 <b>Card &amp; Bank:</b> inside a trip. Adds up your foreign card purchases in MVR (what the bank really took), shows the rate you paid for each currency (bank charges included), and tracks your bank balance day by day. Card payments are added to Expenses automatically as soon as the bank deduction is known. On a local trip (MVR) there is no exchange rate: the amount is the deduction and it is added at once. For trips abroad it also subtracts the ones still awaiting the bank, and tells you how much you can safely spend per day.</li>
   <li>🧳 <b>Trip Summary:</b> total trip spending in MVR, card vs cash, spending by day and by category, and the cash budget used and left.<ul><li>💱 <b>Spent by currency:</b> what you spent in each currency (cash and card), with the MVR value. Below it, for each cash currency: how much you took or got, exchanged, spent and have left now.</li><li>🔁 <b>Money exchanges &amp; rates:</b> every exchange you added on the Daily Expenses page, newest first, with its date, place, the dollars you gave, what you got and its rate. Each one shows how it compares with your average rate and with today's live market rate, what 1,000 of the local money cost you in MVR, and how much of it is still unspent. At the top you see the total exchanged, the average rate and your best and lowest rate.</li><li>💳 <b>Card rate:</b> for card payments in a foreign currency, the rate your bank actually charged (MVR deducted ÷ foreign amount), next to what the same money cost as cash, so you can see which was cheaper.</li><li>Local (MVR) trips show only the MVR part; there are no exchanges.</li></ul></li>
@@ -2952,7 +2961,7 @@ function fpAutoMove(only){
   if(!rows.length)return;
   let flag="";try{flag=localStorage.getItem("fpauto")||""}catch(e){}
   if(!only&&flag!=="1"){
-    if(flag==="0")return;
+    if(flag==="0"||$("fpv").hidden)return;
     const tot=rows.reduce((a,r)=>a+num(r.b),0);
     let ok=false;try{ok=confirm("Add "+rows.length+" earlier card transaction"+(rows.length===1?"":"s")+" (MVR "+fmt(tot)+") to your Expenses?\n\nOnly press OK if you have not already entered them as expenses, or they will be counted twice. New card transactions are added automatically from now on.")}catch(e){}
     try{localStorage.setItem("fpauto",ok?"1":"0")}catch(e){}
@@ -3091,7 +3100,6 @@ function fpFormReset(){
   fpCalc();fxRender();fpRender();
 }
 function fpEdit(r){
-  if(fpLinked(r)){toast("Already moved to Expenses – edit it in History");return}
   fpEditId=r.id;
   $("fpd").value=isoOf(r.d)||todayISO();$("fpc").value=String(r.cur||"LKR").toUpperCase();$("fpname").value=r.n||"";
   $("fpo").value=r.o;$("fpbm").value=r.b;$("fpbk").value=r.bk||"";$("fpt").value=r.t||"";$("fpcat").value=r.c||"";
@@ -3107,15 +3115,36 @@ function fpAdd(){
   const v={d:$("fpd").value||todayISO(),n:$("fpname").value.trim(),cur:LOC?"MVR":($("fpc").value||LCUR).trim().toUpperCase()||LCUR,o:Math.round(o*100)/100,b:LOC?Math.round(o*100)/100:(b>0?Math.round(b*100)/100:0),bk:$("fpbk").value.trim(),t:$("fpt").value.trim(),c:$("fpcat").value};
   const cur=fpEditId?FP.find(x=>x.id===fpEditId):null;
   let r,msg;
-  if(cur){Object.assign(cur,v);r=cur;msg="Card transaction updated"}
+  if(cur){Object.assign(cur,v);r=cur;msg="Card transaction updated";if(fpLinked(cur)){fpExpSync(cur);msg="Card transaction and its expense updated"}}
   else{r=Object.assign({id:uid()},v);FP.push(r);msg="Card transaction added"}
   fpPush({k:"s",r:Object.assign({},r)});
   fpFormReset();toast(msg);
 }
+/* v297: a card transaction and its Expenses entry stay in step (edit, clear the bank amount, delete) */
+function fpExpDrop(e){
+  const i=S.exp.findIndex(x=>x.id===e.id);if(i>=0)S.exp.splice(i,1);
+  let wasP=false;for(let j=PEND.length-1;j>=0;j--)if(PEND[j].id===e.id){PEND.splice(j,1);wasP=true}
+  EQ.push({k:"d",kind:"e",id:e.id});lsSet("eq",EQ);lsSet("pend",PEND);render();totals();persist();return wasP;
+}
+function fpExpBack(e,wasP){
+  const k=EQ.findIndex(o=>o.k==="d"&&o.id===e.id);
+  if(k>=0&&saving)return false;
+  if(k>=0)EQ.splice(k,1);lsSet("eq",EQ);
+  S.exp.push(e);if(wasP||k<0)PEND.push(e);lsSet("pend",PEND);render();totals();persist();return true;
+}
+function fpExpSync(r){
+  const e=S.exp.find(x=>x.id===r.x);if(!e)return;
+  if(num(r.b)>0){
+    const o=num(r.o),b=num(r.b),nv={n:r.n||"Card transaction",t:[r.bk?"Bank: "+r.bk:"",r.t].filter(Boolean).join(" · "),a:b,c:"Foreign",d:isoOf(r.d)||todayISO(),o:o,cur:String(r.cur||"LKR").toUpperCase(),r:o>0?Math.round(b/o*1e8)/1e8:0};
+    Object.assign(e,nv);PEND.forEach(x=>{if(x.id===e.id)Object.assign(x,nv)});
+    EQ.push({k:"u",kind:"e",r:Object.assign({id:e.id},nv)});lsSet("eq",EQ);render();totals();persist();
+  }else{fpExpDrop(e);delete r.x}
+}
 function fpDel(r){
   if(fpEditId===r.id)fpFormReset();
+  const e=r.x?S.exp.find(x=>x.id===r.x):null,wasP=e?fpExpDrop(e):false;
   FP=FP.filter(x=>x.id!==r.id);fpPush({k:"d",id:r.id});
-  toast("Deleted "+(r.n||"transaction"),()=>{FP.push(r);fpPush({k:"s",r})});
+  toast("Deleted "+(r.n||"transaction")+(e?" and its expense":""),()=>{if(e&&!fpExpBack(e,wasP)){toast("Too late to undo – please add it again");return}FP.push(r);fpPush({k:"s",r})});
 }
 function smsRead(tx){                                      // pull amount, currency, shop, date and card digits out of a bank SMS
   const t=String(tx||"").replace(/\s+/g," ").trim();if(!t)return null;
@@ -5079,7 +5108,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="296",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="298",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
