@@ -1132,6 +1132,17 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
 .tpr .act{align-self:center}
 #tparc .tpr .act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 #tparc .tpr button.use{background:var(--chip);color:var(--accent)}
+/* v289 trip cards in Settings */
+.tpc2{display:block;margin:10px 0;padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--msh,0 4px 14px rgba(0,0,0,.06));cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden}
+.tpc2::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#6a7be0}.tpc2.now::before{background:#16a34a}.tpc2.fin::before{background:#94a3b8}
+.tpc2:active{background:var(--chip)}
+.tpt2{display:flex;align-items:center;gap:12px}.tpi2{flex:0 0 44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;background:linear-gradient(135deg,#d7f3ef,#e6e9ff)}
+.tpx2{flex:1;min-width:0}.tpx2 b{display:block;font-size:16px;overflow-wrap:anywhere}.tpx2 small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.tpch2{font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap;background:rgba(106,123,224,.14);color:#4a58c4}.tpch2.now{background:rgba(22,163,74,.14);color:#15803d}.tpch2.fin{background:rgba(148,163,184,.2);color:#64748b}
+.tpm2{margin:10px 0 0 56px;font-size:12.5px;color:var(--mute)}
+.tpa2{display:flex;gap:8px;margin-top:12px}
+.tpa2 button{min-height:44px;border-radius:14px;font-size:14px;font-weight:800;box-shadow:none}
+.tpop2{flex:1;background:var(--accent);color:#fff;border:0}.tped2{background:var(--chip);color:var(--ink);border:0;padding:0 16px}
 /* v286 dialog fields never wider than the sheet (large phone text sizes) */
 .dtbox .f>div,.dtbox .f>.w{min-width:0}
 .dtbox input,.dtbox select,.dtbox textarea{min-width:0;max-width:100%;box-sizing:border-box}
@@ -1756,6 +1767,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 <li><b>PIN / pattern / fingerprint:</b> Settings → <b>Security</b>. The 🔒 icon at the top locks the app at once. The PIN and pattern are saved on this phone only.</li>
 <li><b>App updates:</b> when a newer version is online, a green bar at the top says <b>New version is ready</b>. Tap <b>Update</b> and the app reloads with the new version. You no longer need to close and open it twice.</li>
 <li><b>This month's analysis:</b> on the dashboard tap the <b>Spending this month</b> chart. It shows a health score, where the money went, a running total against last month, spending each day, a month-end forecast and tips. Pick another month at the top of the dashboard to analyse it.</li>
+<li><b>Trips in Settings:</b> each trip is a card. Tap the card or <b>Open trip ›</b> to go into the trip, or <b>✎ Edit</b> to change its country, dates and cash.</li>
 <li><b>Settings cards:</b> every card in Settings starts closed when you open the app. Tap a card title (Budget &amp; month, Loans, Trips, Security and so on) to open it, tap again to close it.</li>
 <li><b>Unlock pattern:</b> in Settings → Security tap <b>Set pattern</b>, connect at least 4 dots, then draw it again to confirm. The lock screen then asks for the pattern. Tap <b>Use PIN instead</b> or <b>Use pattern instead</b> to switch. <b>Remove</b> turns it off.</li>
 <li><b>Your data</b> is saved in your own account. Only your login can read it.</li>
@@ -3453,29 +3465,33 @@ function tripArchived(t){
 function tpSetArc(t,v){
   t.cash=Object.assign({},t.cash||{},{_arc:v});TRIPS=TRIPS.map(x=>x.id===t.id?t:x);tpPush({k:"s",r:t});
 }
+function tpCard(t,arc){
+  const today=todayISO(),st=t.d2<today?["Finished","fin"]:t.d1>today?["Upcoming","up"]:["In progress","now"];
+  const days=t.d1>today?Math.max(0,budDiff(today,t.d1)):0;
+  const c=mk("div",{className:"tpc2 "+st[1]});c.tabIndex=0;c.setAttribute("role","button");c.setAttribute("aria-label","Open "+tripName(t));
+  const top=mk("div",{className:"tpt2"});
+  top.append(mk("span",{className:"tpi2",textContent:arc?"🗄":"🧳"}));
+  const tx=mk("div",{className:"tpx2"});tx.append(mk("b",{textContent:t.c||"Trip"}),mk("small",{textContent:dlabel(t.d1)+" → "+dlabel(t.d2)}));
+  top.append(tx,mk("span",{className:"tpch2 "+st[1],textContent:st[0]+(st[1]==="up"&&days>0?" · "+days+"d":"")}));
+  c.append(top,mk("div",{className:"tpm2",textContent:"Cash: "+tpCashText(t)}));
+  const ac=mk("div",{className:"tpa2"});
+  const op=mk("button",{type:"button",className:"tpop2",textContent:"Open trip ›"}),ed=mk("button",{type:"button",className:"tped2",textContent:"✎ Edit"});
+  const go=()=>{try{fsClose()}catch(e){}thOpen(t.id)};
+  op.onclick=ev=>{ev.stopPropagation();go()};ed.onclick=ev=>{ev.stopPropagation();tpOpen(t)};
+  ac.append(op,ed);
+  if(arc){const rb=mk("button",{type:"button",className:"tped2",textContent:"↩ Restore"});rb.onclick=ev=>{ev.stopPropagation();tpSetArc(t,0);toast("Restored – shown on the main page again")};ac.append(rb)}
+  c.append(ac);c.onclick=go;c.onkeydown=ev=>{if(ev.key==="Enter")go()};
+  return c;
+}
 function tpRender(){
   const L=$("tplist");if(!L)return;L.textContent="";
   const act=activeTrip();
   const arcL=TRIPS.filter(tripArchived).sort((a,b)=>String(b.d2||"").localeCompare(String(a.d2||"")));
   const AL=$("tparcl");if(AL){
     AL.textContent="";$("tparc").hidden=!arcL.length;$("tarcn").textContent=arcL.length?"("+arcL.length+")":"";
-    arcL.forEach(t=>{
-      const row=mk("div",{className:"tpr"});row.tabIndex=0;row.setAttribute("role","button");
-      row.append(mk("div",{className:"n",textContent:"🗄 "+tripName(t)}));
-      const a=mk("div",{className:"act"}),ob=mk("button",{className:"ghost use",textContent:"Open ›"}),rb=mk("button",{className:"ghost use",textContent:"Restore"});
-      ob.onclick=ev=>{ev.stopPropagation();thOpen(t.id)};rb.onclick=ev=>{ev.stopPropagation();tpSetArc(t,0);toast("Restored – shown on the main page again")};
-      a.append(ob,rb);row.append(a,mk("div",{className:"m",textContent:dlabel(t.d1)+" → "+dlabel(t.d2)+" · cash: "+tpCashText(t)}));
-      row.onclick=()=>tpOpen(t);row.onkeydown=ev=>{if(ev.key==="Enter")tpOpen(t)};AL.append(row);
-    });
+    arcL.forEach(t=>AL.append(tpCard(t,true)));
   }
-  TRIPS.filter(t=>!tripArchived(t)).sort(tripCmp).forEach(t=>{
-    const row=mk("div",{className:"tpr"});row.tabIndex=0;row.setAttribute("role","button");
-    row.append(mk("div",{className:"n",textContent:"🧳 "+tripName(t)}));
-    const a=mk("div",{className:"act"}),ob=mk("button",{className:"ghost use",textContent:"Open ›"});ob.onclick=ev=>{ev.stopPropagation();thOpen(t.id)};a.append(ob);
-    row.append(a,mk("div",{className:"m",textContent:dlabel(t.d1)+" → "+dlabel(t.d2)+" · cash: "+tpCashText(t)}));
-    row.onclick=()=>tpOpen(t);row.onkeydown=ev=>{if(ev.key==="Enter")tpOpen(t)};
-    L.append(row);
-  });
+  TRIPS.filter(t=>!tripArchived(t)).sort(tripCmp).forEach(t=>L.append(tpCard(t,false)));
   if(!TRIPS.length)L.append(mk("p",{className:"mute sm",textContent:"No trips yet."}));else if(!TRIPS.some(t=>!tripArchived(t)))L.append(mk("p",{className:"mute sm",textContent:"No current trips. Finished trips are in the archive below."}));
   try{dtRender();thRender()}catch(e){}
 }
@@ -4914,7 +4930,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="288",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="289",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
