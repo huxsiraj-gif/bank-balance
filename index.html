@@ -2900,14 +2900,14 @@ async function fpSync(){
 }
 function fpPush(op){if(op.k==="s")scopeWarn(op.r.d);FPQ.push(op);lsSet("fpq",FPQ);lsSet("fp",FP);fpRender();fpStat("Saving…");fpFlush().then(()=>{if(!FPQ.length)fpStat("Saved ✓")}).catch(fpFail)}
 /* live exchange rates (ExchangeRate-API open endpoint, USD base) */
-let FX=lsGet("fx")||null;
+let FX=lsGet("fx")||null;if(FX&&FX.r)FX.r.MVR=15.42; /* the dollar rate in the Maldives is fixed at 15.42 */
 async function fxLoad(force){
   if(!force&&FX&&Date.now()-FX.f<10*60000){fxRender();return}
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);
   try{
     const res=await fetch("https://open.er-api.com/v6/latest/USD",{signal:ac.signal});
     const j=await res.json();
-    if(j&&j.result==="success"&&j.rates&&j.rates.MVR){FX={f:Date.now(),u:(j.time_last_update_unix||0)*1000,r:j.rates,fail:0};lsSet("fx",FX)}
+    if(j&&j.result==="success"&&j.rates&&j.rates.MVR){j.rates.MVR=15.42;FX={f:Date.now(),u:(j.time_last_update_unix||0)*1000,r:j.rates,fail:0};lsSet("fx",FX)}
     else throw new Error("bad reply");
   }catch(e){if(FX)FX.fail=1;else FX={f:0,u:0,r:null,fail:1}}
   finally{clearTimeout(t)}
@@ -4914,7 +4914,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="287",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="288",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
