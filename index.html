@@ -1757,9 +1757,9 @@ main,#appwrap{overflow-x:clip;max-width:100%}
   <li>📅 <b>Spent today</b> and <b>Daily average</b> do not include expenses in the <b>Bills</b> category. Bills still count in Spent, Balance, History and the Budget.</li>
   <li>📩 <b>Paste a bank SMS:</b> on the Card Transactions page (inside a trip), paste the bank's transaction SMS and tap <b>Read SMS into the form</b>. The amount, currency, shop and date are filled in for you; check them and tap Add. In a local (MVR) trip it fills the MVR amount. Nothing is saved until you tap Add.</li>
   <li>↕️ <b>Trip order:</b> current and upcoming trips are listed by departure date, soonest first. Finished trips come after them.</li>
-  <li>💳 <b>Card Transactions:</b> card payments abroad. Enter the foreign amount now, and the amount your bank deducted (MVR) later when it appears. The total deducted from bank is shown on top.</li>
+  <li>💳 <b>Card Transactions:</b> card payments abroad. Enter the foreign amount now, and the amount your bank deducted (MVR) later when it appears. The total deducted from bank is shown on top. As soon as a payment has the bank deduction, it is added to your main <b>Expenses</b> automatically (category Foreign, dated the day of the payment), so your Balance stays exact.</li>
   <li>💵 <b>Daily Expenses:</b> cash side. Add <b>Cash in</b>, <b>Spent</b>, or <b>Exchange</b> (for example USD to LKR with the rate). It shows your cash balance per currency.</li>
-  <li>🏦 <b>Card &amp; Bank:</b> inside a trip. Adds up your foreign card purchases in MVR (what the bank really took), shows the rate you paid for each currency (bank charges included), and tracks your bank balance day by day. It also subtracts card payments that are not in Expenses yet and the ones still awaiting the bank, and tells you how much you can safely spend per day.</li>
+  <li>🏦 <b>Card &amp; Bank:</b> inside a trip. Adds up your foreign card purchases in MVR (what the bank really took), shows the rate you paid for each currency (bank charges included), and tracks your bank balance day by day. Card payments are added to Expenses automatically as soon as the bank deduction is known. It also subtracts the ones still awaiting the bank, and tells you how much you can safely spend per day.</li>
   <li>🧳 <b>Trip Summary:</b> total trip spending in MVR, card vs cash, spending by day and by category, and the cash budget used and left.<ul><li>💱 <b>Spent by currency:</b> what you spent in each currency (cash and card), with the MVR value. Below it, for each cash currency: how much you took or got, exchanged, spent and have left now.</li><li>🔁 <b>Money exchanges &amp; rates:</b> every exchange you added on the Daily Expenses page, newest first, with its date, place, the dollars you gave, what you got and its rate. Each one shows how it compares with your average rate and with today's live market rate, what 1,000 of the local money cost you in MVR, and how much of it is still unspent. At the top you see the total exchanged, the average rate and your best and lowest rate.</li><li>💳 <b>Card rate:</b> for card payments in a foreign currency, the rate your bank actually charged (MVR deducted ÷ foreign amount), next to what the same money cost as cash, so you can see which was cheaper.</li><li>Local (MVR) trips show only the MVR part; there are no exchanges.</li></ul></li>
   <li>✈️ <b>Flight itinerary:</b> add flights by hand or upload the ticket PDF. For Malé flights the live status is shown, and there are links to the Colombo and Malé airport boards. Deleting a flight asks first and goes to a bin so it can be restored.</li>
   <li>🗺️ <b>Travel itinerary:</b> upload the itinerary PDF or add items by hand (place, flight, stay, transport, food) with date, time and a map place. Check and edit what was read.</li>
@@ -2889,7 +2889,7 @@ function fpRender(){
     const act=mk("div",{className:"act"});
     if(fpLinked(r))act.append(mk("span",{className:"lk",textContent:"✓ In Expenses (Foreign)"}));
     else if(num(r.b)>0){const mb=mk("button",{className:"mv",textContent:"Move to Expenses →"});mb.onclick=ev=>{ev.stopPropagation();mvOpen(r)};act.append(mb)}
-    else act.append(mk("span",{className:"hint",textContent:"Tap to add the bank deduction, then move it to Expenses"}));
+    else act.append(mk("span",{className:"hint",textContent:"Tap to add the bank deduction – it is then added to Expenses automatically"}));
     row.append(act);
     L.append(row);
   });
@@ -2918,10 +2918,36 @@ async function fpSync(){
     const d=await rpc("fp_get");
     if(!Array.isArray(d))throw new Error("Unexpected reply from the database");
     if(FPQ.length)return;                       // something new was added meanwhile; keep the local copy
-    FP=d;lsSet("fp",FP);fpRender();fpStat("Synced ✓");
+    FP=d;lsSet("fp",FP);fpRender();fpStat("Synced ✓");try{fpAutoMove()}catch(x){}
   }catch(e){fpFail(e)}
 }
-function fpPush(op){if(op.k==="s")scopeWarn(op.r.d);FPQ.push(op);lsSet("fpq",FPQ);lsSet("fp",FP);fpRender();fpStat("Saving…");fpFlush().then(()=>{if(!FPQ.length)fpStat("Saved ✓")}).catch(fpFail)}
+function fpPush(op){if(op.k==="s")scopeWarn(op.r.d);FPQ.push(op);lsSet("fpq",FPQ);lsSet("fp",FP);fpRender();fpStat("Saving…");fpFlush().then(()=>{if(!FPQ.length)fpStat("Saved ✓")}).catch(fpFail);if(op.k==="s")fpAutoMove(op.r)}
+/* v294: every card transaction with a known bank deduction is added to Expenses (Foreign) automatically */
+let FPAUTO=false;
+function fpAutoOne(r){
+  const o=num(r.o),b=num(r.b),cur=String(r.cur||"LKR").toUpperCase();
+  const it={n:r.n||"Card transaction",t:[r.bk?"Bank: "+r.bk:"",r.t].filter(Boolean).join(" · "),a:b,c:"Foreign",d:isoOf(r.d)||todayISO(),id:uid(),o:o,cur:cur,r:o>0?Math.round(b/o*1e8)/1e8:0};
+  S.exp.push(it);PEND.push(it);r.x=it.id;
+  const q=FP.find(z=>z.id===r.id);if(q&&q!==r)q.x=it.id;
+  fpPush({k:"s",r:Object.assign({},r)});
+}
+function fpAutoMove(only){
+  if(FPAUTO||!ready)return;
+  const rows=only?[only].filter(r=>num(r.b)>0&&!r.x):FP.filter(r=>num(r.b)>0&&!r.x);
+  if(!rows.length)return;
+  let flag="";try{flag=localStorage.getItem("fpauto")||""}catch(e){}
+  if(!only&&flag!=="1"){
+    if(flag==="0")return;
+    const tot=rows.reduce((a,r)=>a+num(r.b),0);
+    let ok=false;try{ok=confirm("Add "+rows.length+" earlier card transaction"+(rows.length===1?"":"s")+" (MVR "+fmt(tot)+") to your Expenses?\n\nOnly press OK if you have not already entered them as expenses, or they will be counted twice. New card transactions are added automatically from now on.")}catch(e){}
+    try{localStorage.setItem("fpauto",ok?"1":"0")}catch(e){}
+    if(!ok)return;
+  }
+  if(only&&flag==="")try{localStorage.setItem("fpauto","1")}catch(e){}
+  FPAUTO=true;
+  try{rows.forEach(fpAutoOne);lsSet("pend",PEND);render();totals();persist();toast(rows.length===1?"Added to Expenses (Foreign): MVR "+fmt(num(rows[0].b)):rows.length+" card transactions added to Expenses (Foreign)")}
+  finally{FPAUTO=false}
+}
 /* live exchange rates (ExchangeRate-API open endpoint, USD base) */
 let FX=lsGet("fx")||null;if(FX&&FX.r)FX.r.MVR=15.42; /* the dollar rate in the Maldives is fixed at 15.42 */
 async function fxLoad(force){
@@ -4954,7 +4980,7 @@ function cbRender(){
   tile("Awaiting bank (est.)",fmt(r2(D.pend)),"","⏳","#e0645a");
   box.append(g);
   /* bank monitor */
-  const mc=insCard(box,"🏦 Bank balance monitor","Your Balance, minus card payments that are not in Expenses yet and the ones still waiting for the bank.");
+  const mc=insCard(box,"🏦 Bank balance monitor","Your Balance, minus any card payments not in Expenses and the ones still waiting for the bank. Card payments are added to Expenses automatically once the bank deduction is known.");
   const perDay=D.daysLeft>0&&D.after>0?D.after/D.daysLeft:0,projNeed=D.daysLeft>0?D.card/D.nd*D.daysLeft:0;
   const w=mk("div",{className:"cbw"});
   if(D.after<0){w.className="cbw bad";w.textContent="Your bank balance will be short by MVR "+fmt(r2(-D.after))+" once all card payments are taken. Move money in or hold back spending."}
@@ -5038,7 +5064,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="293",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="294",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
