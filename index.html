@@ -1136,10 +1136,10 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
 .tpc2{display:block;margin:10px 0;padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--msh,0 4px 14px rgba(0,0,0,.06));cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden}
 .tpc2::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#6a7be0}.tpc2.now::before{background:#16a34a}.tpc2.fin::before{background:#94a3b8}
 .tpc2:active{background:var(--chip)}
-.tpt2{display:flex;align-items:center;gap:12px}.tpi2{flex:0 0 44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;background:linear-gradient(135deg,#d7f3ef,#e6e9ff)}
+.tpt2{display:flex;align-items:center;gap:12px}.tpi2{flex:0 0 32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;background:linear-gradient(135deg,#d7f3ef,#e6e9ff)}
 .tpx2{flex:1;min-width:0}.tpx2 b{display:block;font-size:16px;overflow-wrap:anywhere}.tpx2 small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
 .tpch2{font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap;background:rgba(106,123,224,.14);color:#4a58c4}.tpch2.now{background:rgba(22,163,74,.14);color:#15803d}.tpch2.fin{background:rgba(148,163,184,.2);color:#64748b}
-.tpm2{margin:10px 0 0 56px;font-size:12.5px;color:var(--mute)}
+.tpm2{margin:8px 0 0 44px;font-size:12.5px;color:var(--mute)}
 .tpa2{display:flex;gap:8px;margin-top:12px}
 .tpa2 button{min-height:44px;border-radius:14px;font-size:14px;font-weight:800;box-shadow:none}
 .tpop2{flex:1;background:var(--accent);color:#fff;border:0}.tped2{background:var(--chip);color:var(--ink);border:0;padding:0 16px}
@@ -4930,7 +4930,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="289",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="290",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
