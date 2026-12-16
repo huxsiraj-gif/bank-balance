@@ -1126,6 +1126,12 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
 .tip.bad::before{background:#dc2626}.tip.warn::before{background:#d97706}.tip.good::before{background:#16a34a}.tip.info::before{background:#6a7be0}
 .tip .ti{flex:0 0 28px;height:28px;border-radius:9px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .inscat{display:block;width:100%;margin:14px 0 0;padding:13px;border-radius:18px;background:var(--card);color:var(--accent);border:1px solid var(--line);font-weight:800;font-size:14px;box-shadow:none}
+/* v287 bigger Open / Restore buttons in Settings trips */
+.tpr{padding:12px 0}
+.tpr button.use{min-height:44px;min-width:84px;padding:10px 18px;font-size:14.5px;font-weight:800;border-radius:14px;background:var(--accent);color:#fff;border:0;box-shadow:none}
+.tpr .act{align-self:center}
+#tparc .tpr .act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#tparc .tpr button.use{background:var(--chip);color:var(--accent)}
 /* v286 dialog fields never wider than the sheet (large phone text sizes) */
 .dtbox .f>div,.dtbox .f>.w{min-width:0}
 .dtbox input,.dtbox select,.dtbox textarea{min-width:0;max-width:100%;box-sizing:border-box}
@@ -4908,7 +4914,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="286",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="287",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
