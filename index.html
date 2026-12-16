@@ -1784,7 +1784,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
   <li>↕️ <b>Trip order:</b> current and upcoming trips are listed by departure date, soonest first. Finished trips come after them.</li>
   <li>💳 <b>Card Transactions:</b> card payments abroad. Enter the foreign amount now, and the amount your bank deducted (MVR) later when it appears. The total deducted from bank is shown on top. As soon as a payment has the bank deduction, it is added to your main <b>Expenses</b> automatically (category Foreign, dated the day of the payment), so your Balance stays exact. Tap a transaction to edit it: its expense is updated too, and deleting the transaction removes its expense (Undo brings both back).</li>
   <li>💵 <b>Daily Expenses:</b> cash side. Add <b>Cash in</b>, <b>Spent</b>, or <b>Exchange</b> (for example USD to LKR with the rate). It shows your cash balance per currency.</li>
-  <li>🏦 <b>Card &amp; Bank:</b> inside a trip. Adds up your foreign card purchases in MVR (what the bank really took), shows the rate you paid for each currency (bank charges included), and tracks your bank balance day by day. Card payments are added to Expenses automatically as soon as the bank deduction is known. The tile turns amber with ⚠ when your balance may not last, and the page has a CSV download. On a local trip (MVR) there is no exchange rate: the amount is the deduction and it is added at once. For trips abroad it also subtracts the ones still awaiting the bank, and tells you how much you can safely spend per day.</li>
+  <li>🏦 <b>Card &amp; Bank:</b> inside a trip. Adds up your foreign card purchases in MVR (what the bank really took), shows the rate you paid for each currency (bank charges included), and tracks your bank balance day by day. Card payments are added to Expenses automatically as soon as the bank deduction is known. The tile turns amber with ⚠ when your balance may not last or you pass your optional <b>card budget</b> (set on that page). The page also points out possible double charges and unusually large payments, and has a CSV download. On a local trip (MVR) there is no exchange rate: the amount is the deduction and it is added at once. For trips abroad it also subtracts the ones still awaiting the bank, and tells you how much you can safely spend per day.</li>
   <li>🧳 <b>Trip Summary:</b> total trip spending in MVR, card vs cash, spending by day and by category, and the cash budget used and left.<ul><li>💱 <b>Spent by currency:</b> what you spent in each currency (cash and card), with the MVR value. Below it, for each cash currency: how much you took or got, exchanged, spent and have left now.</li><li>🔁 <b>Money exchanges &amp; rates:</b> every exchange you added on the Daily Expenses page, newest first, with its date, place, the dollars you gave, what you got and its rate. Each one shows how it compares with your average rate and with today's live market rate, what 1,000 of the local money cost you in MVR, and how much of it is still unspent. At the top you see the total exchanged, the average rate and your best and lowest rate.</li><li>💳 <b>Card rate:</b> for card payments in a foreign currency, the rate your bank actually charged (MVR deducted ÷ foreign amount), next to what the same money cost as cash, so you can see which was cheaper.</li><li>Local (MVR) trips show only the MVR part; there are no exchanges.</li></ul></li>
   <li>✈️ <b>Flight itinerary:</b> add flights by hand or upload the ticket PDF. For Malé flights the live status is shown, and there are links to the Colombo and Malé airport boards. Deleting a flight asks first and goes to a bin so it can be restored.</li>
   <li>🗺️ <b>Travel itinerary:</b> upload the itinerary PDF or add items by hand (place, flight, stay, transport, food) with date, time and a map place. Check and edit what was read.</li>
@@ -4726,7 +4726,7 @@ function thRender(){
     $("thd").textContent=dlabel(t.d1)+" → "+dlabel(t.d2)+" · "+(t.d2<today?"finished":t.d1>today?"starts in "+trDiff(today,t.d1)+" days":"day "+(trDiff(t.d1,today)+1)+" of "+(trDiff(t.d1,t.d2)+1));
     $("thT").textContent="MVR "+fmt(Math.round(X.total*100)/100);thChips([["💳 Card",fmt(Math.round(X.card*100)/100)],["💵 Cash",fmt(Math.round(X.cash*100)/100)],["Opening cash",tpCashText(t)]]);
     const sb=(id,v)=>{const e=$(id);if(e)e.textContent=v},nf=flList(t).length,ni=(t.cash&&Array.isArray(t.cash._it))?t.cash._it.length:0;
-    sb("tsfp","MVR "+fmt(Math.round(X.card*100)/100));sb("tsca","MVR "+fmt(Math.round(X.cash*100)/100));sb("tstr","Totals & charts");try{const Q=cbData(t),w=Q.after<0||(Q.daysLeft>0&&Q.nd>0&&Q.card/Q.nd*Q.daysLeft>Q.after);sb("tscb",(w?"⚠ ":"")+(Q.n?"MVR "+fmt(Math.round(Q.card*100)/100)+" · left "+insShort(Q.after):"Card spend & balance"));$("cbopen").classList.toggle("warn",!!(w&&Q.n))}catch(e){}sb("tsmo","Now showing & coming");
+    sb("tsfp","MVR "+fmt(Math.round(X.card*100)/100));sb("tsca","MVR "+fmt(Math.round(X.cash*100)/100));sb("tstr","Totals & charts");try{const Q=cbData(t),bgt=num(t.cash&&t.cash._cbud),w=Q.after<0||(Q.daysLeft>0&&Q.nd>0&&Q.card/Q.nd*Q.daysLeft>Q.after)||(bgt>0&&Q.card+Q.pend>bgt);sb("tscb",(w?"⚠ ":"")+(Q.n?"MVR "+fmt(Math.round(Q.card*100)/100)+" · left "+insShort(Q.after):"Card spend & balance"));$("cbopen").classList.toggle("warn",!!(w&&Q.n))}catch(e){}sb("tsmo","Now showing & coming");
     sb("tsfl",nf?nf+" flight"+(nf===1?"":"s")+" · live status":"Add your tickets");sb("tsit",ni?ni+" plan"+(ni===1?"":"s"):"Plan your days")}
   else{$("thd").textContent="Everything, across all trips";let tot=0;TRIPS.forEach(x=>tot+=trCalc(x).total);$("thT").textContent="MVR "+fmt(Math.round(tot*100)/100);thChips([TRIPS.length+" trips"]);["tsfp","tsca","tstr","tscb","tsmo","tsfl","tsit"].forEach(i=>{const e=$(i);if(e)e.textContent=""})}
 }
@@ -5038,6 +5038,17 @@ function cbRender(){
   row("Card payments not in Expenses ("+D.nUnl+")",(D.unlSum?"−":"")+fmt(r2(D.unlSum)),D.unlSum?"neg":"");
   row("Awaiting bank deduction ("+D.wait.length+")",(D.pend?"−":"")+fmt(r2(D.pend)),D.pend?"neg":"");
   row("Balance after all card spending",fmt(r2(D.after)),D.after<0?"neg":"pos");
+  /* card budget for this trip */
+  if(t){
+    const bg=num(t.cash&&t.cash._cbud),bc=insCard(box,"🎯 Card budget","Optional limit for card spending on this trip, in MVR.");
+    const inp=mk("input",{type:"number",inputMode:"decimal",step:"0.01",placeholder:"e.g. 30000",value:bg>0?String(bg):""});inp.setAttribute("aria-label","Card budget in MVR");inp.style.cssText="width:100%;box-sizing:border-box";
+    inp.onchange=()=>{const v=Math.max(0,num(inp.value));t.cash=Object.assign({},t.cash||{},{_cbud:v||0});TRIPS=TRIPS.map(x=>x.id===t.id?t:x);tpPush({k:"s",r:t});toast(v?"Card budget saved":"Card budget removed");try{thRender()}catch(e){}cbRender()};
+    bc.append(inp);
+    if(bg>0){
+      const used=D.card+D.pend,pc=Math.min(100,used/bg*100),left=bg-used,bar=mk("div",{className:"insbar",style:"margin:10px 0 6px;height:14px"}),fl=mk("i");fl.style.width=pc.toFixed(1)+"%";fl.style.background=used>bg?"#dc2626":used>bg*.85?"#d97706":"#16a34a";bar.append(fl);bc.append(bar);
+      bc.append(mk("div",{className:"cbw"+(used>bg?" bad":used>bg*.85?" warn":""),textContent:used>bg?"Over budget by MVR "+fmt(r2(-left))+".":Math.round(used/bg*100)+"% used · MVR "+fmt(r2(left))+" left"+(D.daysLeft>0?" · about MVR "+fmt(r2(left/D.daysLeft))+" a day for the "+D.daysLeft+" days left.":".")}));
+    }
+  }
   /* chart */
   const cc=insCard(box,"📈 Balance and card spending by day");
   if(D.s0>D.td){cc.append(mk("p",{className:"mute sm",textContent:"The chart starts on the first day of the trip."}))}
@@ -5079,6 +5090,11 @@ function cbRender(){
   /* biggest + awaiting */
   const big=D.paid.slice().sort((a,b)=>num(b.b)-num(a.b)).slice(0,5);
   if(big.length){const bc=insCard(box,"🧾 Biggest card payments");big.forEach(r=>{const e=mk("div",{className:"insr"});e.append(mk("span",{textContent:(r.n||"(no name)")+" · "+dlabel(r.d)}),mk("b",{textContent:"MVR "+fmt(r2(num(r.b)))}));bc.append(e)})}
+  /* things worth a second look: possible double charges and unusually large payments */
+  {const fl=[],P=D.paid.slice().sort((a,b)=>String(isoOf(a.d)).localeCompare(String(isoOf(b.d))));
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];if(String(a.n||"").trim().toLowerCase()===String(b.n||"").trim().toLowerCase()&&String(a.cur)===String(b.cur)&&num(a.o)===num(b.o)&&Math.abs(budDiff(isoOf(a.d),isoOf(b.d)))<=2)fl.push({k:"Possible double charge",a:(b.n||"(no name)")+" · "+String(b.cur||"").toUpperCase()+" "+fmt(num(b.o))+" twice ("+dlabel(a.d)+(isoOf(a.d)!==isoOf(b.d)?" & "+dlabel(b.d):"")+")"})}
+    const v=P.map(r=>num(r.b)).sort((a,b)=>a-b);if(v.length>=4){const md=v[Math.floor(v.length/2)];P.forEach(r=>{if(num(r.b)>md*3&&num(r.b)>=1000)fl.push({k:"Unusually large",a:(r.n||"(no name)")+" · MVR "+fmt(r2(num(r.b)))+" is over 3× your typical payment"})})}
+    if(fl.length){const xc=insCard(box,"🔎 Worth a second look","Check these against your bank statement.");fl.slice(0,6).forEach(f=>{const e=mk("div",{className:"insr"});e.append(mk("span",{textContent:f.a}),mk("b",{textContent:f.k,style:"color:#b45309;font-size:12px;white-space:normal;text-align:right"}));xc.append(e)})}}
   if(D.L.length){const ex=mk("button",{type:"button",className:"inscat",textContent:"⬇ Download card transactions (CSV)"});ex.onclick=()=>cbCsv(D);box.append(ex)}
   if(D.wait.length){const wc=insCard(box,"⏳ Awaiting bank deduction","Estimated at your own average rate for that currency until the bank posts them.");D.wait.forEach(r=>{const c=String(r.cur||"USD").toUpperCase(),m=D.estR(c),e=mk("div",{className:"insr"});e.append(mk("span",{textContent:(r.n||"(no name)")+" · "+dlabel(r.d)}),mk("b",{textContent:c+" "+fmt(num(r.o))+(m?" ≈ MVR "+fmt(r2(num(r.o)*m)):"")}));wc.append(e)})}
 }
@@ -5116,7 +5132,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="299",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="300",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
