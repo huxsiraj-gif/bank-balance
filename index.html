@@ -1114,6 +1114,21 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
 .insb{display:grid;grid-template-columns:96px 1fr auto;gap:8px;align-items:center;font-size:12.5px;margin:7px 0}.insbar{height:12px;border-radius:99px;background:var(--chip,#eef3f3);overflow:hidden}.insbar i{display:block;height:100%;border-radius:99px}.insb b{font-variant-numeric:tabular-nums;font-size:12.5px}
 .cbw{margin:10px 0;padding:10px 12px;border-radius:14px;font-size:13.5px;line-height:1.4;background:rgba(22,163,74,.12);color:#166534}.cbw.warn{background:rgba(217,119,6,.14);color:#92400e}.cbw.bad{background:rgba(220,38,38,.12);color:#991b1b}
 .cbrt{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.cbrt:last-child{border-bottom:0}.cbrt small{grid-column:1/-1;color:var(--mute);font-size:12px}.cbrt b{font-variant-numeric:tabular-nums}.cbrt em{font-style:normal;font-weight:800;font-size:12px;padding:2px 8px;border-radius:99px;background:rgba(220,38,38,.12);color:#b91c1c}.cbrt em.ok{background:rgba(22,163,74,.14);color:#15803d}
+
+/* v296 trip main dashboard: aligned header stats, grouped equal tiles */
+.thh{padding-bottom:18px}.thh .thmeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.thh small#thd{margin-top:0}.thh #thtime{margin-top:0;font-size:12.5px;padding:4px 11px}
+.thh .thlab{display:block;margin-top:14px;font-size:12px;letter-spacing:.4px;text-transform:uppercase;opacity:.8;font-weight:700}
+.thh b#thT{font-size:34px;margin:2px 0 12px}
+#thi{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:0}
+#thi span{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:14px;font-size:12.5px;min-width:0}
+#thi span i{font-style:normal;font-size:11.5px;opacity:.85;font-weight:600;white-space:nowrap}
+#thi span strong{font-size:13.5px;font-weight:800;overflow-wrap:anywhere;line-height:1.2}
+#thi span:only-child{grid-column:1/-1}
+.thsec{margin:16px 4px 8px;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--mute)}
+.thp .tl{min-height:118px;gap:2px}.thp .tl b{margin-top:auto}.thp .tl small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em;overflow-wrap:anywhere}
+.thp3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+.thp3 .tl{min-height:104px;padding:11px 10px!important;border-radius:18px!important}.thp3 .tl .tic{width:34px!important;height:34px!important;font-size:18px!important;border-radius:11px!important;margin-bottom:4px!important}.thp3 .tl b{font-size:13px!important}.thp3 .tl small{font-size:11px!important;min-height:2.5em}
 /* v283 analysis restyle */
 .insh0{padding-bottom:20px;background:radial-gradient(120% 140% at 85% -10%,rgba(255,255,255,.22),transparent 55%),linear-gradient(145deg,var(--h1,#0b8f86),var(--h3,#06504f))}
 #inshero{display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px;border-radius:22px;background:rgba(255,255,255,.14);backdrop-filter:blur(6px)}
@@ -1454,8 +1469,8 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 <div id="thub" hidden role="dialog" aria-modal="true" aria-label="Trip">
 <div class="wrap">
   <div class="thh"><div class="tr"><button class="ghost" id="thb" aria-label="Back to dashboard">‹ Back</button><h1 id="tht">Trip</h1><span></span></div>
-    <small id="thd"></small><b id="thT"></b><em id="thi"></em><div id="thtime" style="display:none"></div></div>
-  <div class="pages thp"><button id="fpopen" class="pg tl" style="--tc:#38bdf8"><span class="tic">💳</span><b>Card Transactions</b><small id="tsfp"></small></button><button id="caopen" class="pg tl" style="--tc:#34d399"><span class="tic">💵</span><b>Daily Expenses</b><small id="tsca"></small></button><button id="cbopen" class="pg tl" style="--tc:#fb923c"><span class="tic">🏦</span><b>Card &amp; Bank</b><small id="tscb"></small></button><button id="tropen" class="pg tl" style="--tc:#a78bfa"><span class="tic">🧳</span><b>Trip Summary</b><small id="tstr"></small></button><button id="moopen" class="pg tl" style="--tc:#f472b6"><span class="tic">🎬</span><b>Movies</b><small id="tsmo"></small></button><button id="flopen" class="pg tl" style="--tc:#3b82f6"><span class="tic">✈️</span><b>Flight itinerary</b><small id="tsfl"></small></button><button id="itopen" class="pg tl" style="--tc:#f59e0b"><span class="tic">🗺️</span><b>Travel itinerary</b><small id="tsit"></small></button></div>
+    <div class="thmeta"><small id="thd"></small><div id="thtime" style="display:none"></div></div><span class="thlab">Total trip spending</span><b id="thT"></b><em id="thi"></em></div>
+  <div class="thsec">Money</div><div class="pages thp"><button id="fpopen" class="pg tl" style="--tc:#38bdf8"><span class="tic">💳</span><b>Card Transactions</b><small id="tsfp"></small></button><button id="caopen" class="pg tl" style="--tc:#34d399"><span class="tic">💵</span><b>Daily Expenses</b><small id="tsca"></small></button><button id="cbopen" class="pg tl" style="--tc:#fb923c"><span class="tic">🏦</span><b>Card &amp; Bank</b><small id="tscb"></small></button><button id="tropen" class="pg tl" style="--tc:#a78bfa"><span class="tic">🧳</span><b>Trip Summary</b><small id="tstr"></small></button></div><div class="thsec">Plan &amp; explore</div><div class="pages thp thp3"><button id="flopen" class="pg tl" style="--tc:#3b82f6"><span class="tic">✈️</span><b>Flight itinerary</b><small id="tsfl"></small></button><button id="itopen" class="pg tl" style="--tc:#f59e0b"><span class="tic">🗺️</span><b>Travel itinerary</b><small id="tsit"></small></button><button id="moopen" class="pg tl" style="--tc:#f472b6"><span class="tic">🎬</span><b>Movies</b><small id="tsmo"></small></button></div>
   <div class="card" id="cvcard">
     <h2><em class="ti">💱</em>Currency converter</h2>
     <div class="seg cvs"><button id="cvlive" class="on">Live rates</button><button id="cvman">Manual rates</button></div>
@@ -4670,7 +4685,7 @@ function wxRender(t,city,c,fail){
   B.onclick=()=>wxLoad(t,true);
 }
 
-function thChips(a){const e=$("thi");e.textContent="";a.forEach(x=>e.append(mk("span",{textContent:x})))}
+function thChips(a){const e=$("thi");e.textContent="";a.forEach(x=>{const p=mk("span");if(Array.isArray(x)){p.append(mk("i",{textContent:x[0]}),mk("strong",{textContent:x[1]}))}else p.textContent=x;e.append(p)})}
 function thRender(){
   const t=scopeTrip();if(!t&&$("thub").hidden)return;
   const today=todayISO();
@@ -4679,7 +4694,7 @@ function thRender(){
   try{wxLoad(t,false)}catch(e){}
   if(t){const X=trCalc(t);
     $("thd").textContent=dlabel(t.d1)+" → "+dlabel(t.d2)+" · "+(t.d2<today?"finished":t.d1>today?"starts in "+trDiff(today,t.d1)+" days":"day "+(trDiff(t.d1,today)+1)+" of "+(trDiff(t.d1,t.d2)+1));
-    $("thT").textContent="MVR "+fmt(Math.round(X.total*100)/100);thChips(["💳 Card "+fmt(Math.round(X.card*100)/100),"💵 Cash "+fmt(Math.round(X.cash*100)/100),"Opening cash: "+tpCashText(t)]);
+    $("thT").textContent="MVR "+fmt(Math.round(X.total*100)/100);thChips([["💳 Card",fmt(Math.round(X.card*100)/100)],["💵 Cash",fmt(Math.round(X.cash*100)/100)],["Opening cash",tpCashText(t)]]);
     const sb=(id,v)=>{const e=$(id);if(e)e.textContent=v},nf=flList(t).length,ni=(t.cash&&Array.isArray(t.cash._it))?t.cash._it.length:0;
     sb("tsfp","MVR "+fmt(Math.round(X.card*100)/100));sb("tsca","MVR "+fmt(Math.round(X.cash*100)/100));sb("tstr","Totals & charts");try{const Q=cbData(t);sb("tscb",Q.n?"MVR "+fmt(Math.round(Q.card*100)/100)+" · left "+insShort(Q.after):"Card spend & balance")}catch(e){}sb("tsmo","Now showing & coming");
     sb("tsfl",nf?nf+" flight"+(nf===1?"":"s")+" · live status":"Add your tickets");sb("tsit",ni?ni+" plan"+(ni===1?"":"s"):"Plan your days")}
@@ -5064,7 +5079,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="295",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="296",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
