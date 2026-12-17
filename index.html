@@ -1809,6 +1809,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
   <li>🏷️ <b>Loan names:</b> in Settings → Loans, tap a loan, then <b>Edit</b>, and type the name your bank uses. It shows on the loan card, in the Loan balance list and on the locked row in Expenses ahead. Leave it empty to keep "Loan 1", "Loan 2".</li>
   <li>🏦 <b>Loan balance and Expenses ahead:</b> when you tap <b>Pending → Paid</b> on a loan installment, the Loan balance drops by that installment straight away (you don't have to wait for the due date). The installment is counted once, even after the due date passes.</li>
   <li>🧳 <b>Expenses ahead in a trip:</b> on a trip's <b>Daily Expenses</b> page, the <b>Expenses ahead</b> card (at the bottom, tap to open) list what you still plan to pay on that trip. Add a name, an amount and (on a foreign trip) a currency: the trip currency, USD or MVR. Tap the round button to mark an item paid (tap it again to set it back); tap an item's name or amount to change or delete it; for trip-currency and USD items you can also add it to Daily Expenses as cash spent. At the bottom you see Total, Pending and Paid for each currency, and a rough MVR total. Local (MVR) trips only use MVR. Nothing here changes your bank balance.</li>
+  <li>💵 <b>Dollars or cash bought before the trip:</b> when you mark an Expenses ahead item as paid, tap “Cash bought, not spent yet”. It is not counted as trip spending. It counts only when you spend it.</li>
   <li>📊 <b>Average per day in a trip:</b> it is the money spent during the trip days divided by the trip days that have passed. Things bought before you left and paid-ahead items are not in the average. Before the trip starts it shows –.</li>
   <li>✅ <b>Paid items count as spent:</b> an Expenses ahead item you mark <b>Paid</b> inside a trip is money already used for that trip. It is added to the trip total (Trip Summary, the trip main page) and shows as <b>Paid ahead</b>. If you choose "Paid + add to cash spent" it is counted once, as cash. Set it back to Pending and it is removed from the total.</li>
   <li>🧮 <b>Expenses ahead totals:</b> at the bottom of the list you see the total of all items, the <b>Pending</b> amount still to pay and the <b>Paid this month</b> amount. Pending is what the Expense pending tile counts. A one-time item disappears once marked paid, so Paid this month only counts repeating items.</li>
@@ -3318,17 +3319,17 @@ function ahRender(){
     main.append(ck,tx,am);row.append(main);
     const save=()=>ahStore(t,list);
     ck.onclick=ev=>{ev.stopPropagation();
-      if(it.p){it.p=false;it.ad=false;save();ahRender();toast("Set back to Pending");return}
+      if(it.p){it.p=false;it.ad=false;it.nc=false;save();ahRender();toast("Set back to Pending");return}
       const old=row.querySelector(".pq");if(old){old.remove();return}
-      const canAdd=(c===lc||c==="USD"),q=mk("div",{className:"pq ahq"}),done=add=>{
-        it.p=true;it.pd=todayISO();it.ad=!!add;save();
+      const canAdd=(c===lc||c==="USD"),q=mk("div",{className:"pq ahq"}),done=(add,nc)=>{
+        it.p=true;it.pd=todayISO();it.ad=!!add;it.nc=!!nc;save();
         if(add){const r={id:uid(),d:todayISO(),k:"out",n:it.n||"Planned expense",t:"From expenses ahead",a:Math.round(num(it.a)*100)/100,to:null,ta:null,r:null,c:$("cacat").value||"",cur:c};CA.push(r);caPush({k:"s",r:Object.assign({},r)})}
-        ahRender();toast(add?"Marked paid and added to Daily Expenses":"Marked paid. It counts in your trip spending as paid ahead")};
+        ahRender();toast(nc?"Marked paid. Not counted as spent until you use the money":add?"Marked paid and added to Daily Expenses":"Marked paid. It counts in your trip spending as paid ahead")};
       q.append(mk("div",{className:"pqt",textContent:"Mark “"+(it.n||"this item")+"” ("+c+" "+fmt(num(it.a))+") as paid."+(canAdd?" Add it to Daily Expenses as cash spent too?":"")}));
       const rw=mk("div",{className:"pqb"});
       if(canAdd){const y=mk("button",{type:"button",textContent:"Paid + add to cash spent"});y.onclick=()=>done(true);rw.append(y)}
       const n=mk("button",{type:"button",className:canAdd?"ghost":"",textContent:canAdd?"Paid ahead (count as spent)":"Mark as paid"}),cn=mk("button",{type:"button",className:"ghost",textContent:"Cancel"});
-      n.onclick=()=>done(false);cn.onclick=()=>q.remove();rw.append(n,cn);q.append(rw);
+      n.onclick=()=>done(false);cn.onclick=()=>q.remove();const nb=mk("button",{type:"button",className:"ghost",textContent:"💵 Cash bought, not spent yet"});nb.onclick=()=>done(false,true);rw.append(n,nb,cn);q.append(rw);
       if(!canAdd)q.append(mk("div",{className:"pqn",textContent:c+" is paid by card or bank, so it is not a cash entry. It counts in your trip spending as paid ahead. Do not also add it in Card Transactions, or it is counted twice."}));
       row.append(q)};
     tx.onclick=am.onclick=()=>{            // tap the text to edit
@@ -3728,7 +3729,7 @@ function trCalc(at0){
   /* v306: Expenses ahead marked Paid inside a trip are money already used for the trip (unless already counted as cash spent) */
   let ahd=0,nAhd=0;const ahl=[];
   if(R.at){const used=new Set();ahList(R.at).forEach(it=>{
-    if(!it||!it.p||it.ad)return;
+    if(!it||!it.p||it.ad||it.nc)return;
     const c=String(it.cur||LC).toUpperCase(),a=num(it.a),nm=(it.n||"Planned expense").trim();
     const j=CA.findIndex((r,ix)=>!used.has(ix)&&r.k==="out"&&r.t==="From expenses ahead"&&String(r.cur||"").toUpperCase()===c&&Math.abs(num(r.a)-a)<0.005&&String(r.n||"Planned expense").trim()===nm);
     if(j>=0){used.add(j);return}
@@ -5216,7 +5217,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="307",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="308",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
