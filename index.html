@@ -1199,6 +1199,11 @@ button.rp,.ghost.rp{min-width:36px;min-height:36px}
 #patdlg{position:fixed;inset:0;z-index:9500;background:rgba(5,40,40,.6);display:flex;align-items:center;justify-content:center;padding:18px}
 #patdlg[hidden]{display:none}
 #patdlg .pdc{width:100%;max-width:320px;text-align:center;color:#fff;border-radius:28px;padding:22px 18px 18px;background:linear-gradient(160deg,var(--h1),var(--h3));box-shadow:0 24px 60px rgba(0,0,0,.4)}
+#lkch,#askbx{position:fixed;inset:0;z-index:9500;background:rgba(5,40,40,.6);display:flex;align-items:center;justify-content:center;padding:18px}#lkch[hidden],#askbx[hidden]{display:none}
+#lkch .pdc,#askbx .pdc{width:100%;max-width:320px;text-align:center;color:#fff;border-radius:28px;padding:22px 18px 16px;background:linear-gradient(160deg,var(--h1),var(--h3));box-shadow:0 24px 60px rgba(0,0,0,.4)}
+#lkch h3,#askbx h3{margin:0 0 6px;color:#fff;font-size:19px}#askbx p{white-space:pre-line}#lkch p,#askbx p{margin:0 0 14px;font-size:14px;line-height:1.4;color:#d6f5f1}
+#lkch .lkchb,#askbx .lkchb{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:16px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:700;box-shadow:none}
+#lkch .ghost,#askbx .ghost{margin-top:10px;background:none;border:0;color:#d6f5f1;text-decoration:underline;box-shadow:none;min-height:40px}
 #patdlg h3{margin:0 0 4px;color:#fff;font-size:18px}#patdlg p{margin:0 0 6px;font-size:14px;color:#d6f5f1;min-height:20px}
 #patdlg .ghost{margin-top:10px;background:none;border:0;color:#d6f5f1;text-decoration:underline;box-shadow:none}
 /* v274 no sideways overflow */
@@ -1226,6 +1231,8 @@ main,#appwrap{overflow-x:clip;max-width:100%}
   <div id="cbbody"></div>
 </div>
 </div>
+<div id="askbx" hidden role="alertdialog" aria-modal="true" aria-labelledby="askt"><div class="pdc"><h3 id="askt"></h3><p id="askm"></p><button type="button" id="aska" class="lkchb"></button><button type="button" id="askc" class="ghost">Cancel</button></div></div>
+<div id="lkch" hidden role="dialog" aria-modal="true" aria-label="Choose how to lock the app"><div class="pdc"><h3>Lock this app</h3><p>Choose how you want to unlock it. You can change this later in Settings → Security.</p><button type="button" id="lkch-fp" class="lkchb" style="display:none">👆 Use my fingerprint</button><button type="button" id="lkch-pat" class="lkchb">⬡ Set an unlock pattern</button><button type="button" id="lkch-pin" class="lkchb">🔢 Set a PIN</button><button type="button" id="lkch-x" class="ghost">Not now</button></div></div>
 <div id="patdlg" hidden role="dialog" aria-modal="true" aria-label="Set unlock pattern"><div class="pdc"><h3 id="patt">Draw your pattern</h3><p id="patm">Connect at least 4 dots.</p><div id="pat-set" class="patg"></div><button type="button" id="patx" class="ghost">Cancel</button></div></div>
 <div id="lock" hidden role="dialog" aria-modal="true" aria-label="Unlock My Money &amp; Trips"><div class="vv" id="lkv2" style="position:absolute;left:0;right:0;top:calc(14px + env(safe-area-inset-top,0px));text-align:center;color:rgba(255,255,255,.75);font-size:12px;letter-spacing:.3px"></div>
   <div class="lk-wrap">
@@ -2948,7 +2955,7 @@ async function fpSync(){
 }
 function fpPush(op){if(op.k==="s")scopeWarn(op.r.d);FPQ.push(op);lsSet("fpq",FPQ);lsSet("fp",FP);fpRender();fpStat("Saving…");fpFlush().then(()=>{if(!FPQ.length)fpStat("Saved ✓")}).catch(fpFail);if(op.k==="s")fpAutoMove(op.r)}
 /* v294: every card transaction with a known bank deduction is added to Expenses (Foreign) automatically */
-let FPAUTO=false;
+let FPAUTO=false,FPASK=false;
 function fpAutoOne(r){
   const o=num(r.o),b=num(r.b),cur=String(r.cur||"LKR").toUpperCase();
   const it={n:r.n||"Card transaction",t:[r.bk?"Bank: "+r.bk:"",r.t].filter(Boolean).join(" · "),a:b,c:"Foreign",d:isoOf(r.d)||todayISO(),id:uid(),o:o,cur:cur,r:o>0?Math.round(b/o*1e8)/1e8:0};
@@ -2964,9 +2971,9 @@ function fpAutoMove(only){
   if(!only&&flag!=="1"){
     if(flag==="0"||$("fpv").hidden)return;
     const tot=rows.reduce((a,r)=>a+num(r.b),0);
-    let ok=false;try{ok=confirm("Add "+rows.length+" earlier card transaction"+(rows.length===1?"":"s")+" (MVR "+fmt(tot)+") to your Expenses?\n\nOnly press OK if you have not already entered them as expenses, or they will be counted twice. New card transactions are added automatically from now on.")}catch(e){}
-    try{localStorage.setItem("fpauto",ok?"1":"0")}catch(e){}
-    if(!ok)return;
+    if(FPASK)return;FPASK=true;
+    askBox("Add earlier card payments?","Add "+rows.length+" earlier card transaction"+(rows.length===1?"":"s")+" (MVR "+fmt(tot)+") to your Expenses?\n\nChoose Add only if you have not already entered them as expenses, or they will be counted twice. New card transactions are added automatically from now on.","Add to Expenses","Not now").then(ok=>{FPASK=false;try{localStorage.setItem("fpauto",ok?"1":"0")}catch(e){}if(ok)fpAutoMove()});
+    return;
   }
   if(only&&flag==="")try{localStorage.setItem("fpauto","1")}catch(e){}
   FPAUTO=true;
@@ -4782,11 +4789,11 @@ $("cgo").onclick=async()=>{
   }
 };
 
-function logout(e){
+async function logout(e){
   if(e&&e.preventDefault)e.preventDefault();
   const un=(PEND||[]).length+(PENDI||[]).length+(EQ||[]).length;
   const msg=un?("You have "+un+" entry(s) not saved to the database yet. Logging out will lose them. Log out anyway?"):"Log out of My Money & Trips on this phone? Your data stays safe in your database.";
-  if(!confirm(msg))return;
+  if(!(await askBox(un?"Log out and lose "+un+" unsaved?":"Log out?",msg,"Log out","Stay logged in",true)))return;
   if(SB&&SB.at){fetch(SB.url+"/auth/v1/logout",{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+SB.at}}).catch(()=>{})}
   ["sb","cache","pend","pendi","eq","pin","pinlen","fpid","lkm","pat","ca","caq","carate","trip","trips","tpq","tripact","tpins","pgpins","caclosed","fp","fpq"].forEach(k=>{try{localStorage.removeItem(k)}catch(x){}});
   PEND=[];PENDI=[];EQ=[];SB=null;ready=false;S=blank();
@@ -4797,11 +4804,20 @@ function lkIcon(){const b=$("lk");if(!b)return;if(fpOn()){b.innerHTML=FPSVG;b.ti
 window.lkIcon=lkIcon;lkIcon();
 $("lk").onclick=async()=>{
   if(!(lsGet("pin")||patOn()||fpOn())){
-    if(await fpOK()){if(confirm("Use your fingerprint to lock and unlock this app?")){await fpEnable();lkIcon();if(fpOn())lock()}}
-    else toast("Set a PIN or pattern in Settings first");
-    return}
+    $("lkch-fp").style.display=(await fpOK())?"":"none";$("lkch").hidden=false;return}
   lock()};
 
+function askBox(title,msg,ok,cancel,danger){
+  return new Promise(res=>{
+    const d=$("askbx");$("askt").textContent=title;$("askm").textContent=msg;const a=$("aska"),c=$("askc");a.textContent=ok||"OK";c.textContent=cancel||"Cancel";
+    a.style.background=danger?"#dc2626":"rgba(255,255,255,.2)";
+    const done=v=>{d.hidden=true;a.onclick=c.onclick=null;res(v)};a.onclick=()=>done(true);c.onclick=()=>done(false);d.hidden=false;
+  });
+}
+$("lkch-x").onclick=()=>{$("lkch").hidden=true};
+$("lkch-fp").onclick=async()=>{$("lkch").hidden=true;await fpEnable();lkIcon();if(fpOn())lock()};
+$("lkch-pat").onclick=()=>{$("lkch").hidden=true;patOpen()};
+$("lkch-pin").onclick=()=>{$("lkch").hidden=true;try{fsOpen($("c3"))}catch(e){}const r=$("pinrow");r.classList.remove("col");setTimeout(()=>{try{r.scrollIntoView({block:"center"});$("pin").focus()}catch(e){}},300)};
 function start(){
   $("setup").hidden=true;$("appwrap").hidden=false;
   const c=lsGet("cache");if(c){S=Object.assign(blank(),c);S.inc=c.inc||[];setClosed(null);render();totals()}
@@ -5132,7 +5148,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="300",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="302",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
