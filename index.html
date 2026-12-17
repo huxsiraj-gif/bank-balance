@@ -844,6 +844,11 @@ html[data-theme=light] #foot a,html[data-theme=light] #foot span{color:var(--ink
 #fab.on{transform:rotate(45deg)}
 #fabm{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 #fabm[hidden]{display:none}
+/* v312: solid, high-contrast add-menu buttons */
+#fabm button{border:0!important;color:#fff!important;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.25);box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 2px rgba(255,255,255,.16)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#fabm button[data-t="e"]{background:#e2563b!important}
+#fabm button[data-t="f"]{background:#2b7be0!important}
+#fabm button[data-t="i"]{background:#12a150!important}
 #fabm button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 
 /* v191: calmer background, trend chart, section colours */
@@ -5220,7 +5225,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="311",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="312",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
