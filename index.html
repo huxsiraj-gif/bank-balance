@@ -1743,7 +1743,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 <li><b>Add:</b> tap <b>+</b>. <b>Expense</b> = name, amount, category, date. <b>Expense-Foreign</b> = amount in another currency plus the rate to MVR. <b>Income</b> = name, amount, date.</li>
 <li><b>History:</b> the list of everything you added. Use the month box and the search box to find entries. <b>Download CSV</b> saves the list you are looking at.</li>
 <li><b>Edit:</b> tap an entry in History, change it, save. <b>Delete:</b> tap the 🗑 on the entry (it asks you to tap again).</li>
-<li><b>Categories:</b> every expense has one (Food, Shop, Bills, Fuel, Hotel, Transport and more). Tap the spending chart to see totals by category.</li>
+<li><b>Categories:</b> every expense has one (Food, Shop, Bills, Fuel, Restaurant, Transport and more). Tap the spending chart to see totals by category.</li>
 <li><b>Bank SMS:</b> tap the 📩 icon at the top, or copy a bank SMS and come back to the app. The app reads the amount and shop, you check it, then tap <b>Add as expense</b> (or <b>Skip</b>). A message you already handled is ignored if it appears again.</li>
 </ul>
 </details>
@@ -2044,7 +2044,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 <div id="alm" hidden role="alertdialog" aria-modal="true" aria-labelledby="alt"><div class="alc"><div class="ali">⚠️</div><h3 id="alt">Real Balance is low</h3><p id="alp"></p><div class="alr"><button type="button" id="alok">OK</button></div></div></div>
 
 <script>
-const CATS=["Bills","Food","Shop","Hotel","Transport","Fuel","Health","Withdrawal","Transfer","Foreign","Other"];
+const CATS=["Bills","Food","Shop","Restaurant","Transport","Fuel","Health","Withdrawal","Transfer","Foreign","Other"];
 const COLORS=["#0b8f86","#e0a526","#6a7be0","#e0645a","#58b368","#a35fc7","#7a8b99","#d96aa0","#8d6e4f","#3ab0d9","#e07b39"];
 const TCATS=CATS.concat(["Shopping","Movie","Breakfast","Lunch","Dinner"]),TCOLORS=COLORS.concat(["#c9528a","#5b6cc4","#e8b23c","#3f9d6b","#8a5fd0"]);
 const KEYS=["c1","c2","c7","c8","c3","c6","c5"];
@@ -2427,7 +2427,7 @@ function renderHist(){
   const box=$("exp");box.textContent="";
   const list=sortedItems(S.exp,S.inc).filter(it=>matches(it.r,curMon,q,it.t==="e")&&catOk(it.r,it.t==="e"));
   if(!list.length)box.append(mk("p",{className:"mute",textContent:(S.exp.length||S.inc.length)?"Nothing matches.":"No entries yet."}));
-  const CIC={Bills:"🧾",Food:"🍽️",Shop:"🛍️",Hotel:"🏨",Transport:"🚕",Fuel:"⛽",Health:"💊",Withdrawal:"🏧",Transfer:"🔁",Foreign:"🌍",Other:"🧩"};
+  const CIC={Bills:"🧾",Food:"🍽️",Shop:"🛍️",Restaurant:"🍛",Transport:"🚕",Fuel:"⛽",Health:"💊",Withdrawal:"🏧",Transfer:"🔁",Foreign:"🌍",Other:"🧩"};
   const dayT={};list.forEach(it=>{if(it.t==="e")dayT[it.iso]=(dayT[it.iso]||0)+num(it.r.a)});
   let lastIso=null;
   list.forEach(it=>{
@@ -4101,7 +4101,7 @@ function smCat(n){
   n=(n||"").toLowerCase();
   /* learn from you: the category you used last time for the same shop wins */
   try{if(n.length>2&&typeof S!=="undefined"&&S.exp)for(let i=S.exp.length-1;i>=0;i--){const e=S.exp[i],en=(e.n||"").toLowerCase();if(en&&(en===n||(en.length>3&&(n.includes(en)||en.includes(n))))){const c=catOf(e);if(CATS.includes(c)&&c!=="Other")return c}}}catch(e){}
-  const R=[["Fuel",/fuel|petrol|diesel|\bmtcc\b|\bsto\b|\bshell\b/],["Transport",/taxi|ferry|speedboat|bus|airline|flight|airport|uber|grab|\bmal\b.*(ferry)|mtcc/],["Food",/cafe|café|restaurant|pizza|burger|coffee|food|kitchen|bakery|grill|hotdaka|shawarma|mart|super|\bsto\b|foodmart|fahi|dhonveli/],["Shop",/shop|store|mall|retail|amazon|aliexpress|daraz|lulu|market|fashion|pharm.*shop/],["Health",/pharmacy|hospital|clinic|medic|health|dental|\bigmh\b|\bada\b/],["Bills",/dhiraagu|ooredoo|stelco|\bmwsc\b|\bmwsc\b|bill|utility|insurance|netflix|spotify|subscription|apple\.com|google/],["Hotel",/hotel|resort|guesthouse|inn\b|booking\.com|agoda|airbnb|lodge/],["Withdrawal",/atm|cash withdraw|withdrawal/],["Transfer",/transfer|trf|sent to|ibft|fund/]];
+  const R=[["Fuel",/fuel|petrol|diesel|\bmtcc\b|\bsto\b|\bshell\b/],["Transport",/taxi|ferry|speedboat|bus|airline|flight|airport|uber|grab|\bmal\b.*(ferry)|mtcc/],["Food",/cafe|café|restaurant|pizza|burger|coffee|food|kitchen|bakery|grill|hotdaka|shawarma|mart|super|\bsto\b|foodmart|fahi|dhonveli/],["Shop",/shop|store|mall|retail|amazon|aliexpress|daraz|lulu|market|fashion|pharm.*shop/],["Health",/pharmacy|hospital|clinic|medic|health|dental|\bigmh\b|\bada\b/],["Bills",/dhiraagu|ooredoo|stelco|\bmwsc\b|\bmwsc\b|bill|utility|insurance|netflix|spotify|subscription|apple\.com|google/],["Restaurant",/restaurant|hotel|resort|guesthouse|inn\b|booking\.com|agoda|airbnb|lodge/],["Withdrawal",/atm|cash withdraw|withdrawal/],["Transfer",/transfer|trf|sent to|ibft|fund/]];
   for(const [c,r] of R)if(r.test(n))return c;return "Other";
 }
 function smParse(raw){
@@ -5265,7 +5265,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="321",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="322",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
