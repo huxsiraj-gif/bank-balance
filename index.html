@@ -3388,7 +3388,7 @@ function caRender(){
     const em=$(ii);em.textContent="";
     const spm=CAs.filter(r=>r.k==="out"&&String(r.cur||LCUR).toUpperCase()===c).reduce((t,r)=>t+(V0.sp[r.id]||0),0),isU=c==="USD",inT=isU?x.i:x.i+x.x;
     const ln=(t,cl)=>em.append(mk("span",{className:"sp "+(cl||""),textContent:t}));
-    ln("In "+fmt(inT)+);
+    ln("In "+fmt(inT));
     if(isU&&x.x)ln("Exchanged −"+fmt(x.x));if(!isU&&x.x)ln("from USD exchange");
     ln("Spent "+fmt(x.o),"b");if(x.o>0&&spm>0)ln("≈ MVR "+fmt(Math.round(spm*100)/100),"b");
   });
@@ -5244,7 +5244,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="314",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="315",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
