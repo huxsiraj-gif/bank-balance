@@ -1535,6 +1535,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 <div class="wrap">
   <div class="thh"><div class="tr"><button class="ghost" id="thb" aria-label="Back to dashboard">Back ›</button><h1 id="tht">Trip</h1><span></span></div>
     <div class="thmeta"><small id="thd"></small><div id="thtime" style="display:none"></div></div><span class="thlab">Total trip spending</span><b id="thT"></b><small id="thq"></small><em id="thi"></em></div>
+  <button id="threp" class="ghost" hidden style="width:100%;margin:2px 0 12px;min-height:46px;font-weight:700">📦 Saved trip report</button>
   <div class="thsec">Money</div><div class="pages thp"><button id="fpopen" class="pg tl" style="--tc:#38bdf8"><span class="tic">💳</span><b>Card Transactions</b><small id="tsfp"></small></button><button id="caopen" class="pg tl" style="--tc:#34d399"><span class="tic">💵</span><b>Daily Expenses</b><small id="tsca"></small></button><button id="cbopen" class="pg tl" style="--tc:#fb923c"><span class="tic">🏦</span><b>Card &amp; Bank</b><small id="tscb"></small></button><button id="tropen" class="pg tl" style="--tc:#a78bfa"><span class="tic">🧳</span><b>Trip Summary</b><small id="tstr"></small></button></div><div class="thsec">Plan &amp; explore</div><div class="pages thp thp3"><button id="flopen" class="pg tl" style="--tc:#3b82f6"><span class="tic">✈️</span><b>Flight itinerary</b><small id="tsfl"></small></button><button id="itopen" class="pg tl" style="--tc:#f59e0b"><span class="tic">🗺️</span><b>Travel itinerary</b><small id="tsit"></small></button><button id="moopen" class="pg tl" style="--tc:#f472b6"><span class="tic">🎬</span><b>Movies</b><small id="tsmo"></small></button></div>
   <div class="card" id="cvcard">
     <h2><em class="ti">💱</em>Currency converter</h2>
@@ -1834,6 +1835,8 @@ main,#appwrap{overflow-x:clip;max-width:100%}
   <li>🏦 <b>Loan balance and Expenses ahead:</b> when you tap <b>Pending → Paid</b> on a loan installment, the Loan balance drops by that installment straight away (you don't have to wait for the due date). The installment is counted once, even after the due date passes.</li>
   <li>🧳 <b>Expenses ahead in a trip:</b> on a trip's <b>Daily Expenses</b> page, the <b>Expenses ahead</b> card (at the bottom, tap to open) list what you still plan to pay on that trip. Add a name, an amount and (on a foreign trip) a currency: the trip currency, USD or MVR. Tap the round button to mark an item paid (tap it again to set it back); tap an item's name or amount to change or delete it; for trip-currency and USD items you can also add it to Daily Expenses as cash spent. At the bottom you see Total, Pending and Paid for each currency, and a rough MVR total. Local (MVR) trips only use MVR. Nothing here changes your bank balance.</li>
   <li>🧳 <b>Trip screens tidied:</b> each figure now appears once. The trip page shows the total and where it comes from, Trip Summary shows the analysis, Card &amp; Bank shows the bank balance, and Daily Expenses shows cash left and exchanges.</li>
+  <li>🧳 <b>While you are on a trip:</b> when you open the app and today is inside a trip, the trip page opens by itself after the welcome card.</li>
+  <li>📦 <b>After a trip:</b> a finished trip keeps a saved report (totals, categories, currencies, exchanges, cash left). Open it from the trip page (“Saved trip report”) or from the 📦 Report button on the trip in Settings. You can download it as CSV or update it from the latest data.</li>
   <li>💱 <b>Converter manual rates:</b> they start from the rate of the exchange you are spending now. When that exchange is used up they switch to the next exchange rate. If you type your own rate it stays until that happens.</li>
   <li>🔁 <b>Several exchanges:</b> every exchange keeps its own rate. Your spending uses the oldest exchange first. When that LKR is used up, the next exchange rate is used. The exchange line under the balance tells you which rate is in use now.</li>
   <li>🧳 <b>Trip page total:</b> total trip spending = paid ahead + cash spent + card. Below it you see cash spent in the local currency, in USD and in MVR, and the dollars you have not exchanged yet.</li>
@@ -3665,6 +3668,70 @@ function tripArchived(t){
 function tpSetArc(t,v){
   t.cash=Object.assign({},t.cash||{},{_arc:v});TRIPS=TRIPS.map(x=>x.id===t.id?t:x);tpPush({k:"s",r:t});
 }
+/* ---- finished trips: a saved report that stays as it was, for future reference ---- */
+function trSnapshot(t){
+  const R2=x=>Math.round(x*100)/100,T=trCalc(t),LC=tripCur(t),L=CA.filter(r=>inTrip(t,r.d)),b=caBal(L,LC),V=caValue(L,LC),mu=V.mu,rd=o=>{const q={};Object.keys(o||{}).forEach(k=>{q[k]=R2(o[k])});return q};
+  const usd=Math.max(0,R2(b.USD.bal)),lcl=R2(b[LC]?b[LC].bal:0),mvrLeft=R2(usd*mu+(LC==="MVR"?lcl:V.lotsMvr));
+  return {v:1,at:todayISO(),name:tripName(t),d1:t.d1,d2:t.d2,lc:LC,total:R2(T.total),card:R2(T.card),cash:R2(T.cash),ahd:R2(T.ahd),nAhd:T.nAhd,nCard:T.nCard,nCash:T.nCash,days:T.tripDays,per:R2(T.per),
+    cats:rd(T.cats),cashCur:rd(T.cashCur),cardCur:rd(T.cardCur),cardMvr:rd(T.cardMvr),left:{USD:usd,lc:lcl,mvr:mvrLeft},
+    ex:L.filter(r=>r.k==="ex").map(r=>({d:r.d,usd:num(r.a),lc:num(r.ta),r:num(r.r)})),
+    ah:((t.cash&&t.cash._ah)||[]).filter(i=>i.p).map(i=>({n:i.n,cur:i.cur,a:num(i.a),nc:!!i.nc}))};
+}
+function tpFreeze(t,force){
+  if(!t||!t.d2||t.d2>=todayISO())return false;
+  if(t.cash&&t.cash._sum&&!force)return false;
+  try{t.cash=Object.assign({},t.cash||{},{_sum:trSnapshot(t)});TRIPS=TRIPS.map(x=>x.id===t.id?t:x);tpPush({k:"s",r:t});return true}catch(e){return false}
+}
+function tpFreezeCheck(){TRIPS.slice().forEach(t=>{if(t.d2&&t.d2<todayISO()&&!(t.cash&&t.cash._sum))tpFreeze(t)})}
+function trptCsv(S){
+  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',rows=[["Section","Item","Value"],["Trip","Name",S.name],["Trip","Dates",S.d1+" to "+S.d2],["Trip","Saved on",S.at],["Total","Total trip spending (MVR)",S.total],["Total","Paid ahead (MVR)",S.ahd],["Total","Cash spent (MVR)",S.cash],["Total","Card (MVR)",S.card],["Total","Average per day (MVR)",S.per]];
+  Object.keys(S.cats).forEach(k=>rows.push(["Category (MVR)",k,S.cats[k]]));
+  Object.keys(S.cashCur).forEach(k=>rows.push(["Cash spent in "+k,k,S.cashCur[k]]));
+  Object.keys(S.cardCur).forEach(k=>rows.push(["Card spent in "+k,k+" (bank deducted MVR "+(S.cardMvr[k]||0)+")",S.cardCur[k]]));
+  S.ex.forEach(x=>rows.push(["Exchange",x.d,"USD "+x.usd+" -> "+S.lc+" "+x.lc+" @ "+x.r]));
+  S.ah.forEach(x=>rows.push(["Paid ahead",x.n+(x.nc?" (cash bought, not counted)":""),x.cur+" "+x.a]));
+  rows.push(["Left","USD in hand",S.left.USD],["Left",S.lc+" in hand",S.left.lc],["Left","Cash left in MVR",S.left.mvr]);
+  const blob=new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="trip-report-"+String(S.name).replace(/\W+/g,"-").toLowerCase()+".csv";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+function trptOpen(t){
+  if(!t)return;if(!(t.cash&&t.cash._sum))tpFreeze(t,true);
+  const S=t.cash&&t.cash._sum;if(!S){toast("Report not ready yet");return}
+  const old=$("trpt");if(old)old.remove();
+  const o=mk("div",{id:"trpt"});o.setAttribute("role","dialog");o.setAttribute("aria-label","Trip report");
+  o.style.cssText="position:fixed;inset:0;z-index:2600;overflow:auto;background:var(--bg);padding:14px 14px 40px;color:var(--ink)";
+  const hd=mk("div",{style:"display:flex;align-items:center;gap:10px;margin-bottom:10px"});
+  hd.append(mk("h2",{textContent:"📦 "+S.name,style:"flex:1;margin:0;font-size:19px"}));
+  const bk=mk("button",{type:"button",className:"ghost",textContent:"Close ›",style:"min-height:40px;padding:0 14px"});bk.onclick=()=>o.remove();hd.append(bk);o.append(hd);
+  const card=(title)=>{const c=mk("div",{className:"card",style:"margin:0 0 12px;padding:14px"});if(title)c.append(mk("h3",{textContent:title,style:"margin:0 0 8px;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em"}));o.append(c);return c};
+  const row=(c,a,v,bold)=>{const r=mk("div",{style:"display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)"});r.append(mk("span",{textContent:a}),mk("b",{textContent:v,style:bold?"font-size:16px":""}));c.append(r)};
+  let c=card();c.append(mk("div",{textContent:dlabel(S.d1)+" → "+dlabel(S.d2)+" · "+S.days+" days",className:"mute sm"}),mk("div",{textContent:"MVR "+fmt(S.total),style:"font-size:30px;font-weight:800;margin:4px 0"}),mk("div",{textContent:"Total trip spending · saved "+dlabel(S.at),className:"mute sm"}));
+  c=card("Where the total comes from");row(c,"Paid ahead ("+S.nAhd+")","MVR "+fmt(S.ahd));row(c,"Cash spent ("+S.nCash+")","MVR "+fmt(S.cash));row(c,"Card ("+S.nCard+")","MVR "+fmt(S.card));row(c,"Average per trip day","MVR "+fmt(S.per));
+  const ck=Object.keys(S.cats).sort((a,b)=>S.cats[b]-S.cats[a]);
+  if(ck.length){c=card("By category");ck.forEach(k=>row(c,k,"MVR "+fmt(S.cats[k])))}
+  const cc=Object.keys(S.cashCur),dc=Object.keys(S.cardCur);
+  if(cc.length||dc.length){c=card("Spent by currency");cc.forEach(k=>row(c,"Cash "+k,k+" "+fmt(S.cashCur[k])));dc.forEach(k=>row(c,"Card "+k,k+" "+fmt(S.cardCur[k])+" · bank MVR "+fmt(S.cardMvr[k]||0)))}
+  if(S.ex.length){c=card("Exchanges");S.ex.forEach(x=>row(c,dlabel(x.d),"USD "+fmt(x.usd)+" → "+S.lc+" "+fmt(x.lc)+" @ "+x.r))}
+  if(S.ah.length){c=card("Paid ahead");S.ah.forEach(x=>row(c,x.n+(x.nc?" (cash bought)":""),x.cur+" "+fmt(x.a)))}
+  c=card("Cash left at the end");row(c,"USD",fmt(S.left.USD));if(S.lc!=="MVR")row(c,S.lc,fmt(S.left.lc));row(c,"Total value","MVR "+fmt(S.left.mvr),true);
+  const ac=mk("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"});
+  const dl=mk("button",{type:"button",textContent:"⬇ Download report (CSV)",style:"min-height:46px"}),rf=mk("button",{type:"button",className:"ghost",textContent:"↻ Update from latest data",style:"min-height:46px"});
+  dl.onclick=()=>trptCsv(S);rf.onclick=()=>{tpFreeze(t,true);trptOpen(t);toast("Report updated")};ac.append(dl,rf);o.append(ac);
+  o.append(mk("p",{className:"mute sm",textContent:"This report is saved with the trip, so it stays here after the trip is archived.",style:"text-align:center;margin-top:12px"}));
+  document.body.append(o);
+}
+function tripAutoOpen(tries){
+  try{
+    if(tripAutoOpen.done)return;
+    const today=todayISO();
+    if(!TRIPS.length&&(tries||0)<10){setTimeout(()=>tripAutoOpen((tries||0)+1),700);return}
+    const t=TRIPS.find(x=>x.d1&&x.d2&&x.d1<=today&&today<=x.d2);
+    tripAutoOpen.done=true;if(!t)return;
+    if(document.getElementById("wel"))return;
+    try{localStorage.setItem("tripact",t.id)}catch(e){}
+    thOpen(t.id);
+  }catch(e){}
+}
 function tpCard(t,arc){
   const today=todayISO(),st=t.d2<today?["Finished","fin"]:t.d1>today?["Upcoming","up"]:["In progress","now"];
   const days=t.d1>today?Math.max(0,budDiff(today,t.d1)):0;
@@ -3679,6 +3746,7 @@ function tpCard(t,arc){
   const go=()=>{try{fsClose()}catch(e){}thOpen(t.id)};
   op.onclick=ev=>{ev.stopPropagation();go()};ed.onclick=ev=>{ev.stopPropagation();tpOpen(t)};
   ac.append(op,ed);
+  if(t.d2&&t.d2<todayISO()){const rp=mk("button",{type:"button",className:"tped2",textContent:"📦 Report"});rp.onclick=ev=>{ev.stopPropagation();try{fsClose()}catch(e){}trptOpen(t)};ac.append(rp)}
   if(arc){const rb=mk("button",{type:"button",className:"tped2",textContent:"↩ Restore"});rb.onclick=ev=>{ev.stopPropagation();tpSetArc(t,0);toast("Restored – shown on the main page again")};ac.append(rb)}
   c.append(ac);c.onclick=go;c.onkeydown=ev=>{if(ev.key==="Enter")go()};
   return c;
@@ -3708,6 +3776,7 @@ async function tripsLoad(){
     if(!Array.isArray(d))return;
     if(TPQ.length)return;
     TRIPS=d;lsSet("trips",TRIPS);TPOK=true;tpRender();try{tpEnsureCash()}catch(e){}
+    setTimeout(()=>{try{tpFreezeCheck()}catch(e){}},6000);
     if(typeof trRender==="function"&&!$("trv").hidden)trRender();
   }catch(e){
     const m=String(e.message||e);
@@ -3737,7 +3806,7 @@ function tpSave(){
   if(!d2){toast("Enter the arrival date");$("tpd2").focus();return}
   if(d2<d1){toast("Arrival date must be after the departure date");$("tpd2").focus();return}
   const lc=$("tpcu").value,prev=tpEdit&&tpEdit.cash||{},cash={_c:lc},amts={USD:num($("tpu").value)};amts[lc]=num($("tpl").value);
-  cash._city=$("tpcity").value.trim();try{const xy=$("tpcity").dataset.xy;if(xy)cash._xy=JSON.parse(xy)}catch(e){}if(prev._it)cash._it=prev._it;if(prev._ah)cash._ah=prev._ah;if(prev._fl)cash._fl=prev._fl;if(prev._fld)cash._fld=prev._fld;if(prev._arc!==undefined)cash._arc=prev._arc;
+  cash._city=$("tpcity").value.trim();try{const xy=$("tpcity").dataset.xy;if(xy)cash._xy=JSON.parse(xy)}catch(e){}if(prev._it)cash._it=prev._it;if(prev._ah)cash._ah=prev._ah;if(prev._fl)cash._fl=prev._fl;if(prev._fld)cash._fld=prev._fld;if(prev._arc!==undefined)cash._arc=prev._arc;if(prev._sum)cash._sum=prev._sum;
   Object.keys(prev).forEach(k=>{if(k!=="_c"&&k!=="_city"&&k!=="_xy"&&k!=="_it"&&k!=="_ah"&&k!=="_fl"&&k!=="_fld"&&k!=="_arc"&&k!=="USD"&&k!==lc&&prev[k]&&prev[k].id){CA=CA.filter(x=>x.id!==prev[k].id);caPush({k:"d",id:prev[k].id})}});
   ["USD",lc].forEach(cur=>{
     const a=Math.round(amts[cur]*100)/100,pid=prev[cur]&&prev[cur].id,ex=pid?CA.find(x=>x.id===pid):null;
@@ -4838,6 +4907,7 @@ function thRender(){
   const t=scopeTrip();if(!t&&$("thub").hidden)return;
   const today=todayISO();
   $("tht").textContent=t?"🧳 "+tripName(t):"🧳 All trips";
+  {const rb=$("threp");if(rb)rb.hidden=!(t&&t.d2&&t.d2<today)}
   try{ptRender().catch(()=>{})}catch(e){}
   try{wxLoad(t,false)}catch(e){}
   if(t){const X=trCalc(t);
@@ -5256,7 +5326,7 @@ function cbCsv(D){
 function cbOpen(){$("cbv").hidden=false;document.body.style.overflow="hidden";$("cbv").scrollTop=0;try{cbRender()}catch(e){$("cbbody").textContent="Could not build this page: "+e.message}}
 function cbClose(){$("cbv").hidden=true;document.body.style.overflow=""}
 function cbLive(){const v=$("cbv");if(v&&!v.hidden){const y=v.scrollTop;cbRender();v.scrollTop=y}}
-$("cbopen").onclick=cbOpen;$("cbb").onclick=cbClose;$("cbv").addEventListener("keydown",ev=>{if(ev.key==="Escape")cbClose()});
+$("cbopen").onclick=cbOpen;$("threp").onclick=()=>{const t=scopeTrip();if(t)trptOpen(t)};$("cbb").onclick=cbClose;$("cbv").addEventListener("keydown",ev=>{if(ev.key==="Escape")cbClose()});
 
 $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==="Escape")insClose()});
 /* tell the person when a newer version is online, so they do not have to close and open the app twice */
@@ -5281,7 +5351,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="324",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="325",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
@@ -5901,8 +5971,8 @@ function welShow(){
   const bx=document.createElement("div");bx.className="wb";const l=document.createElement("span");l.textContent="Bank balance";const v=document.createElement("b");v.textContent="MVR "+($("bal")?$("bal").textContent:"");bx.append(l,v);
   const go=document.createElement("button");go.type="button";go.textContent="📩 Update expenses from bank SMS ›";
   const cl=document.createElement("button");cl.type="button";cl.className="ghost";cl.textContent="Continue";
-  const end=()=>{o.classList.remove("on");setTimeout(()=>o.remove(),260);setTimeout(cuRun,120)};
-  go.onclick=()=>{end();$("smopen").click()};cl.onclick=end;o.onclick=e=>{if(e.target===o)end()};
+  const end=(auto)=>{o.classList.remove("on");setTimeout(()=>o.remove(),260);setTimeout(cuRun,120);if(auto!==false)setTimeout(tripAutoOpen,420)};
+  go.onclick=()=>{tripAutoOpen.done=true;end(false);$("smopen").click()};cl.onclick=()=>end();o.onclick=e=>{if(e.target===o)end()};
   c.append(t,sb,bx,go,cl);o.append(c);document.body.append(o);requestAnimationFrame(()=>o.classList.add("on"));
 }
 const welT=setInterval(()=>{try{const sp=$("splash");if(ready&&$("appwrap")&&!$("appwrap").hidden&&$("lock").hidden&&(!sp||sp.classList.contains("out")||!sp.isConnected||getComputedStyle(sp).visibility==="hidden")){clearInterval(welT);setTimeout(welShow,300)}}catch(e){}},400);
