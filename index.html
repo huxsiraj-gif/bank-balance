@@ -1836,6 +1836,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
   <li>🧳 <b>Expenses ahead in a trip:</b> on a trip's <b>Daily Expenses</b> page, the <b>Expenses ahead</b> card (at the bottom, tap to open) list what you still plan to pay on that trip. Add a name, an amount and (on a foreign trip) a currency: the trip currency, USD or MVR. Tap the round button to mark an item paid (tap it again to set it back); tap an item's name or amount to change or delete it; for trip-currency and USD items you can also add it to Daily Expenses as cash spent. At the bottom you see Total, Pending and Paid for each currency, and a rough MVR total. Local (MVR) trips only use MVR. Nothing here changes your bank balance.</li>
   <li>🧳 <b>Trip screens tidied:</b> each figure now appears once. The trip page shows the total and where it comes from, Trip Summary shows the analysis, Card &amp; Bank shows the bank balance, and Daily Expenses shows cash left and exchanges.</li>
   <li>🧳 <b>While you are on a trip:</b> when you open the app and today is inside a trip, the trip page opens by itself after the welcome card.</li>
+  <li>🎯 <b>Trip budget:</b> on the trip page, Total budget = opening dollars + tickets paid ahead. “Out of budget so far” = budget − dollars not exchanged − card, so exchanged dollars count even while the LKR is still in your hand. “Cash spent” below it is what you really spent. A paid-ahead item paid from your cash pile should be ticked as already in cash so it is not counted twice.</li>
   <li>📦 <b>After a trip:</b> a finished trip keeps a saved report (totals, categories, currencies, exchanges, cash left). Open it from the trip page (“Saved trip report”) or from the 📦 Report button on the trip in Settings. You can download it as CSV or update it from the latest data.</li>
   <li>💱 <b>Converter manual rates:</b> they start from the rate of the exchange you are spending now. When that exchange is used up they switch to the next exchange rate. If you type your own rate it stays until that happens.</li>
   <li>🔁 <b>Several exchanges:</b> every exchange keeps its own rate. Your spending uses the oldest exchange first. When that LKR is used up, the next exchange rate is used. The exchange line under the balance tells you which rate is in use now.</li>
@@ -4916,6 +4917,7 @@ function thRender(){
     $("thq").textContent="Total = paid ahead + cash spent + card (MVR)";
     const ch=[["🗓️ Paid ahead",fmt(R2(X.ahd))],["💵 Cash spent",fmt(R2(X.cash))],["💳 Card",fmt(R2(X.card))]];
     if(!loc){ch.push(["Spent in "+LC,fmt(R2(X.cashCur[LC]||0))],["Spent in USD ≈",fmt(R2(X.cash/mu))]);
+      if(bb.USD.i>0){const bu=R2(bb.USD.i*mu+X.ahd),bl=R2(Math.max(0,bb.USD.bal)*mu);ch.push(["🎯 Total budget","MVR "+fmt(bu)+" · opening USD "+fmt(bb.USD.i)+" (MVR "+fmt(R2(bb.USD.i*mu))+") + paid ahead MVR "+fmt(R2(X.ahd))],["📤 Out of budget so far","MVR "+fmt(R2(bu-bl-X.card))+" + card "+fmt(R2(X.card))+" · includes dollars exchanged, even LKR still in hand"])}
       if(bb.USD.i>0||bb.USD.x>0)ch.push(["💲 Dollars not exchanged yet","USD "+fmt(Math.max(0,bb.USD.bal))+" · ≈ MVR "+fmt(R2(Math.max(0,bb.USD.bal)*mu))+" · opening USD "+fmt(bb.USD.i)])}
     thChips(ch)}
     const sb=(id,v)=>{const e=$(id);if(e)e.textContent=v},nf=flList(t).length,ni=(t.cash&&Array.isArray(t.cash._it))?t.cash._it.length:0;
@@ -5351,7 +5353,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="325",APP_DATE="16 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="326",APP_DATE="23 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
