@@ -4922,7 +4922,7 @@ function thRender(){
     const ch=[["🗓️ Paid ahead",fmt(R2(X.ahd))],["💵 Cash spent",fmt(R2(X.cash))],["💳 Card",fmt(R2(X.card))]];
     if(!loc&&bb.USD.i>0){const bu=R2(bb.USD.i*mu+X.ahd+X.card),bl=R2(Math.max(0,bb.USD.bal)*mu),sp=R2(bu-bl-X.card);
       $("thT").textContent="MVR "+fmt(R2(sp+X.card));$("thq").textContent="Total = spent + card · budget = opening USD "+fmt(bb.USD.i)+" + tickets + card";
-      ch.length=0;ch.push(["🎯 Total budget",fmt(bu)],["📤 Spent",fmt(sp)],["💳 Card",fmt(R2(X.card))],["💲 Balance (USD left)",fmt(bl)])}
+      ch.length=0;ch.push(["🎯 Total budget",fmt(bu)],["📤 Spent",fmt(sp)],["🎫 Tickets (paid ahead)",fmt(R2(X.ahd))],["💳 Card",fmt(R2(X.card))],["💲 Balance (USD left)",fmt(bl)])}
     if(!loc){ch.push(["Spent in "+LC,fmt(R2(X.cashCur[LC]||0))],["Spent in USD ≈",fmt(R2(X.cash/mu))]);
       if(loc||!(bb.USD.i>0))if(bb.USD.i>0||bb.USD.x>0)ch.push(["💲 Dollars not exchanged yet","USD "+fmt(Math.max(0,bb.USD.bal))+" · ≈ MVR "+fmt(R2(Math.max(0,bb.USD.bal)*mu))+" · opening USD "+fmt(bb.USD.i)])}
     thChips(ch)}
@@ -5359,7 +5359,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="328",APP_DATE="23 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="329",APP_DATE="23 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
