@@ -1334,7 +1334,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 
 <div class="card">
   <div class="grid">
-    <div class="stat big" id="balBox" data-d="bal"><small>Balance (income received − spent) · MVR</small><b id="bal">0.00</b></div>
+    <div class="stat big" id="balBox" data-d="bal"><small>Balance (bank + all income − all spent) · MVR</small><b id="bal">0.00</b></div>
     <div class="stat" data-d="spent"><small>Spent</small><b id="spent">0.00</b></div>
     <div class="stat" data-d="incd"><small>Income received</small><b id="incd">0.00</b></div>
     <div class="stat" id="abBox" data-d="ab"><small>Actual Balance (after pending)</small><b id="ab">0.00</b></div>
@@ -1729,7 +1729,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 <details class="hs"><summary>📊 The dashboard, card by card</summary>
 <ul>
 <li><b>Balance / Real Balance (top strip):</b> Balance is your money now. Real Balance also counts bills still to pay and income you expect.</li>
-<li><b>Balance (income received − spent):</b> your starting bank amount, plus all income, minus all expenses.</li>
+<li><b>Balance:</b> your starting bank amount, plus all income, minus all expenses.</li>
 <li><b>Spent:</b> all expenses so far. <b>Income received:</b> bank amount plus all income so far.</li>
 <li><b>Actual Balance (after pending):</b> Balance minus <b>Expense pending</b> (bills in Expenses ahead you have not paid this month).</li>
 <li><b>Real Balance (+ expected income):</b> Actual Balance plus income you are waiting for.</li>
@@ -1799,7 +1799,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 <li><b>Extend this month until:</b> pick a later date and tap <b>Extend this month</b>.</li>
 <li><b>Close this month:</b> pick the <b>last day of this month</b> and tap the button twice. Pick yesterday to start the new month today, or today to start it tomorrow. <b>Undo last close</b> reverses it.</li>
 <li><b>Look at a past month:</b> pick it in the History month box, or Settings → <b>Period to view</b>. A purple banner shows "Viewing…". Adding, editing and deleting are locked until you tap <b>Current month ›</b>.</li>
-<li>When a month closes, <b>Spent</b>, <b>Income received</b>, the History total, Daily average and the budget start again for the new month. The balance carries forward: Income received shows “incl. … brought forward”, so Income received − Spent is still your balance.</li>
+<li>When a month closes, <b>Spent</b>, <b>Income received</b> (only income dated in that month), the History total, Daily average and the budget start again for the new month. Your balance carries forward and is not reset.</li>
 <li>Nothing is deleted when a month closes. Balances carry over from month to month.</li>
 </ul>
 </details>
@@ -2312,16 +2312,18 @@ function exRows(list){
     m:[catOf(x.r),x.r.cur?fmt(num(x.r.o))+" "+x.r.cur+" @ "+x.r.r:"",x.r.t!==catOf(x.r)?x.r.t:"",dlabel(x.r.d)].filter(Boolean).join(" · "),
     v:"−"+fmt(num(x.r.a)),k:"out"}));
 }
+function VKm(){return vkey()||tmk()}
+function inMon(r,k){const x=isoOf(r.d);return x>=pStart(k)&&x<=pEnd(k)}
 function showDetail(k){
   const tm=tmk(),spent=sum(S.exp),incd=sum(S.inc),upl=activeUp(S.up,tm),upt=sum(upl);
   const bal=num(S.bank)+incd-spent,ab=bal-upt,rb=ab+num(S.income);
   let title="",note="",rows=[],tot=null;
   if(k==="bal"){title="Balance";note="Income received minus everything spent.";
     rows=[{n:"Bank amount",v:fmt(num(S.bank)),k:"in"},{n:"Income entries ("+S.inc.length+")",v:"+"+fmt(incd),k:"in"},{n:"Spent ("+S.exp.length+" expenses)",v:"−"+fmt(spent),k:"out"}];tot=["Balance",bal]}
-  else if(k==="spent"){title="Spent";note=S.exp.length+" expense(s), newest first.";rows=exRows(S.exp);tot=["Total spent",spent]}
-  else if(k==="incd"){title="Income received";note="Bank amount plus every income entry you added.";
-    rows=[{n:"Bank amount",v:fmt(num(S.bank)),k:"in"}].concat(S.inc.map((r,i)=>({r,i})).sort((p,q)=>String(q.r.d||"").localeCompare(String(p.r.d||""))||q.i-p.i).map(x=>({n:x.r.n||"(no name)",m:dlabel(x.r.d),v:"+"+fmt(num(x.r.a)),k:"in"})));
-    tot=["Income received",num(S.bank)+incd]}
+  else if(k==="spent"){const T0=VKm(),L=S.exp.filter(r=>inMon(r,T0));title="Spent";note=L.length+" expense(s) in "+rlabel(T0)+", newest first.";rows=exRows(L);tot=["Total spent",sum(L)]}
+  else if(k==="incd"){const T0=VKm(),L=S.inc.filter(r=>inMon(r,T0));title="Income received";note="Income entries dated "+rlabel(T0)+" only. The bank amount and earlier months are in your balance, not here.";
+    rows=L.map((r,i)=>({r,i})).sort((p,q)=>String(q.r.d||"").localeCompare(String(p.r.d||""))||q.i-p.i).map(x=>({n:x.r.n||"(no name)",m:dlabel(x.r.d),v:"+"+fmt(num(x.r.a)),k:"in"}));
+    if(!rows.length)rows=[{n:"No income added this month yet",v:"0.00",k:"in"}];tot=["Income received",sum(L)]}
   else if(k==="ab"){title="Actual Balance";note="Balance after the expenses still pending.";
     rows=[{n:"Balance",v:fmt(bal)},{n:"Expense pending",v:"−"+fmt(upt),k:"out"}];tot=["Actual Balance",ab]}
   else if(k==="rb"){title="Real Balance";note="Actual Balance plus the income you expect.";
@@ -2404,10 +2406,10 @@ function totals(){
   const en=VK?pEnd(VK):"9999-12-31",st0=pStart(tm),inP=r=>{const x=isoOf(r.d);return x<=en},preP=r=>isoOf(r.d)<st0;
   const allSp=sum(S.exp.filter(inP)),allInc=sum(S.inc.filter(inP)),bal=num(S.bank)+allInc-allSp;
   const bf=num(S.bank)+sum(S.inc.filter(r=>inP(r)&&preP(r)))-sum(S.exp.filter(r=>inP(r)&&preP(r)));
-  const spent=sum(S.exp.filter(r=>inP(r)&&!preP(r))),incdRaw=sum(S.inc.filter(r=>inP(r)&&!preP(r))),incd=bf+incdRaw;
+  const spent=sum(S.exp.filter(r=>inP(r)&&!preP(r))),incdRaw=sum(S.inc.filter(r=>inP(r)&&!preP(r))),incd=incdRaw;
   const msp=sum(S.exp.filter(r=>mkey(r.d)===tm));
   const set=(id,v,box)=>{$(id).textContent=fmt(v);$(id).dataset.v=v;if(box)$(box).classList.toggle("neg",v<0)};
-  set("spent",spent);set("incd",incd);try{document.querySelector('[data-d="spent"] small').textContent="Spent · "+rlabel(tm);document.querySelector('[data-d="incd"] small').textContent=Math.abs(bf)>0.005?"Income received · incl. "+fmt(bf)+" brought forward":"Income received"}catch(e){}set("bal",bal,"balBox");set("ab",ab,"abBox");set("rb",rb,"rbBox");
+  set("spent",spent);set("incd",incd);try{document.querySelector('[data-d="spent"] small').textContent="Spent · "+rlabel(tm);document.querySelector('[data-d="incd"] small').textContent="Income received · "+rlabel(tm)}catch(e){}set("bal",bal,"balBox");set("ab",ab,"abBox");set("rb",rb,"rbBox");
   try{const td=todayISO(),tdv=sum(S.exp.filter(r=>isoOf(r.d)===td&&r.c!=="Bills"));set("tdy",tdv);
     const cm=tmk(),st=pStart(cm),en2=pEnd(cm),tot=Math.max(1,budDiff(st,en2)+1),el=Math.min(tot,Math.max(1,budDiff(st,td)+1));
     set("dav",sum(S.exp.filter(r=>mkey(r.d)===cm&&r.c!=="Bills"))/el)}catch(e){set("tdy",0);set("dav",0)}
@@ -5364,7 +5366,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="331",APP_DATE="23 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="332",APP_DATE="23 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
