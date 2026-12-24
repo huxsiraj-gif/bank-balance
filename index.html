@@ -1148,7 +1148,7 @@ body::before{background:var(--mb)!important;filter:none!important}body::after{ba
 #thi span strong{font-size:13.5px;font-weight:800;overflow-wrap:anywhere;line-height:1.2}
 #thi{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 #thi span,#thi span:nth-child(4),#thi span:nth-child(5){grid-column:span 1!important}
-#thi span:last-child:nth-child(odd){grid-column:1/-1!important}
+#thi span:last-child:nth-child(odd){grid-column:1/-1!important;flex-direction:row!important;justify-content:space-between;align-items:center}
 #thi span i{white-space:normal!important;line-height:1.25}
 #thi span:only-child{grid-column:1/-1!important}
 .thsec{margin:16px 4px 8px;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--mute)}
@@ -5366,7 +5366,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="334",APP_DATE="23 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="335",APP_DATE="23 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
