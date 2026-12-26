@@ -345,6 +345,13 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 .pages{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 10px}
 .pages .pg{min-height:42px;padding:8px 6px;font-size:13.5px;font-weight:700;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
 /* ---- Daily Expenses page ---- */
+#bot{position:fixed;inset:0;z-index:36;background:var(--bg);display:flex;flex-direction:column}#bot[hidden]{display:none}
+#bot .bh{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line);background:var(--card)}#bot .bh b{font-size:17px}
+#botl{flex:1;overflow-y:auto;padding:12px 12px 6px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.bm{max-width:88%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.4;word-break:break-word}.bb{align-self:flex-start;background:var(--card);border:1px solid var(--line);color:var(--ink)}.bu{align-self:flex-end;background:var(--accent);color:#04302f}
+.bbt{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}.bbt button{padding:8px 14px;border-radius:12px;font-weight:700}
+#botc{display:flex;gap:6px;overflow-x:auto;padding:6px 12px}#botc button{white-space:nowrap;padding:7px 12px;border-radius:999px;font-size:13px;background:var(--chip);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+#botf{display:flex;gap:8px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}#botf input{flex:1;min-width:0}#botf button{padding:10px 16px}
 #cav{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
 #cav[hidden]{display:none}
 #cav::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(246,245,241,.45),rgba(246,245,241,.45)),url(bg.jpg) center/cover no-repeat}
@@ -1323,7 +1330,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 
 <!-- App -->
 <div id="appwrap" hidden>
-<div class="top"><div class="topt"><h1 id="rf" role="button" tabindex="0" title="Tap to refresh" aria-label="My Money &amp; Trips – tap to refresh">My Money &amp; Trips</h1><small id="topd"></small></div><span><button class="ghost" id="actg" type="button" aria-label="Change colour" title="Change colour"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-.9-.6-1.4-.6-2.2 0-.8.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></button> <button class="ghost" id="thtg" type="button" aria-label="Switch light / dark mode" title="Switch light / dark mode"></button> <button class="ghost" id="hidb" type="button" aria-label="Hide amounts" aria-pressed="false" title="Hide amounts"></button> <button class="ghost" id="smopen" title="Import bank SMS" aria-label="Import bank SMS">📩</button> <button class="ghost" id="lk" title="Lock the app" aria-label="Lock the app">🔒</button></span></div>
+<div class="top"><div class="topt"><h1 id="rf" role="button" tabindex="0" title="Tap to refresh" aria-label="My Money &amp; Trips – tap to refresh">My Money &amp; Trips</h1><small id="topd"></small></div><span><button class="ghost" id="actg" type="button" aria-label="Change colour" title="Change colour"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-.9-.6-1.4-.6-2.2 0-.8.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></button> <button class="ghost" id="thtg" type="button" aria-label="Switch light / dark mode" title="Switch light / dark mode"></button> <button class="ghost" id="hidb" type="button" aria-label="Hide amounts" aria-pressed="false" title="Hide amounts"></button> <button class="ghost" id="smopen" title="Import bank SMS" aria-label="Import bank SMS">📩</button> <button class="ghost" id="botb" title="Ask the assistant" aria-label="Ask the assistant">💬</button> <button class="ghost" id="lk" title="Lock the app" aria-label="Lock the app">🔒</button></span></div>
 <div id="acpop" hidden role="dialog" aria-label="Colour"><div class="acc"><button type="button" data-ac="teal" style="--sw:#0b8f86" aria-label="Teal" title="Teal"></button><button type="button" data-ac="blue" style="--sw:#1d5fd1" aria-label="Blue" title="Blue"></button><button type="button" data-ac="purple" style="--sw:#7c3aed" aria-label="Purple" title="Purple"></button><button type="button" data-ac="rose" style="--sw:#e11d48" aria-label="Rose" title="Rose"></button><button type="button" data-ac="orange" style="--sw:#ea580c" aria-label="Orange" title="Orange"></button><button type="button" data-ac="green" style="--sw:#16a34a" aria-label="Green" title="Green"></button></div></div>
 
 <div id="alb" class="alb" hidden role="alert"></div>
@@ -1799,6 +1806,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 <li><b>Extend this month until:</b> pick a later date and tap <b>Extend this month</b>.</li>
 <li><b>Close this month:</b> months close by themselves on your month-end day, so this is only for ending a month early. Pick the last day of the old month (yesterday is the default, so today already counts in the new month), read the summary shown, and tap twice. If you pick today, expenses you add later today stay in the old month. Entries dated in a closed month show a warning. <b>Undo last close</b> reverses it.</li>
 <li><b>Look at a past month:</b> pick it in the History month box, or Settings → <b>Period to view</b>. A purple banner shows "Viewing…". Adding, editing and deleting are locked until you tap <b>Current month ›</b>.</li>
+<li>💬 <b>Assistant:</b> tap 💬 at the top. Ask about any entry or number (“spent today”, “show uber”, “balance”, “trip”, “find duplicates”) or tell it what to change (“change uber 720 to 700”, “rename X to Y”, “move X to 24 Dec”, “category of X to Food”, “delete X”, “remove duplicates”). Every change waits for your Confirm tap and can be undone. It works from the words you type – no internet AI is used.</li>
 <li>When a month closes, <b>Spent</b>, <b>Income received</b> (only income dated in that month), the History total, Daily average and the budget start again for the new month. Your balance carries forward and is not reset.</li>
 <li>Nothing is deleted when a month closes. Balances carry over from month to month.</li>
 </ul>
@@ -2038,6 +2046,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 <p class="mute sm" id="mvn"></p>
 <div class="acts"><button class="ghost" id="mvno" style="border:1px solid var(--line)">Cancel</button><button id="mvok">Approve &amp; add</button></div>
 </div></div>
+<div id="bot" hidden><div class="bh"><b>💬 Assistant</b><button class="ghost" id="botx" type="button" aria-label="Close">✕</button></div><div id="botl" role="log" aria-live="polite"></div><div id="botc"><button type="button">💰 balance</button><button type="button">📅 spent today</button><button type="button">🧾 last entries</button><button type="button">🧳 trip</button><button type="button">🔍 find duplicates</button><button type="button">❓ help</button></div><form id="botf" autocomplete="off"><input id="boti" type="text" placeholder="Ask or say what to change…" enterkeyhint="send" aria-label="Message"><button type="submit">Send</button></form></div>
 <div id="ed" hidden><div class="dtbox" role="dialog" aria-modal="true" aria-labelledby="edt"><div class="dth"><b id="edt">Edit</b><button class="ghost" id="edx" aria-label="Close">✕</button></div>
 <div class="f">
   <div class="w"><label for="edn">Name</label><input id="edn" autocomplete="off"></div>
@@ -5366,7 +5375,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="336",APP_DATE="23 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="337",APP_DATE="23 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
@@ -5997,6 +6006,186 @@ function welShow(){
   c.append(t,sb,bx,go,cl);o.append(c);document.body.append(o);requestAnimationFrame(()=>o.classList.add("on"));
 }
 const welT=setInterval(()=>{try{const sp=$("splash");if(ready&&$("appwrap")&&!$("appwrap").hidden&&$("lock").hidden&&(!sp||sp.classList.contains("out")||!sp.isConnected||getComputedStyle(sp).visibility==="hidden")){clearInterval(welT);setTimeout(welShow,300)}}catch(e){}},400);
+/* ---------- v337: built-in assistant (free, no AI key) – answers questions and edits entries after you confirm ---------- */
+const BOT={msgs:[],pending:null,pick:null,open:false};
+const MON=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+function botSay(t,who,extra){BOT.msgs.push({w:who||"b",t,x:extra||null});botDraw()}
+function botEsc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function botDraw(){
+  const L=$("botl");if(!L)return;L.innerHTML="";
+  BOT.msgs.slice(-40).forEach(m=>{
+    const d=mk("div",{className:"bm "+(m.w==="u"?"bu":"bb")});d.innerHTML=botEsc(m.t).replace(/\n/g,"<br>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+    if(m.x&&m.x.btns){const r=mk("div",{className:"bbt"});m.x.btns.forEach(b=>{const e=mk("button",{className:b.p?"":"ghost",textContent:b.l,type:"button"});e.onclick=()=>{r.remove();b.f()};r.append(e)});d.append(r)}
+    L.append(d)});
+  L.scrollTop=L.scrollHeight;
+}
+function botDate(q){   // returns {a,b,label} or null
+  const t=todayISO(),y=addDays(t,-1);
+  if(/\btoday\b/.test(q))return{a:t,b:t,label:"today"};
+  if(/\byesterday\b/.test(q))return{a:y,b:y,label:"yesterday"};
+  if(/this month|current month/.test(q)){const k=tmk();return{a:pStart(k),b:pEnd(k),label:"this month ("+rlabel(k)+")"}}
+  if(/last month|previous month/.test(q)){const k=prevKey(tmk());return{a:pStart(k),b:pEnd(k),label:"last month ("+rlabel(k)+")"}}
+  if(/this week/.test(q)){const d=new Date(t+"T00:00:00"),w=(d.getDay()+6)%7,a=addDays(t,-w);return{a,b:t,label:"this week"}}
+  if(/last week/.test(q)){const d=new Date(t+"T00:00:00"),w=(d.getDay()+6)%7,a=addDays(t,-w-7);return{a,b:addDays(a,6),label:"last week"}}
+  let m=q.match(/\b(20\d\d)-(\d\d)-(\d\d)\b/);if(m){const i=m[0];return{a:i,b:i,label:dlabel(i)}}
+  m=q.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s*(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/)||null;
+  let dd,mm;
+  if(m){dd=+m[1];mm=MON.indexOf(m[2])+1}
+  else{m=q.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?\b/);if(m){dd=+m[2];mm=MON.indexOf(m[1])+1}}
+  if(!dd){m=q.match(/\b(\d{1,2})\/(\d{1,2})\b/);if(m){dd=+m[1];mm=+m[2]}}
+  if(dd&&mm&&dd<=31&&mm<=12){let y0=+t.slice(0,4);let i=y0+"-"+pad(mm)+"-"+pad(dd);if(i>addDays(t,45))i=(y0-1)+"-"+pad(mm)+"-"+pad(dd);return{a:i,b:i,label:dlabel(i)}}
+  return null;
+}
+function botEntries(){   // every editable entry, newest first
+  const o=[];
+  S.exp.forEach((r,i)=>o.push({s:"e",r,i,d:isoOf(r.d),n:r.n||"",a:num(r.a),c:r.c||"",x:r.cur?(" ("+fmt(num(r.o))+" "+r.cur+")"):""}));
+  S.inc.forEach((r,i)=>o.push({s:"i",r,i,d:isoOf(r.d),n:r.n||"",a:num(r.a),c:"Income",x:""}));
+  CA.forEach((r,i)=>o.push({s:"c",r,i,d:isoOf(r.d),n:r.n||"",a:num(r.a),c:r.k==="ex"?"Exchange":r.k==="in"?"Cash in":(r.c||"Cash"),x:" "+String(r.cur||LCUR).toUpperCase()+(r.k==="ex"?" → "+fmt(num(r.ta))+" "+(r.to||LCUR):""),k:r.k}));
+  return o.sort((p,q)=>q.d.localeCompare(p.d)||q.i-p.i);
+}
+function botLine(e){const w=e.s==="c"?"cash":e.s==="i"?"income":"expense";return (e.d?dlabel(e.d):"no date")+" · "+(e.n||"(no name)")+" · "+fmt(e.a)+e.x+" · "+e.c+" ["+w+"]"}
+function botFind(term,dt,srcSel){
+  const stop=/^(the|a|an|my|of|for|entry|entries|expense|expenses|transaction|transactions|payment|amount|income|cash|from|on|in|at)$/;
+  const nums=(term.match(/\d[\d,]*\.?\d*/g)||[]).map(x=>+x.replace(/,/g,"")),words=term.replace(/\d[\d,]*\.?\d*/g," ").split(/[^a-z0-9\u0780-\u07bf]+/).filter(w=>w&&!stop.test(w));
+  return botEntries().filter(e=>{
+    if(srcSel&&e.s!==srcSel)return false;
+    if(dt&&!(e.d>=dt.a&&e.d<=dt.b))return false;
+    const h=(e.n+" "+(e.r.t||"")+" "+e.c).toLowerCase();
+    if(!words.every(w=>h.includes(w)))return false;
+    if(nums.length&&!nums.some(n=>Math.abs(n-e.a)<0.005))return false;
+    return true});
+}
+function botBalances(){return "**Balance** "+$("bal").textContent+"\n**Actual balance (after pending)** "+$("ab").textContent+"\n**Real balance (+ expected income)** "+$("rb").textContent}
+function botSpent(q,dt){
+  const per=dt||(()=>{const k=tmk();return{a:pStart(k),b:pEnd(k),label:"this month ("+rlabel(k)+")"}})();
+  let rows=botEntries().filter(e=>e.s==="e"&&e.d>=per.a&&e.d<=per.b);
+  const cat=CATS.find(c=>q.includes(c.toLowerCase()));
+  let words=q.replace(/\b(spent|spend|expenses?|how|much|did|i|have|what|on|for|in|the|my|total|show|find|search|list|of|today|yesterday|this|last|month|week|\d{4}-\d\d-\d\d|\d{1,2}(st|nd|rd|th)?|jan\w*|feb\w*|mar\w*|apr\w*|may|jun\w*|jul\w*|aug\w*|sep\w*|oct\w*|nov\w*|dec\w*)\b/g," ").split(/[^a-z0-9]+/).filter(w=>w.length>1);
+  if(cat)rows=rows.filter(e=>e.c===cat);
+  else if(words.length)rows=rows.filter(e=>words.every(w=>(e.n+" "+(e.r.t||"")+" "+e.c).toLowerCase().includes(w)));
+  const tot=rows.reduce((s,e)=>s+e.a,0);
+  if(!rows.length)return "No expenses found for "+per.label+(cat?" in "+cat:words.length?" matching “"+words.join(" ")+"”":"")+".";
+  return "**Spent "+fmt(tot)+"** "+per.label+(cat?" on "+cat:words.length?" on “"+words.join(" ")+"”":"")+" · "+rows.length+" expense"+(rows.length===1?"":"s")+":\n"+rows.slice(0,8).map(botLine).join("\n")+(rows.length>8?"\n…and "+(rows.length-8)+" more":"");
+}
+function botDupes(){
+  const g={};botEntries().forEach(e=>{const k=e.s+"|"+e.d+"|"+e.n.toLowerCase()+"|"+e.a+"|"+(e.r.cur||"");(g[k]=g[k]||[]).push(e)});
+  return Object.values(g).filter(a=>a.length>1);
+}
+function botTrip(){
+  const t=activeTrip();if(!t)return "No trip found.";
+  const LC=tripCur(t),CT=CA.filter(r=>inTrip(t,r.d)),b=caBal(CT,LC),X=trCalc(t);
+  const bal=c=>{const x=b[c]||{i:0,o:0,x:0};return c==="USD"?x.i-x.o-x.x:x.i+x.x-x.o};
+  return "**"+(t.c||"Trip")+"** ("+dlabel(t.d1)+" → "+dlabel(t.d2)+")\nTotal trip spending **MVR "+fmt(X.total)+"** = paid ahead "+fmt(X.ahd)+" + cash spent "+fmt(X.cash)+" + card "+fmt(X.card)+"\nCash in hand: **"+LC+" "+fmt(bal(LC))+"** · **USD "+fmt(bal("USD"))+"**";
+}
+function botExplain(q){
+  if(/month|close/.test(q)){const k=tmk();return "This month runs **"+rlabel(k)+"**. Months close by themselves on day "+eday()+"; use Settings → Close this month only to end one early. Spent, Income received, History and Daily average restart each month; the balance carries forward."}
+  if(/trip/.test(q))return "Trip total = tickets/paid ahead + card transactions + cash spent. Total budget = opening dollars + tickets + card. Spent in USD = opening dollars − dollars left.";
+  if(/actual|real/.test(q))return "Actual balance = balance − expenses still pending. Real balance = actual balance + expected income.";
+  return "Balance = bank amount + all income − all expenses (it carries forward and never resets). Spent and Income received show only the current month.";
+}
+const BOT_HELP="I can answer and edit. Try:\n• **balance** · **spent today** · **spent on 24 Dec** · **spent on food this month**\n• **show uber** · **last entries** · **income this month**\n• **trip** / **cash in hand**\n• **find duplicates** · **remove duplicates**\n• **change uber 720 to 700** · **rename X to Y** · **move X to 24 Dec** · **category of X to Food** · **delete X** · **delete last**\n• **how is balance calculated** · **month close**\nEvery change waits for your Confirm tap.";
+function botAsk(act,cands,verb){   // choose among several matches, then confirm
+  if(!cands.length){botSay("I couldn't find that. Try the name or the amount, e.g. “"+verb+" uber 720”. Say **last entries** to see recent ones.");return}
+  if(cands.length===1||act.all){botConfirm(act,act.all?cands:[cands[0]]);return}
+  BOT.pick={act,cands:cands.slice(0,8)};
+  botSay("I found "+cands.length+" matches. Reply with a number"+(act.kind==="delete"?", **all**":"")+" or **cancel**:\n"+cands.slice(0,8).map((e,i)=>(i+1)+". "+botLine(e)).join("\n")+(cands.length>8?"\n…showing the newest 8":""));
+}
+function botDescribe(act,e){
+  if(act.kind==="delete")return "Delete: "+botLine(e);
+  if(act.kind==="amount")return botLine(e)+"\n→ amount **"+fmt(act.v)+"**";
+  if(act.kind==="name")return botLine(e)+"\n→ name **"+act.v+"**";
+  if(act.kind==="date")return botLine(e)+"\n→ date **"+dlabel(act.v)+"**";
+  if(act.kind==="cat")return botLine(e)+"\n→ category **"+act.v+"**";
+  return"";
+}
+function botConfirm(act,list){
+  const blocked=list.find(e=>(act.kind==="amount"&&((e.s==="e"&&e.r.cur)||(e.s==="c"&&e.r.k==="ex")))||(act.kind==="cat"&&e.s!=="e"&&!(e.s==="c"&&e.r.k==="out")));
+  if(blocked){botSay("I can't change that field on this kind of entry ("+(blocked.r.cur&&blocked.s==="e"?"foreign-currency expense":blocked.s==="c"&&blocked.r.k==="ex"?"exchange":"income/cash-in")+"). Edit it by tapping the entry in the app.");return}
+  const tp=list.find(e=>e.s==="c"&&typeof tpLinked==="function"&&tpLinked(e.r.id));
+  if(tp){botSay("That cash entry comes from the trip. Change it in Settings → Trips.");return}
+  BOT.pending={act,list};
+  botSay((list.length>1?list.length+" entries will change:\n":"")+list.slice(0,6).map(e=>botDescribe(act,e)).join("\n\n")+(list.length>6?"\n…and "+(list.length-6)+" more":"")+"\n\nConfirm?",
+    "b",{btns:[{l:"✅ Confirm",p:1,f:()=>botApply()},{l:"✖ Cancel",f:()=>{BOT.pending=null;botSay("Cancelled – nothing changed.")}}]});
+}
+function botSetField(e,nv){
+  const r=e.r;
+  if(e.s==="c"){Object.assign(r,nv);caPush({k:"s",r:Object.assign({},r)});return}
+  const kind=e.s;Object.assign(r,nv);
+  (kind==="e"?PEND:PENDI).forEach(x=>{if(x.id===r.id)Object.assign(x,nv)});
+  EQ.push({k:"u",kind,r:Object.assign({id:r.id},nv)});lsSet("eq",EQ);
+}
+function botApply(){
+  const p=BOT.pending;if(!p)return;BOT.pending=null;const {act,list}=p,undo=[];
+  try{
+    if(act.kind==="delete"){list.forEach(e=>{if(e.s==="c")caDel(e.r);else delEntry(e.s,e.r)});botSay("Deleted "+list.length+" entr"+(list.length===1?"y":"ies")+". You can also tap Undo in the toast at the bottom.");return}
+    const f=act.kind==="amount"?"a":act.kind==="name"?"n":act.kind==="date"?"d":"c";
+    list.forEach(e=>{const old={};old[f]=e.r[f];undo.push([e,old]);const nv={};nv[f]=act.v;botSetField(e,nv)});
+    render();totals();persist();try{caRender()}catch(e){}
+    botSay("Done – updated "+list.length+" entr"+(list.length===1?"y":"ies")+". "+botBalances().split("\n")[0],"b",{btns:[{l:"↩ Undo",f:()=>{undo.forEach(([e,o])=>botSetField(e,o));render();totals();persist();try{caRender()}catch(e){}botSay("Undone – restored the old value.")}}]});
+  }catch(err){botSay("Something went wrong: "+(err.message||err)+". Nothing else was changed.")}
+}
+function botParseNum(s){const m=String(s).replace(/,/g,"").match(/\d+(\.\d+)?/);return m?+m[0]:NaN}
+function botHandle(raw){
+  const q=raw.trim().toLowerCase().replace(/[“”"]/g,"").replace(/\s+/g," ");if(!q)return;
+  botSay(raw.trim(),"u");
+  if(BOT.pick){
+    const P=BOT.pick;
+    if(/^(cancel|no|stop)$/.test(q)){BOT.pick=null;botSay("OK, cancelled.");return}
+    if(/^all$/.test(q)&&P.act.kind==="delete"){BOT.pick=null;botConfirm(P.act,P.cands);return}
+    const n=parseInt(q,10);if(n>=1&&n<=P.cands.length){BOT.pick=null;botConfirm(P.act,[P.cands[n-1]]);return}
+    BOT.pick=null;
+  }
+  if(/^(help|\?|what can you do)/.test(q)){botSay(BOT_HELP);return}
+  if(/^(hi|hello|hey|salaam|assalamu)/.test(q)){botSay("Hello! Ask me about any transaction, or tell me what to change. Say **help** for examples.");return}
+  let m;
+  /* ----- edits ----- */
+  if(/^(delete|remove)\s+duplicates?/.test(q)||/^(delete|remove)\s+(the\s+)?duplicate/.test(q)){
+    const g=botDupes();if(!g.length){botSay("I found no duplicates (same date, name and amount).");return}
+    const list=g.flatMap(a=>a.slice(1)).filter(e=>!(e.s==="c"&&e.r.k==="ex"));
+    botConfirm({kind:"delete",all:1},list);return}
+  if((m=q.match(/^(?:delete|remove)\s+(?:the\s+)?last(?:\s+(expense|income|cash|entry))?$/))){
+    const sel=m[1]==="expense"?"e":m[1]==="income"?"i":m[1]==="cash"?"c":null;
+    const arr=(sel==="e"?S.exp.map(r=>({s:"e",r})):sel==="i"?S.inc.map(r=>({s:"i",r})):sel==="c"?CA.map(r=>({s:"c",r})):S.exp.map(r=>({s:"e",r})));
+    const last=arr[arr.length-1];if(!last){botSay("Nothing to delete.");return}
+    const e=botEntries().find(x=>x.r===last.r);botConfirm({kind:"delete"},[e]);return}
+  if((m=q.match(/^(?:delete|remove)\s+(?:the\s+)?(.+)$/))){const dt=botDate(m[1]);botAsk({kind:"delete"},botFind(m[1].replace(/\b(today|yesterday)\b/,""),dt),"delete");return}
+  if((m=q.match(/^(?:change|edit|update|set|make|correct|fix)\s+(?:the\s+)?(.+?)\s+(?:to|as|into|=)\s+(?:rs\.?|mvr|lkr|usd|\$)?\s*([\d,]+\.?\d*)\s*(?:rs|mvr|lkr|usd)?$/))){
+    const v=botParseNum(m[2]);if(!(v>0)){botSay("What should the new amount be?");return}
+    const dt=botDate(m[1]);botAsk({kind:"amount",v},botFind(m[1].replace(/\b(today|yesterday)\b/,"").replace(/\b(amount|price|cost)\b/g,""),dt),"change");return}
+  if((m=q.match(/^rename\s+(.+?)\s+to\s+(.+)$/))){const nm=raw.trim().match(/\sto\s+(.+)$/i)[1].trim();botAsk({kind:"name",v:nm},botFind(m[1],botDate(m[1])),"rename");return}
+  if((m=q.match(/^(?:move|change date of|set date of|date of)\s+(.+?)\s+to\s+(.+)$/))){const dt=botDate(m[2]);if(!dt){botSay("Which date? e.g. “move uber 720 to 24 Dec”.");return}botAsk({kind:"date",v:dt.a},botFind(m[1],null),"move");return}
+  if((m=q.match(/^(?:category of|change category of|set category of|category)\s+(.+?)\s+to\s+(\w+)$/))){
+    const c=CATS.find(x=>x.toLowerCase()===m[2]);if(!c){botSay("Categories: "+CATS.join(", ")+".");return}
+    botAsk({kind:"cat",v:c},botFind(m[1],null,null),"category");return}
+  /* ----- questions ----- */
+  if(/duplicate/.test(q)){const g=botDupes();botSay(g.length?"Possible duplicates (same date, name and amount):\n"+g.slice(0,8).map(a=>botLine(a[0])+" × "+a.length).join("\n")+"\n\nSay **remove duplicates** to delete the extra copies (the first of each stays).":"No duplicates found – no two entries share the same date, name and amount.");return}
+  if(/(last|latest|recent)\s*(entries|entry|transactions?|expenses?|\d+)?/.test(q)&&!/month|week/.test(q)){
+    const n=Math.min(10,parseInt((q.match(/\d+/)||[5])[0],10)||5);botSay("Newest "+n+" (by date):\n"+botEntries().slice(0,n).map(botLine).join("\n"));return}
+  if(/^(how|why|explain|what is|what's)/.test(q)&&/(calculat|balance|total|month|close|trip|actual|real|spent)/.test(q)){botSay(botExplain(q));return}
+  if(/balance|how much (money )?(do i have|left)|left in/.test(q)&&!/cash|lkr|usd|trip/.test(q)){botSay(botBalances());return}
+  if(/cash|lkr|rupee|dollar|usd|trip/.test(q)&&!/show|find|search|spent on/.test(q)){botSay(botTrip());return}
+  if(/income|salary|received|earn/.test(q)){
+    const dt=botDate(q)||(()=>{const k=tmk();return{a:pStart(k),b:pEnd(k),label:"this month ("+rlabel(k)+")"}})();
+    const rows=botEntries().filter(e=>e.s==="i"&&e.d>=dt.a&&e.d<=dt.b);
+    botSay(rows.length?"**Income "+fmt(rows.reduce((s,e)=>s+e.a,0))+"** "+dt.label+":\n"+rows.slice(0,8).map(botLine).join("\n"):"No income entered for "+dt.label+".");return}
+  if(/spent|spend|expenses?|how much/.test(q)){botSay(botSpent(q,botDate(q)));return}
+  if((m=q.match(/^(?:show|find|search|list|check|what is|what was|where is)\s+(?:me\s+)?(?:the\s+)?(.+)$/))||q.length<40){
+    const term=(m?m[1]:q),dt=botDate(term),res=botFind(term.replace(/\b(today|yesterday|this month|last month|this week|last week)\b/g,"").replace(/\d{1,2}(st|nd|rd|th)?\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*/g,"").replace(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s+\d{1,2}/g,"").replace(/\b(entries|entry|transactions?)\b/g,""),dt);
+    if(res.length){botSay(res.length+" match"+(res.length===1?"":"es")+(dt?" "+dt.label:"")+":\n"+res.slice(0,10).map(botLine).join("\n")+(res.length>10?"\n…and "+(res.length-10)+" more":"")+"\n\nTo change one, say e.g. “change "+(res[0].n||"it").toLowerCase()+" to 500”.");return}
+    if(m){botSay("I couldn't find any entry matching “"+term+"”. Try part of the name, or the amount.");return}
+  }
+  botSay("I didn't understand that. Say **help** to see what I can do, or try “spent today”, “show uber”, or “change uber 720 to 700”.");
+}
+function botOpen(){
+  $("bot").hidden=false;document.body.style.overflow="hidden";BOT.open=true;
+  if(!BOT.msgs.length)botSay("Hi! I can explain any transaction or number, find entries, spot duplicates and change things after you confirm. Say **help** for examples.");else botDraw();
+  setTimeout(()=>{try{$("boti").focus()}catch(e){}},200);
+}
+function botClose(){$("bot").hidden=true;document.body.style.overflow="";BOT.open=false}
+$("botb").onclick=botOpen;$("botx").onclick=botClose;
+$("botf").onsubmit=ev=>{ev.preventDefault();const v=$("boti").value;$("boti").value="";botHandle(v)};
+document.querySelectorAll("#botc button").forEach(b=>b.onclick=()=>botHandle(b.textContent.replace(/^[^a-z]+/i,"")));
+
 </script>
 </body>
 </html>
