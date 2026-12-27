@@ -295,7 +295,7 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 #fpst{font-size:12px;color:var(--mute);margin:0 4px 10px}#fpst.bad{color:var(--bad);cursor:pointer;font-weight:600}
 .fpr{display:grid;grid-template-columns:1fr auto auto;gap:2px 10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
 .fpr:last-child{border-bottom:0}
-.fpr .n{font-weight:600;overflow-wrap:anywhere}
+.fxl{grid-column:1/-1;font-size:12.5px;font-weight:600;margin-top:2px}.fpr .n{font-weight:600;overflow-wrap:anywhere}
 .fpr .m{grid-column:1;font-size:12px;color:var(--mute);overflow-wrap:anywhere}
 .fpr .o{grid-column:2;grid-row:1;text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--mute);white-space:nowrap}
 .fpr .b{grid-column:2;grid-row:2;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--bad);white-space:nowrap}
@@ -1799,6 +1799,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 <li><b>Extend this month until:</b> pick a later date and tap <b>Extend this month</b>.</li>
 <li><b>Close this month:</b> months close by themselves on your month-end day, so this is only for ending a month early. Pick the last day of the old month (yesterday is the default, so today already counts in the new month), read the summary shown, and tap twice. If you pick today, expenses you add later today stay in the old month. Entries dated in a closed month show a warning. <b>Undo last close</b> reverses it.</li>
 <li><b>Look at a past month:</b> pick it in the History month box, or Settings → <b>Period to view</b>. A purple banner shows "Viewing…". Adding, editing and deleting are locked until you tap <b>Current month ›</b>.</li>
+<li>💳 <b>Card rate check:</b> each card payment shows what the bank’s deduction means for 1 US dollar, and compares it with your last cash exchange rate on that date (red = the bank took more MVR than the cash rate would have).</li>
 <li>When a month closes, <b>Spent</b>, <b>Income received</b> (only income dated in that month), the History total, Daily average and the budget start again for the new month. Your balance carries forward and is not reset.</li>
 <li>Nothing is deleted when a month closes. Balances carry over from month to month.</li>
 </ul>
@@ -2984,7 +2985,7 @@ function fpRender(){
   const box=$("fpchips");box.textContent="";
   Object.keys(t.cur).sort().forEach(c=>{
     const x=t.cur[c],r=fpRate(x.bo,x.b),d=mk("div");
-    d.append(mk("b",{textContent:c+" "+fmt(x.o)}),mk("br"),document.createTextNode(x.b>0?"MVR "+fmt(x.b)+(r?" · avg "+r.toFixed(4):"")+(x.w?" · "+x.w+" awaiting bank":""):"awaiting bank deduction"));
+    d.append(mk("b",{textContent:c+" "+fmt(x.o)}),mk("br"),document.createTextNode(x.b>0?"MVR "+fmt(x.b)+(r?" · avg "+r.toFixed(4)+(c!=="MVR"&&c!=="USD"?" · 1 USD ≈ "+c+" "+fmt(caMvrUsd()/r):""):"")+(x.w?" · "+x.w+" awaiting bank":""):"awaiting bank deduction"));
     box.append(d);
   });
   box.style.display=box.children.length?"flex":"none";
@@ -2997,6 +2998,12 @@ function fpRender(){
     row.classList.add("tap");row.tabIndex=0;row.setAttribute("role","button");row.setAttribute("aria-label","Edit "+(r.n||"transaction"));row.onclick=()=>fpEdit(r);row.onkeydown=ev=>{if(ev.key==="Enter")fpEdit(r)};
     row.append(mk("div",{className:"m",textContent:[dlabel(r.d),r.c,r.bk,rt?"rate "+rt.toFixed(4):"",r.t].filter(Boolean).join(" · ")}));
     row.append(mk("div",{className:"b"+(num(r.b)>0?"":" wait"),textContent:num(r.b)>0?"−MVR "+fmt(num(r.b)):"Awaiting bank"}));
+    if(num(r.b)>0&&num(r.o)>0&&c!=="MVR"&&c!=="USD"){   /* v340: what the bank's deduction means per 1 US dollar, against your cash exchange rate */
+      const mu=caMvrUsd(),pu=num(r.o)/(num(r.b)/mu),ex=scoped(CA).filter(z=>z.k==="ex"&&String(z.to||c).toUpperCase()===c&&String(z.d||"")<=String(r.d||"9999")),cr=ex.length?caRateEff(c,ex).v:0;
+      let t="1 USD = "+c+" "+fmt(pu)+" (bank rate)";
+      const f=mk("div",{className:"fxl"});
+      if(cr>0){const want=num(r.o)/cr*mu,df=num(r.b)-want;t+=" · your cash rate "+fmt(cr)+" → bank took MVR "+fmt(Math.abs(df))+(df>0.005?" MORE":df<-0.005?" less":"")+" ("+(df>0?"+":"")+(want>0?(df/want*100).toFixed(1):"0")+"%)";f.style.color=df>0.005?"var(--bad)":"var(--accent)"}
+      f.textContent=t;row.append(f)}
     const act=mk("div",{className:"act"});
     if(fpLinked(r))act.append(mk("span",{className:"lk",textContent:"✓ In Expenses (Foreign)"}));
     else if(num(r.b)>0){const mb=mk("button",{className:"mv",textContent:"Move to Expenses →"});mb.onclick=ev=>{ev.stopPropagation();mvOpen(r)};act.append(mb)}
@@ -5368,7 +5375,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="339",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="340",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
