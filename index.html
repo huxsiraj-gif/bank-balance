@@ -1802,7 +1802,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 <li><b>Look at a past month:</b> pick it in the History month box, or Settings → <b>Period to view</b>. A purple banner shows "Viewing…". Adding, editing and deleting are locked until you tap <b>Current month ›</b>.</li>
 <li>💳 <b>Card rate check:</b> each card payment shows what the bank’s deduction means for 1 US dollar, and compares it with your last cash exchange rate on that date (red LOSS = the bank took more MVR than the cash rate would have; green SAVED = less). A total for the list is shown at the top of the payments.</li>
 <li>Card payments page: the header shows the <b>total LOSS</b> (or saved) of all card payments compared with your cash exchange rate.</li>
-<li>Films page: films that are listed as coming soon now show their cinemas and showtimes once Scope CCC, Havelock or Liberty publish them (tap 🔄 to update).</li>
+<li>Films page: films that are listed as coming soon now show their cinemas and showtimes once Scope CCC, Havelock or Liberty publish them (tap 🔄 to update). All films from the three Scope cinemas are listed with each cinema's times.</li>
 <li>When a month closes, <b>Spent</b>, <b>Income received</b> (only income dated in that month), the History total, Daily average and the budget start again for the new month. Your balance carries forward and is not reset.</li>
 <li>Nothing is deleted when a month closes. Balances carry over from month to month.</li>
 </ul>
@@ -4123,6 +4123,9 @@ const MOV_CIN=[
 const moMap=q=>{const a=mk("a",{href:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q),target:"_blank",rel:"noopener noreferrer",className:"mmap",title:"Open in Google Maps","aria-label":"Open in Google Maps"});a.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg><span>Map</span>';return a};
 function moRange(a,b){return b&&b!==a?dlabel(a)+" – "+dlabel(b):dlabel(a)}
 let MOALL=false;
+function moAll(){const M={};const add=(c,m)=>{const k=M[m.s]||(M[m.s]={n:m.n,s:m.s,l:m.l,g:m.g,r:m.r,c:[]});if(!k.g&&m.g)k.g=m.g;if(!k.r&&m.r)k.r=m.r;if(m.t&&m.t.length)k.c.push({n:c.n,from:c.from,to:c.to,t:m.t})};
+  if(MOCINS.length)MOCINS.forEach(c=>(c.list||[]).forEach(m=>add(c,m)));else MOV_NOW.list.forEach(m=>add({n:"Scope CCC",from:MOV_NOW.from,to:MOV_NOW.to},m));
+  MOV_NOW.list.forEach(m=>{const k=M[m.s];if(k){if(!k.g&&m.g)k.g=m.g;if(!k.r&&m.r)k.r=m.r}});return Object.keys(M).map(x=>M[x])}
 function moLive(slug){const o=[];(MOCINS||[]).forEach(c=>{const m=(c.list||[]).find(z=>z.s===slug);if(m&&m.t&&m.t.length)o.push({n:c.n,from:c.from,to:c.to,t:m.t})});return o}
 function moPoster(m){
   const w=mk("div",{className:"mpo"}),im=mk("img",{alt:m.n,loading:"lazy",referrerPolicy:"no-referrer",src:MOIMG[m.s]||"https://fdfs.lk/images/posters/"+m.s+".webp"});
@@ -4179,13 +4182,13 @@ function moRender(){
     c.append(moPoster(m),bd);W.append(c);
   });
   if(nowOn||MOALL){
-    W.append(mk("div",{className:"mute sm",style:"margin-top:8px",textContent:MOV_NOW.cin+" · schedule published for "+moRange(MOV_NOW.from,MOV_NOW.to)+". Check the cinema for the time on each date."}));
-    MOV_NOW.list.filter(m=>!MOV_SOON.some(z=>z.s===m.s&&(!tw||z.d<=tw[1]))).forEach(m=>{
+    W.append(mk("div",{className:"mute sm",style:"margin-top:8px",textContent:(MOCINS.length?MOCINS.map(x=>x.n).join(", "):MOV_NOW.cin)+" · schedule published for "+moRange(MOV_NOW.from,MOV_NOW.to)+". Check the cinema for the time on each date."}));
+    moAll().filter(m=>!MOV_SOON.some(z=>z.s===m.s&&(!tw||z.d<=tw[1]))).forEach(m=>{
       const c=mk("div",{className:"mfm"}),h=mk("h3",{textContent:m.n});
-      if(tw&&!(tw[0]<=MOV_NOW.to&&tw[1]>=MOV_NOW.from))h.append(mk("span",{className:"mbd s",textContent:"Ends before your trip"}));
+      if(tw&&m.c.length&&!m.c.some(x=>tw[0]<=x.to&&tw[1]>=x.from))h.append(mk("span",{className:"mbd s",textContent:"Ends before your trip"}));
       const bd=mk("div",{className:"mqb"});bd.append(h,mk("div",{className:"mm",textContent:[m.l,m.g,m.r].filter(Boolean).join(" · ")}));
-      const a=mk("div",{className:"mt"});a.append(mk("b",{textContent:"Cinema"}),document.createTextNode("Scope CCC"));bd.append(a);
-      m.t.forEach(x=>{const d=mk("div",{className:"mt"});d.append(mk("b",{textContent:x[0]}),document.createTextNode(x[1]));bd.append(d)});
+      if(!m.c.length)bd.append(mk("div",{className:"mt",textContent:"No times published yet"}));
+      m.c.forEach(x=>{const a=mk("div",{className:"mt"});a.append(mk("b",{textContent:x.n}),document.createTextNode(" · "+moRange(x.from,x.to)));bd.append(a);x.t.forEach(y=>{const d=mk("div",{className:"mt"});d.append(mk("b",{textContent:y[0]}),document.createTextNode(y[1]));bd.append(d)})});
       c.append(moPoster(m),bd);W.append(c);
     });
   }
@@ -5386,7 +5389,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="343",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="344",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
