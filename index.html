@@ -3377,7 +3377,7 @@ function ccFill(){const D=ccData();["ccp_card","ccy_card"].forEach(i=>{const e=$
   const cs=$("ccp_c");if(!cs.options.length)CATS.forEach(x=>cs.append(mk("option",{value:x,textContent:x})));if(!cs.dataset.s){cs.value="Shop";cs.dataset.s=1}ccTripPick();ccLab()}
 function ccCur(id){const c=ccData().cards.find(x=>x.id===id);return c?c.cur:"MVR"}
 function ccLab(){const a=ccCur($("ccp_card").value),b=ccCur($("ccy_card").value);$("ccp_al").textContent="Bank deducted ("+a+")";$("ccy_al").textContent="Amount paid ("+b+")";
-  $("ccp_m").disabled=a==="MVR";$("ccy_m").disabled=b==="MVR";if(a==="MVR")$("ccp_m").value="";if(b==="MVR")$("ccy_m").value=""}
+  $("ccp_m").disabled=a==="MVR";$("ccy_m").disabled=b==="MVR";$("ccp_m").parentElement.style.display=a==="MVR"?"none":"";$("ccy_m").parentElement.style.display=b==="MVR"?"none":"";$("ccp_a").parentElement.style.gridColumn=a==="MVR"?"1/-1":"";$("ccy_a").parentElement.style.gridColumn=b==="MVR"?"1/-1":"";if(a==="MVR")$("ccp_m").value="";if(b==="MVR")$("ccy_m").value=""}
 function ccAuto(k){const cur=ccCur($(k+"_card").value),a=num($(k+"_a").value);if(cur!=="MVR"&&a>0&&!$(k+"_m").dataset.u)$(k+"_m").value=String(Math.round(a*(cur==="USD"?caMvrUsd():0)*100)/100||"")}
 function ccRender(){
   const D=ccData(),B=$("cccards");B.textContent="";let owed=0;
@@ -5534,7 +5534,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="351",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="352",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
