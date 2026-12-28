@@ -406,7 +406,11 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 .ccc{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)}.ccc h3{font-size:15px;margin:0 0 2px}.ccc .cm{font-size:12px;opacity:.7}
 .ccc .cav{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:6px}.ccc .cu{font-size:13px;margin-top:2px}
 #ccv .ccf{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ccv .ccf .w{grid-column:1/-1}#ccv .ccf label{font-size:12px;display:block;margin:0 0 3px}
-.ccseg{display:flex;gap:6px;margin:0 0 10px}.ccseg button{flex:1}#ccv summary{cursor:pointer;font-size:13px;padding:4px 0}#ccv [hidden]{display:none!important}#ccv .ccr button.ghost{padding:2px 8px;min-width:0}
+.ccact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.ccact button{padding:14px 6px;font-size:16px;font-weight:700}.ccact button.on{outline:3px solid var(--accent2,var(--accent));outline-offset:2px}
+.ccc{background:linear-gradient(135deg,#0f766e,#064e3b);color:#fff;border:0;box-shadow:0 6px 18px rgba(0,0,0,.25)}.ccc.cv{background:linear-gradient(135deg,#2563eb,#1e3a8a)}
+.ccc h3{font-size:14px;font-weight:600;opacity:.95}.ccc .cav{font-size:26px}.ccc .cu,.ccc .cm{color:#fff;opacity:.92}.ccc summary{color:#fff}.ccc label{color:#fff}
+.ccbar{height:6px;border-radius:4px;background:rgba(255,255,255,.28);margin:10px 0 6px}.ccbar i{display:block;height:100%;border-radius:4px;background:#fff}
+.ccc button.ghost{background:rgba(255,255,255,.18);color:#fff;border:0}#ccv summary{cursor:pointer;font-size:13px;padding:4px 0}#ccv [hidden]{display:none!important}#ccv .ccr button.ghost{padding:2px 8px;min-width:0}
 .ccr{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}.ccr .n{font-weight:600;overflow-wrap:anywhere}.ccr small{display:block;opacity:.7}.ccr b{font-variant-numeric:tabular-nums;white-space:nowrap}
 #itv{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}#itv[hidden]{display:none}
 #itv .wrap{max-width:720px;margin:0 auto;padding:0 12px calc(40px + env(safe-area-inset-bottom,0px))}
@@ -1577,10 +1581,10 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 </div></div>
 <div id="ccv" hidden role="dialog" aria-modal="true" aria-label="Credit cards">
 <div class="wrap">
-  <div class="trh"><div class="tr"><button class="ghost" id="ccb" aria-label="Back">Back ›</button><h1>💎 Credit Cards</h1></div><small id="ccsub"></small></div>
+  <div class="trh"><div class="tr"><button class="ghost" id="ccb" aria-label="Back">‹ Back</button><h1>💎 Credit Cards</h1></div><div id="ccsub" class="fpc"></div></div>
   <div id="cccards"></div>
-  <div class="card">
-    <div class="seg ccseg"><button id="cct_p" class="on" type="button">+ Purchase</button><button id="cct_y" type="button">+ Pay bill</button></div>
+  <div class="ccact"><button id="cct_p" type="button">＋ Purchase</button><button id="cct_y" type="button">＋ Pay bill</button></div>
+  <div class="card" id="ccform" hidden>
     <div id="ccpf" class="ccf">
       <div class="w"><label for="ccp_card">Card</label><select id="ccp_card"></select></div>
       <div class="w"><label for="ccp_n">What / where</label><input id="ccp_n" placeholder="e.g. Amazon, Hotel" autocomplete="off"></div>
@@ -3369,8 +3373,8 @@ function ccStm(c){const sd=Math.round(num(c.sd));if(!(sd>=1&&sd<=28))return null
 function ccTripPick(want){const e=$("ccp_t"),d=$("ccp_d").value||todayISO(),v=want!==undefined?want:e.value;e.textContent="";e.append(mk("option",{value:"",textContent:"No trip"}));
   TRIPS.filter(t=>inTrip(t,d)||t.id===want).forEach(t=>e.append(mk("option",{value:t.id,textContent:"🧳 "+tripName(t)})));e.value=[].some.call(e.options,o=>o.value===v)?v:""}
 let ccEd=null;
-function ccTab(k){$("ccpf").hidden=k!=="p";$("ccyf").hidden=k!=="y";$("cct_p").classList.toggle("on",k==="p");$("cct_y").classList.toggle("on",k==="y")}
-function ccReset(){ccEd=null;["ccp_n","ccp_a","ccp_m","ccp_fo","ccy_a","ccy_m"].forEach(k=>{$(k).value="";delete $(k).dataset.u});$("ccp_fc").value="";$("ccp_add").textContent="Add purchase";$("ccy_add").textContent="Add payment";$("ccp_x").hidden=$("ccy_x").hidden=true;$("ccp_d").value=$("ccy_d").value=todayISO();$("ccy_b").checked=true;ccTripPick("");ccLab()}
+function ccTab(k){$("ccform").hidden=false;$("ccpf").hidden=k!=="p";$("ccyf").hidden=k!=="y";$("cct_p").classList.toggle("on",k==="p");$("cct_y").classList.toggle("on",k==="y")}
+function ccReset(){ccEd=null;$("ccform").hidden=true;$("cct_p").classList.remove("on");$("cct_y").classList.remove("on");["ccp_n","ccp_a","ccp_m","ccp_fo","ccy_a","ccy_m"].forEach(k=>{$(k).value="";delete $(k).dataset.u});$("ccp_fc").value="";$("ccp_add").textContent="Add purchase";$("ccy_add").textContent="Add payment";$("ccp_x").hidden=$("ccy_x").hidden=true;$("ccp_d").value=$("ccy_d").value=todayISO();$("ccy_b").checked=true;ccTripPick("");ccLab()}
 function ccEdit(k,o){ccEd={k,o};const D=ccData();
   if(k==="p"){ccTab("p");$("ccp_card").value=o.card;ccLab();$("ccp_n").value=o.n||"";$("ccp_a").value=String(o.o);if(ccCur(o.card)!=="MVR"){$("ccp_m").value=String(o.m);$("ccp_m").dataset.u=1}$("ccp_d").value=isoOf(o.d);$("ccp_c").value=o.c||"Shop";ccTripPick(o.t||"");
     $("ccp_fc").value=o.fc||"";$("ccp_fo").value=o.fo?String(o.fo):"";if(o.fc)$("ccp_fc").closest("details").open=true;$("ccp_add").textContent="Save changes";$("ccp_x").hidden=false;$("ccpf").scrollIntoView({behavior:"smooth",block:"start"})}
@@ -3384,13 +3388,14 @@ function ccLab(){const a=ccCur($("ccp_card").value),b=ccCur($("ccy_card").value)
 function ccAuto(k){const cur=ccCur($(k+"_card").value),a=num($(k+"_a").value);if(cur!=="MVR"&&a>0&&!$(k+"_m").dataset.u)$(k+"_m").value=String(Math.round(a*(cur==="USD"?caMvrUsd():0)*100)/100||"")}
 function ccRender(){
   const D=ccData(),B=$("cccards");B.textContent="";let owed=0;
-  D.cards.forEach(c=>{const x=ccStat(c);owed+=x.owedM;const d=mk("div",{className:"ccc"});
+  D.cards.forEach(c=>{const x=ccStat(c);owed+=x.owedM;const d=mk("div",{className:"ccc"+(D.cards.indexOf(c)%2?" cv":"")});
     d.append(mk("h3",{textContent:c.n+" ····"+c.l4}),mk("div",{className:"cav",textContent:c.cur+" "+fmt(x.avail)+" available"}),
       mk("div",{className:"cu",textContent:"Used "+c.cur+" "+fmt(x.used)+(c.cur!=="MVR"&&x.owedM>0.005?" · MVR "+fmt(x.owedM)+" not paid yet":"")}));
+    {const tot=x.used+x.avail,bar=mk("div",{className:"ccbar"}),fi=mk("i");fi.style.width=(tot>0?Math.max(0,Math.min(100,x.used/tot*100)):0)+"%";bar.append(fi);d.append(bar)}
     const st=ccStm(c);
-    if(st){const ok=st.left<0.005,over=!ok&&st.dl<0,box=mk("div",{className:"cu",style:"margin-top:8px;padding:8px;border-radius:10px;background:rgba(127,127,127,.12)"});
+    if(st){const ok=st.left<0.005,over=!ok&&st.dl<0,box=mk("div",{className:"cu",style:"margin-top:8px;padding:8px;border-radius:10px;background:rgba(255,255,255,.16)"});
       box.append(mk("div",{textContent:"Statement "+dlabel(st.S0)+": "+c.cur+" "+fmt(st.bal)+" · pay by "+dlabel(st.due)}));
-      const s2=mk("div",{style:"font-weight:700;margin-top:2px",textContent:ok?"✓ Statement paid":(over?"⚠ Overdue by "+(-st.dl)+" day"+(st.dl===-1?"":"s")+" – still to pay "+c.cur+" "+fmt(st.left):"Still to pay "+c.cur+" "+fmt(st.left)+" · due in "+st.dl+" day"+(st.dl===1?"":"s"))});s2.style.color=ok?"var(--accent)":over?"var(--bad)":"inherit";
+      const s2=mk("div",{style:"font-weight:700;margin-top:2px",textContent:ok?"✓ Statement paid":(over?"⚠ Overdue by "+(-st.dl)+" day"+(st.dl===-1?"":"s")+" – still to pay "+c.cur+" "+fmt(st.left):"Still to pay "+c.cur+" "+fmt(st.left)+" · due in "+st.dl+" day"+(st.dl===1?"":"s"))});s2.style.color=ok?"#bbf7d0":over?"#fecaca":"#fff";
       box.append(s2);
       if(!ok)box.append(mk("div",{className:"cm",textContent:"Minimum "+c.cur+" "+fmt(st.mn)+(st.minLeft<0.005?" ✓ covered":" · still "+c.cur+" "+fmt(st.minLeft))}));
       d.append(box)}
@@ -3401,7 +3406,6 @@ function ccRender(){
     const sv=mk("button",{type:"button",textContent:"Save settings",style:"grid-column:1/-1"});sv.onclick=()=>{ins.forEach(i=>{const v=i.value.trim();c[i.dataset.k]=v===""?"":num(v)});persist();ccRender();toast("Saved")};g.append(sv);sf.append(g);
     const e=mk("button",{className:"ghost",type:"button",textContent:"Edit available amount",style:"grid-column:1/-1"});e.onclick=()=>{const v=prompt("Available amount in "+c.cur+" (as in your bank app) right now",String(Math.round(x.avail*100)/100));if(v===null)return;const n=num(v);if(isNaN(n))return;c.a0=Math.round((n+x.used)*100)/100;persist();ccRender()};
     g.append(e);d.append(sf);B.append(d)});
-  $("ccsub").textContent="Separate from your main account"+(owed>0.005?" · not paid yet: MVR "+fmt(owed):"");
   const L=$("cclist");L.textContent="";const items=[],ccLoss={t:0,n:0};
   D.tx.forEach(x=>items.push({d:isoOf(x.d),k:"p",x}));D.pay.forEach(y=>items.push({d:isoOf(y.d),k:"y",y}));
   items.sort((a,b)=>b.d.localeCompare(a.d));
@@ -3420,7 +3424,9 @@ function ccRender(){
     const ed=mk("button",{className:"ghost",type:"button",textContent:"✎","aria-label":"Edit"});ed.onclick=()=>ccEdit(it.k,it.k==="p"?it.x:it.y);
     const rt=mk("div",{style:"display:flex;gap:4px;align-items:center"});rt.append(v,ed,x);row.append(l,rt);L.append(row)});
   if(ccLoss.n){const lb=mk("div",{style:"font-weight:700;padding:6px 0",textContent:(ccLoss.t>0.005?"Total LOSS MVR "+fmt(ccLoss.t):ccLoss.t<-0.005?"Total SAVED MVR "+fmt(-ccLoss.t):"No rate difference")+" vs your cash rate"});lb.style.color=ccLoss.t>0.005?"var(--bad)":"var(--accent)";L.prepend(lb);
-    $("ccsub").textContent+=" · "+(ccLoss.t>0.005?"Loss vs cash rate MVR "+fmt(ccLoss.t):ccLoss.t<-0.005?"Saved vs cash rate MVR "+fmt(-ccLoss.t):"")}
+  }
+  {const sb=$("ccsub");sb.textContent="";const chip=(a,b,col)=>{const d=mk("div");d.append(mk("b",{textContent:a}),mk("br"),document.createTextNode(b));if(col)d.style.color=col;sb.append(d)};
+    chip("Not paid yet","MVR "+fmt(owed));if(ccLoss.n&&Math.abs(ccLoss.t)>0.005)chip(ccLoss.t>0?"Loss vs cash rate":"Saved vs cash rate","MVR "+fmt(Math.abs(ccLoss.t)),ccLoss.t>0?"#fecaca":"#bbf7d0")}
   try{$("tscc").textContent=owed>0.005?"MVR "+fmt(owed)+" not paid yet ›":"Open ›"}catch(e){}
 }
 function ccAddBuy(){const D=ccData(),id=$("ccp_card").value,cur=ccCur(id),a=num($("ccp_a").value);let m=cur==="MVR"?a:num($("ccp_m").value);
@@ -3439,7 +3445,7 @@ function ccOpen(){$("ccv").hidden=false;document.body.style.overflow="hidden";$(
 function ccClose(){$("ccv").hidden=true;document.body.style.overflow="";try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
 $("ccopen").onclick=ccOpen;$("ccb").onclick=ccClose;$("ccp_add").onclick=ccAddBuy;$("ccy_add").onclick=ccAddPay;
 $("ccp_card").onchange=ccLab;$("ccy_card").onchange=ccLab;$("ccp_a").addEventListener("input",()=>ccAuto("ccp"));$("ccy_a").addEventListener("input",()=>ccAuto("ccy"));
-$("ccp_d").addEventListener("change",()=>ccTripPick());$("cct_p").onclick=()=>ccTab("p");$("cct_y").onclick=()=>ccTab("y");$("ccp_x").onclick=$("ccy_x").onclick=()=>ccReset();
+$("ccp_d").addEventListener("change",()=>ccTripPick());$("cct_p").onclick=()=>{if(!$("ccform").hidden&&!$("ccpf").hidden)ccReset();else{ccReset();ccTab("p")}};$("cct_y").onclick=()=>{if(!$("ccform").hidden&&!$("ccyf").hidden)ccReset();else{ccReset();ccTab("y")}};$("ccp_x").onclick=$("ccy_x").onclick=()=>ccReset();
 $("ccp_m").addEventListener("input",()=>{$("ccp_m").dataset.u=1});$("ccy_m").addEventListener("input",()=>{$("ccy_m").dataset.u=1});
 function fpClose(){
   $("fpv").hidden=true;document.body.style.overflow="";
@@ -5537,7 +5543,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="354",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="355",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
