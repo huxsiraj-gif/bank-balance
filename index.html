@@ -3029,15 +3029,17 @@ function fpRender(){
   months.forEach(k=>sel.append(mk("option",{value:k,textContent:fpMonthLabel(k)})));
   sel.value=fpMon;
   const list=fpShown(FPs,fpMon),t=fpTotals(list),stp=scopeTrip();
-  $("fpl").textContent=fpMon?"Deducted from bank · "+fpMonthLabel(fpMon):"Total deducted from bank · "+(stp?tripName(stp):"all time");
-  const tb=$("fpT");tb.textContent="";tb.append(mk("i",{textContent:"MVR"}),document.createTextNode(fmt(t.bank)));
-  $("fpn").textContent=t.n+(t.n===1?" transaction":" transactions")+(t.wait?" · "+t.wait+" awaiting bank":"");
+  const ccl=ccTx().filter(x=>x.t&&num(x.m)>0&&(stp?x.t===stp.id:true)&&(!fpMon||mkey(x.d)===fpMon)),ccS=ccl.reduce((q,x)=>q+num(x.m),0);
+  $("fpl").textContent=(fpMon?"Deducted from bank · "+fpMonthLabel(fpMon):"Total deducted from bank · "+(stp?tripName(stp):"all time"))+(ccS>0?" + credit card":"");
+  const tb=$("fpT");tb.textContent="";tb.append(mk("i",{textContent:"MVR"}),document.createTextNode(fmt(t.bank+ccS)));
+  $("fpn").textContent=(t.n+ccl.length)+((t.n+ccl.length)===1?" transaction":" transactions")+(t.wait?" · "+t.wait+" awaiting bank":"");
   const box=$("fpchips");box.textContent="";
   Object.keys(t.cur).sort().forEach(c=>{
     const x=t.cur[c],r=fpRate(x.bo,x.b),d=mk("div");
     d.append(mk("b",{textContent:c+" "+fmt(x.o)}),mk("br"),document.createTextNode(x.b>0?"MVR "+fmt(x.b)+(r?" · avg "+r.toFixed(4)+(c!=="MVR"&&c!=="USD"?" · 1 USD ≈ "+c+" "+fmt(caMvrUsd()/r):""):"")+(x.w?" · "+x.w+" awaiting bank":""):"awaiting bank deduction"));
     box.append(d);
   });
+  if(ccS>0){const d=mk("div");d.append(mk("b",{textContent:"💎 Credit card"}),mk("br"),document.createTextNode("MVR "+fmt(ccS)+" · "+ccl.length+" purchase"+(ccl.length===1?"":"s")));box.append(d)}
   box.style.display=box.children.length?"flex":"none";
   const L=$("fpl2");L.textContent="";const fpLoss={t:0,n:0};const fph=$("fplh");fph.style.display="none";
   list.map((r,i)=>({r,i})).sort((p,q)=>String(q.r.d||"").localeCompare(String(p.r.d||""))||q.i-p.i).forEach(({r})=>{
@@ -3062,7 +3064,7 @@ function fpRender(){
     L.append(row);
   });
   if(fpLoss.n){const lb=mk("div",{className:"fxl",textContent:"Rate check on "+fpLoss.n+" payment"+(fpLoss.n===1?"":"s")+": "+(fpLoss.t>0.005?"total LOSS MVR "+fmt(fpLoss.t)+" compared with your cash exchange rate":fpLoss.t<-0.005?"total SAVED MVR "+fmt(-fpLoss.t)+" compared with your cash exchange rate":"no difference from your cash rate")});lb.style.color=fpLoss.t>0.005?"var(--bad)":"var(--accent)";lb.style.padding="8px 0";L.prepend(lb);fph.textContent=fpLoss.t>0.005?"⚠ Total LOSS vs cash rate: MVR "+fmt(fpLoss.t):fpLoss.t<-0.005?"✓ Total SAVED vs cash rate: MVR "+fmt(-fpLoss.t):"No difference vs cash rate";fph.style.color=fpLoss.t>0.005?"var(--bad)":"var(--accent)";fph.style.display="block"}
-  try{const W=$("fpccw"),B=$("fpcc");B.textContent="";const xs=ccTx().filter(x=>x.t&&(stp?x.t===stp.id:true)).sort((a,b)=>String(isoOf(b.d)).localeCompare(String(isoOf(a.d)))),D=ccData();let tt=0;
+  try{const W=$("fpccw"),B=$("fpcc");B.textContent="";const xs=ccTx().filter(x=>x.t&&(stp?x.t===stp.id:true)&&(!fpMon||mkey(x.d)===fpMon)).sort((a,b)=>String(isoOf(b.d)).localeCompare(String(isoOf(a.d)))),D=ccData();let tt=0;
     xs.forEach(x=>{tt+=num(x.m);const r=mk("div",{className:"ccr"}),l=mk("div"),c=D.cards.find(z=>z.id===x.card)||{n:"Card"};l.append(mk("div",{className:"n",textContent:x.n||"Purchase"}),mk("small",{textContent:dlabel(isoOf(x.d))+" · "+String(c.n).split(" ").slice(0,2).join(" ")+(x.c?" · "+x.c:"")}));r.append(l,mk("b",{textContent:"MVR "+fmt(num(x.m))}));B.append(r)});
     if(xs.length)B.prepend(mk("div",{style:"font-weight:700;padding:4px 0",textContent:"Total MVR "+fmt(tt)+" · counted in the trip total"}));W.style.display=xs.length?"":"none"}catch(e){}
   $("fpe").style.display=list.length?"none":"block";
@@ -5535,7 +5537,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="353",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="354",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
