@@ -1649,7 +1649,6 @@ main,#appwrap{overflow-x:clip;max-width:100%}
     </div>
   </div>
   <div class="card"><h2>Transactions</h2><div id="fpl2"></div><p class="mute" id="fpe" style="display:none">No card transactions yet.</p></div>
-  <div class="card" id="fpccw" style="display:none"><h2>💎 Credit card purchases</h2><div id="fpcc"></div></div>
   <p class="mute sm" style="text-align:center">Exchange rates: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a> (mid-market, refreshed once a day by the provider). Your bank's own rate is what counts for your entries.</p>
   <p class="mute sm" style="text-align:center">This page is separate: nothing here changes your balance, expenses or income.</p>
 </div>
@@ -1852,7 +1851,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 <li>💳 <b>Card rate check:</b> each card payment shows what the bank’s deduction means for 1 US dollar, and compares it with your last cash exchange rate on that date (red LOSS = the bank took more MVR than the cash rate would have; green SAVED = less). A total for the list is shown at the top of the payments.</li>
 <li>Card payments page: the header shows the <b>total LOSS</b> (or saved) of all card payments compared with your cash exchange rate.</li>
 <li>Films page: films that are listed as coming soon now show their cinemas and showtimes once Scope CCC, Havelock or Liberty publish them (tap 🔄 to update). All films from the three Scope cinemas are listed with each cinema's times.</li>
-<li><b>Credit Cards</b> (last tile on the main page): separate from your main account. Add a purchase (default is No trip; a trip only appears if the date is inside its dates). A purchase tagged to a trip is added to that trip's total and shown on its Card Transactions page. Tap ✎ on any entry to edit it. Your Balance only goes down when you add a bill payment from your bank.</li>
+<li><b>Credit Cards</b> (last tile on the main page): separate from your main account. Add a purchase (default is No trip; a trip only appears if the date is inside its dates). A purchase tagged to a trip is added to that trip's total and listed in its Card Transactions page marked "Credit card". Tap ✎ on any entry to edit it. Your Balance only goes down when you add a bill payment from your bank.</li>
 <li>Credit Cards → Add purchase: enter the shop currency and amount (e.g. LKR) and the amount the bank deducted from the card; the list shows the rate the bank used and the LOSS (or saved) amount compared with your cash exchange rate, with the total at the top.</li>
 <li>When a month closes, <b>Spent</b>, <b>Income received</b> (only income dated in that month), the History total, Daily average and the budget start again for the new month. Your balance carries forward and is not reset.</li>
 <li>Nothing is deleted when a month closes. Balances carry over from month to month.</li>
@@ -3046,7 +3045,17 @@ function fpRender(){
   if(ccS>0){const d=mk("div");d.append(mk("b",{textContent:"💎 Credit card"}),mk("br"),document.createTextNode("MVR "+fmt(ccS)+" · "+ccl.length+" purchase"+(ccl.length===1?"":"s")));box.append(d)}
   box.style.display=box.children.length?"flex":"none";
   const L=$("fpl2");L.textContent="";const fpLoss={t:0,n:0};const fph=$("fplh");fph.style.display="none";
-  list.map((r,i)=>({r,i})).sort((p,q)=>String(q.r.d||"").localeCompare(String(p.r.d||""))||q.i-p.i).forEach(({r})=>{
+  list.map((r,i)=>({r,i,d:String(r.d||"")})).concat(ccl.map((x,i)=>({x,i:i,d:String(isoOf(x.d)||"")}))).sort((p,q)=>q.d.localeCompare(p.d)||q.i-p.i).forEach(({r,x:cx})=>{
+    if(cx){const D=ccData(),cd=D.cards.find(z=>z.id===cx.card)||{n:"Credit card",cur:"MVR"},row=mk("div",{className:"fpr"});
+      row.append(mk("div",{className:"n",textContent:cx.n||"(no name)"}));
+      row.append(mk("div",{className:"o",textContent:cx.fc?cx.fc+" "+fmt(num(cx.fo)):cd.cur+" "+fmt(num(cx.o))}));
+      const xb=mk("button",{className:"ghost x",textContent:"✕"});xb.setAttribute("aria-label","Delete "+(cx.n||"purchase"));xb.onclick=ev=>{ev.stopPropagation();if(!confirm("Delete this credit card purchase?"))return;D.tx=D.tx.filter(z=>z!==cx);S.pm.cc=D;persist();totals();try{dtRender()}catch(e){}fpRender()};row.append(xb);
+      row.classList.add("tap");row.tabIndex=0;row.setAttribute("role","button");row.setAttribute("aria-label","Edit "+(cx.n||"purchase"));const go=()=>{fpClose();ccOpen();ccEdit("p",cx)};row.onclick=go;row.onkeydown=ev=>{if(ev.key==="Enter")go()};
+      row.append(mk("div",{className:"m",textContent:[dlabel(cx.d),cx.c,String(cd.n).split(" ").slice(0,2).join(" ")].filter(Boolean).join(" · ")}));
+      row.append(mk("div",{className:"b",textContent:"−MVR "+fmt(num(cx.m))}));
+      if(cx.fc&&cx.fc!=="MVR"&&cx.fc!=="USD"&&num(cx.m)>0&&num(cx.fo)>0){try{const mu=caMvrUsd(),ex=CA.filter(z=>z.k==="ex"&&String(z.to||cx.fc).toUpperCase()===cx.fc&&String(z.d||"")<=isoOf(cx.d)),cr=ex.length?caRateEff(cx.fc,ex).v:0;
+        if(cr>0){const want=num(cx.fo)/cr*mu,df=num(cx.m)-want,f=mk("div",{className:"fxl"});f.textContent="1 USD = "+cx.fc+" "+fmt(num(cx.fo)/(num(cx.m)/mu))+" (bank rate) · your cash rate "+fmt(cr)+" → "+(df>0.005?"LOSS MVR "+fmt(df):df<-0.005?"SAVED MVR "+fmt(-df):"no difference")+" ("+(df>0?"+":"")+(want>0?(df/want*100).toFixed(1):"0")+"%)";f.style.color=df>0.005?"var(--bad)":"var(--accent)";fpLoss.t+=df;fpLoss.n++;row.append(f)}}catch(e){}}
+      const act=mk("div",{className:"act"});act.append(mk("span",{className:"lk",textContent:"💎 Credit card"}));row.append(act);L.append(row);return}
     const c=String(r.cur||"USD").toUpperCase(),rt=fpRate(num(r.o),num(r.b)),row=mk("div",{className:"fpr"});
     row.append(mk("div",{className:"n",textContent:r.n||"(no name)"}));
     row.append(mk("div",{className:"o",textContent:c+" "+fmt(num(r.o))+(fpEditId===r.id?"  ✎":"")}));
@@ -3068,10 +3077,7 @@ function fpRender(){
     L.append(row);
   });
   if(fpLoss.n){const lb=mk("div",{className:"fxl",textContent:"Rate check on "+fpLoss.n+" payment"+(fpLoss.n===1?"":"s")+": "+(fpLoss.t>0.005?"total LOSS MVR "+fmt(fpLoss.t)+" compared with your cash exchange rate":fpLoss.t<-0.005?"total SAVED MVR "+fmt(-fpLoss.t)+" compared with your cash exchange rate":"no difference from your cash rate")});lb.style.color=fpLoss.t>0.005?"var(--bad)":"var(--accent)";lb.style.padding="8px 0";L.prepend(lb);fph.textContent=fpLoss.t>0.005?"⚠ Total LOSS vs cash rate: MVR "+fmt(fpLoss.t):fpLoss.t<-0.005?"✓ Total SAVED vs cash rate: MVR "+fmt(-fpLoss.t):"No difference vs cash rate";fph.style.color=fpLoss.t>0.005?"var(--bad)":"var(--accent)";fph.style.display="block"}
-  try{const W=$("fpccw"),B=$("fpcc");B.textContent="";const xs=ccTx().filter(x=>x.t&&(stp?x.t===stp.id:true)&&(!fpMon||mkey(x.d)===fpMon)).sort((a,b)=>String(isoOf(b.d)).localeCompare(String(isoOf(a.d)))),D=ccData();let tt=0;
-    xs.forEach(x=>{tt+=num(x.m);const r=mk("div",{className:"ccr"}),l=mk("div"),c=D.cards.find(z=>z.id===x.card)||{n:"Card"};l.append(mk("div",{className:"n",textContent:x.n||"Purchase"}),mk("small",{textContent:dlabel(isoOf(x.d))+" · "+String(c.n).split(" ").slice(0,2).join(" ")+(x.c?" · "+x.c:"")}));r.append(l,mk("b",{textContent:"MVR "+fmt(num(x.m))}));B.append(r)});
-    if(xs.length)B.prepend(mk("div",{style:"font-weight:700;padding:4px 0",textContent:"Total MVR "+fmt(tt)+" · counted in the trip total"}));W.style.display=xs.length?"":"none"}catch(e){}
-  $("fpe").style.display=list.length?"none":"block";
+  $("fpe").style.display=list.length||ccl.length?"none":"block";
 }
 async function fpFlush(){
   if(fpFlushing)return;fpFlushing=true;
@@ -5543,7 +5549,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="355",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="356",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
