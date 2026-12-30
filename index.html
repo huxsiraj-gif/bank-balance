@@ -4087,23 +4087,23 @@ function trRange(at0){
 function trCalc(at0){
   const R=trRange(at0),today=todayISO(),inR=d=>{d=isoOf(d)||"";return d&&(R.at?inTrip(R.at,d):(!R.s||d>=R.s)&&(!R.e||d<=R.e))};
   const LC=tripCur(R.at),V=caValue(CA.filter(r=>inTrip(R.at||{d1:R.s,d2:R.e},r.d)),LC),days={},src={};let card=0,cash=0,nCard=0,nCash=0,pend=0,nPend=0;
-  const cardCur={},cashCur={},cats={},items=[],addCat=(c,v,n)=>{const k=c||"Uncategorised";cats[k]=(cats[k]||0)+v;items.push({c:c||"",n:(n||"").trim(),v:v})};let big=null,ex={usd:0,lkr:0,n:0};const bigC=(n,v)=>{if(!big||v>big.v)big={n:n||"(no name)",v:v}};
+  const cardCur={},cashCur={},cats={},items=[],addCat=(c,v,n,t)=>{const k=c||"Uncategorised";cats[k]=(cats[k]||0)+v;t=String(t||"").trim();if(/^from expenses ahead$/i.test(t))t="";items.push({c:c||"",n:(n||"").trim(),t:t,v:v})};let big=null,ex={usd:0,lkr:0,n:0};const bigC=(n,v)=>{if(!big||v>big.v)big={n:n||"(no name)",v:v}};
   const day=d=>days[d]||(days[d]={card:0,cash:0,nk:0,nh:0});const cashMvr={},cardMvr={},exl=[];
   FP.forEach(r=>{
     if(!inR(r.d))return;const d=isoOf(r.d),c=String(r.cur||LC).toUpperCase();
-    if(num(r.b)>0){addCat(r.c,num(r.b),r.n);bigC(r.n,num(r.b));card+=num(r.b);nCard++;day(d).card+=num(r.b);day(d).nk++;cardCur[c]=(cardCur[c]||0)+num(r.o);cardMvr[c]=(cardMvr[c]||0)+num(r.b)}
+    if(num(r.b)>0){addCat(r.c,num(r.b),r.n,r.t||r.note);bigC(r.n,num(r.b));card+=num(r.b);nCard++;day(d).card+=num(r.b);day(d).nk++;cardCur[c]=(cardCur[c]||0)+num(r.o);cardMvr[c]=(cardMvr[c]||0)+num(r.b)}
     else if(num(r.o)>0){const m=c==="MVR"?1:fxCross(c,"MVR");if(m)pend+=num(r.o)*m;nPend++}
   });
   CA.forEach(r=>{
     if(r.k==="ex"&&inR(r.d)){ex.usd+=num(r.a);ex.lkr+=num(r.ta);ex.n++;exl.push(r)}
     if(r.k!=="out"||!inR(r.d))return;const d=isoOf(r.d),c=String(r.cur||"LKR").toUpperCase(),v=V.sp[r.id]||0;
-    addCat(r.c,v,r.n);bigC(r.n,v);cash+=v;nCash++;day(d).cash+=v;day(d).nh++;cashCur[c]=(cashCur[c]||0)+num(r.a);cashMvr[c]=(cashMvr[c]||0)+v;
+    addCat(r.c,v,r.n,r.t);bigC(r.n,v);cash+=v;nCash++;day(d).cash+=v;day(d).nh++;cashCur[c]=(cashCur[c]||0)+num(r.a);cashMvr[c]=(cashMvr[c]||0)+v;
     const k=r.n?r.n.trim():"(no name)";const y=src[k]||(src[k]={v:0,n:0});y.v+=v;y.n++;
   });
   FP.forEach(r=>{if(!inR(r.d)||!(num(r.b)>0))return;const k=r.n?r.n.trim():"(no name)",y=src[k]||(src[k]={v:0,n:0});y.v+=num(r.b);y.n++});
   /* v350: credit card purchases tagged to this trip count in its totals (not in the main account) */
   let ccT=0;ccTx().forEach(x=>{if(!x.t||num(x.m)<=0)return;if(R.at?R.at.id!==x.t:!inR(x.d))return;const v=num(x.m),d=isoOf(x.d)||today;
-    addCat(x.c,v,x.n);bigC(x.n,v);card+=v;ccT+=v;nCard++;day(d).card+=v;day(d).nk++;const k=x.n?x.n.trim():"(no name)",y=src[k]||(src[k]={v:0,n:0});y.v+=v;y.n++});
+    addCat(x.c,v,x.n,x.t&&x.t.length>14?"":"");bigC(x.n,v);card+=v;ccT+=v;nCard++;day(d).card+=v;day(d).nk++;const k=x.n?x.n.trim():"(no name)",y=src[k]||(src[k]={v:0,n:0});y.v+=v;y.n++});
   /* v306: Expenses ahead marked Paid inside a trip are money already used for the trip (unless already counted as cash spent) */
   let ahd=0,nAhd=0;const ahl=[];
   if(R.at){const used=new Set();ahList(R.at).forEach(it=>{
@@ -4147,9 +4147,9 @@ function trGrp(c,n,ahead){
 }
 function trGroups(T){
   const g={};TGROUPS.forEach(a=>g[a[0]]={k:a[0],ic:a[1],t:a[2],col:a[3],v:0,n:0,sub:{},nm:{}});let tot=0;
-  T.items.forEach(it=>{const k=trGrp(it.c,it.n,it.c==="Paid ahead (planned)"),o=g[k];o.v+=it.v;o.n++;tot+=it.v;
+  T.items.forEach(it=>{const k=trGrp(it.c,(it.n+" "+(it.t||"")).trim(),it.c==="Paid ahead (planned)"),o=g[k];o.v+=it.v;o.n++;tot+=it.v;
     const sc=it.c==="Paid ahead (planned)"?"Paid ahead":(it.c||"No category");o.sub[sc]=(o.sub[sc]||0)+it.v;
-    const nk=(it.n||sc).toLowerCase(),e=o.nm[nk]||(o.nm[nk]={n:it.n||sc,v:0,c:0});e.v+=it.v;e.c++});
+    const lb=it.n||it.t||sc,nk=lb.toLowerCase(),e=o.nm[nk]||(o.nm[nk]={n:lb,v:0,c:0});e.v+=it.v;e.c++});
   return{list:Object.values(g).filter(o=>o.v>0).sort((a,b)=>b.v-a.v),tot};
 }
 function trRender(){
@@ -5646,7 +5646,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="375",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="376",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
