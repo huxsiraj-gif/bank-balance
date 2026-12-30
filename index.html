@@ -1360,6 +1360,25 @@ details.abt{background:var(--chip);border-radius:16px;padding:2px 10px}
 /* v390 slim details toggle */
 #cav .cah .cadb,#cav .cah button.cadb{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:26px!important;height:26px;margin:6px 0 0!important;padding:0!important;background:transparent!important;box-shadow:none!important;border-radius:8px!important;font-size:12px!important;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.8)!important;border-top:1px solid rgba(255,255,255,.18)}
 #cav .cah{padding-bottom:6px}
+/* v393 credit cards modern */
+#ccv .ccl{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.85;margin-top:2px}
+#ccv .cav{font-size:30px!important;font-weight:800;letter-spacing:-.5px;margin:2px 0 8px}
+#ccv .ccbar{height:8px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin:2px 0 10px}
+#ccv .ccbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7ef0d4,#ffd66b)}
+#ccv .ccg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+#ccv .cct{background:rgba(255,255,255,.14);border-radius:14px;padding:8px 10px}
+#ccv .cct span{display:block;font-size:11.5px;opacity:.85}#ccv .cct b{display:block;font-size:16px;margin-top:2px}
+#ccv .cct.warn b{color:#ffd66b}#ccv .cct.good b{color:#7ef0d4}
+#ccv .stbox2{background:rgba(0,0,0,.22);border-radius:16px;padding:10px 12px;margin-top:6px}
+#ccv .ccg3{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px;margin:6px 0 8px}
+#ccv .ccg3 span{display:block;font-size:11px;opacity:.8}#ccv .ccg3 b{display:block;font-size:14px;margin-top:2px}
+#ccv .ccpill{display:inline-block;border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:700}
+#ccv .ccpill.ok{background:#1f8f6a;color:#fff}#ccv .ccpill.soon{background:#ffd66b;color:#3a2b00}#ccv .ccpill.bad{background:#ff6b5e;color:#fff}
+#ccv .ccwhy ul{margin:6px 0 2px;padding-left:18px;text-align:left}#ccv .ccwhy li{margin:4px 0}
+#ccv .ccact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+#ccv .ccr{border-radius:16px;background:var(--chip);padding:10px 12px;margin:8px 0}
+#ccv .ccr .cr1 .n{font-weight:700}
+#ccv .ccr .cr1{display:flex;align-items:center;gap:6px}#ccv .ccr .cr1 .n{flex:1;min-width:0}#ccv .ccr .cr1 b{font-size:14px;white-space:nowrap}#ccv .ccr .cr1 button{min-height:32px!important;padding:2px 8px!important;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -1668,6 +1687,12 @@ details.abt{background:var(--chip);border-radius:16px;padding:2px 10px}
 <div id="ccv" hidden role="dialog" aria-modal="true" aria-label="Credit cards">
 <div class="wrap">
   <div class="trh"><div class="tr"><button class="ghost" id="ccb" aria-label="Back">Back ›</button><h1>💎 Credit Cards</h1></div><div id="ccsub" class="fpc"></div></div>
+  <details class="abt ccwhy"><summary>ⓘ How a credit card works</summary><ul>
+    <li><b>Buy now, pay later.</b> The bank pays the shop. You pay the bank back later.</li>
+    <li><b>Available</b> = your limit minus what you owe. Paying the bill gives the room back.</li>
+    <li><b>Statement</b> is the bill made on the statement day. Pay it by the <b>Pay by</b> date and you pay no extra profit.</li>
+    <li><b>Minimum</b> is the least you must pay to avoid a late fee. The rest keeps earning profit.</li>
+    <li>Your Amex and Visa share one limit, so spending on one lowers the other.</li></ul></details>
   <div id="cccards"></div>
   <div class="ccact"><button id="cct_p" type="button">＋ Purchase</button><button id="cct_y" type="button">＋ Pay bill / Top up</button></div>
   <button id="cct_n" class="ghost w" type="button" style="margin:2px 0 8px">＋ Add prepaid card</button>
@@ -2003,6 +2028,7 @@ details.abt{background:var(--chip);border-radius:16px;padding:2px 10px}
   <li>↕️ <b>Trip order:</b> current and upcoming trips are listed by departure date, soonest first. Finished trips come after them.</li>
   <li>💳 <b>Card Transactions:</b> card payments abroad. Enter the foreign amount now, and the amount your bank deducted (MVR) later when it appears. The total deducted from bank is shown on top. As soon as a payment has the bank deduction, it is added to your main <b>Expenses</b> automatically (category Foreign, dated the day of the payment), so your Balance stays exact. Tap a transaction to edit it: its expense is updated too, and deleting the transaction removes its expense (Undo brings both back).</li>
   <li>🧹 <b>Less writing in trip pages:</b> Daily Expenses now shows only the balances, cash in hand and cash spent. Tap <b>Details</b> in its header for the extra lines (money in, exchanges, rates). In Trip Summary the explanation at the bottom opens with “How these numbers work”.</li>
+  <li>💳 <b>Credit Cards redesign (v393):</b> each card shows Available to spend, what you owe, and a Last statement box like the bank app (Statement, Minimum, Pay by, with a green/yellow/red status). Tap <b>ⓘ How a credit card works</b> for a simple explanation.</li>
   <li>💎 <b>Card bills refresh (v392):</b> adding, editing or deleting a credit card purchase now updates Expenses ahead and the pending totals straight away.</li>
   <li>📂 <b>Cash entries start closed (v391):</b> every time the app opens, Cash entries, Money exchanges and all date groups are collapsed. Tap to open.</li>
   <li>🔽 <b>Slim Details bar (v390):</b> the Details toggle in Daily Expenses is now a thin line under the totals instead of a big button.</li>
@@ -3520,20 +3546,23 @@ function ccRender(){
     if(c.pp){d.append(mk("div",{className:"cav",textContent:"USD "+fmt(x.avail)+" on card"}),mk("div",{className:"cu",textContent:"Loaded USD "+fmt(x.loaded)+" · spent USD "+fmt(x.spent)}),mk("div",{className:"cu",textContent:x.rate>0?"Your top-up rate: 1 USD = MVR "+fmt(x.rate):"Add a top-up to set your rate"}));
       const rm=mk("button",{className:"ghost",type:"button",textContent:"Remove card",style:"margin-top:8px"});rm.onclick=()=>{if(D.tx.some(z=>z.card===c.id)||D.pay.some(z=>z.card===c.id)){toast("Delete this card's entries first");return}if(!confirm("Remove this card?"))return;D.cards=D.cards.filter(z=>z!==c);S.pm.cc=D;persist();ccFill();ccRender()};d.append(rm)}
     else{
-    d.append(mk("div",{className:"cav",textContent:c.cur+" "+fmt(x.avail)+" available"}),
-      mk("div",{className:"cu",textContent:(x.cr>0.005?"Credit balance "+c.cur+" "+fmt(x.cr):"Used "+c.cur+" "+fmt(x.used))+(x.lim?" · limit "+fmt(x.lim):"")+(c.cur!=="MVR"&&x.owedM>0.005?" · MVR "+fmt(x.owedM)+" not paid yet":"")}));
-    {const tot=x.used+x.avail,bar=mk("div",{className:"ccbar"}),fi=mk("i");fi.style.width=(tot>0?Math.max(0,Math.min(100,x.used/tot*100)):0)+"%";bar.append(fi);d.append(bar)}
+    {const owe=Math.max(0,x.used),cr=x.cr,tot=x.used+x.avail,bar=mk("div",{className:"ccbar"}),fi=mk("i");
+      d.append(mk("div",{className:"ccl",textContent:"Available to spend"}),mk("div",{className:"cav",textContent:c.cur+" "+fmt(x.avail)}));
+      fi.style.width=(tot>0?Math.max(0,Math.min(100,x.used/tot*100)):0)+"%";bar.append(fi);d.append(bar);
+      const g=mk("div",{className:"ccg"}),tl=(a,b,k)=>{const t=mk("div",{className:"cct "+(k||"")});t.append(mk("span",{textContent:a}),mk("b",{textContent:b}));g.append(t)};
+      tl(cr>0.005?"Credit in your favour":"You owe the bank",c.cur+" "+fmt(cr>0.005?cr:owe),cr>0.005?"good":owe>0.005?"warn":"");
+      tl("Pay in MVR",x.owedM>0.005?"MVR "+fmt(x.owedM):"MVR 0.00",x.owedM>0.005?"warn":"");
+      d.append(g)}
     {const fl=num(c.fl)||(c.cur==="USD"?1400:0);if(fl>0){const t0=todayISO(),mo=t0.slice(0,7),mu=caMvrUsd()||15.42;let fu=0;D.tx.forEach(z=>{if(z.card!==c.id||isoOf(z.d).slice(0,7)!==mo)return;if(c.cur!=="MVR")fu+=num(z.o);else if(z.fc)fu+=num(z.m)/mu});
       const lf=Math.max(0,fl-fu),y2=+mo.slice(0,4),m2=+mo.slice(5,7),nx=m2===12?(y2+1)+"-01-01":y2+"-"+String(m2+1).padStart(2,"0")+"-01",b2=mk("div",{className:"ccbar"}),f2=mk("i");f2.style.width=Math.max(0,Math.min(100,fu/fl*100))+"%";b2.append(f2);
       d.append(mk("div",{className:"cu",style:"margin-top:8px;font-weight:700",textContent:"🌍 Foreign spending this month: USD "+fmt(fu)+" of "+fmt(fl)}),b2,mk("div",{className:"cu",textContent:"USD "+fmt(lf)+" left · renews "+dlabel(nx)}))}}
     }
     const st=c.pp?null:ccStm(c);
-    if(st){const ok=st.left<0.005,over=!ok&&st.dl<0,box=mk("div",{className:"cu stbox"});
-      box.append(mk("div",{textContent:"Statement "+dlabel(st.S0)+": "+c.cur+" "+fmt(st.bal)+" · pay by "+dlabel(st.due)}));
-      const s2=mk("div",{style:"font-weight:700;margin-top:2px",textContent:ok?"✓ Statement paid":(over?"⚠ Overdue by "+(-st.dl)+" day"+(st.dl===-1?"":"s")+" – still to pay "+c.cur+" "+fmt(st.left):"Still to pay "+c.cur+" "+fmt(st.left)+" · due in "+st.dl+" day"+(st.dl===1?"":"s"))});s2.style.color=ok?"var(--accent)":over?"var(--bad)":"";
-      box.append(s2);
-      if(!ok)box.append(mk("div",{className:"cm",textContent:"Minimum "+c.cur+" "+fmt(st.mn)+(st.minLeft<0.005?" ✓ covered":" · still "+c.cur+" "+fmt(st.minLeft))}));
-      d.append(box)}
+    if(st){const ok=st.left<0.005,over=!ok&&st.dl<0,box=mk("div",{className:"stbox2"}),g3=mk("div",{className:"ccg3"}),t3=(a,b)=>{const t=mk("div");t.append(mk("span",{textContent:a}),mk("b",{textContent:b}));g3.append(t)};
+      box.append(mk("div",{className:"ccl",textContent:"Last statement · "+dlabel(st.S0)}));
+      t3("Statement",c.cur+" "+fmt(st.bal));t3("Minimum",c.cur+" "+fmt(st.mn));t3("Pay by",dlabel(st.due));box.append(g3);
+      const pill=mk("div",{className:"ccpill "+(ok?"ok":over?"bad":"soon"),textContent:ok?"✓ Statement paid":over?"⚠ Overdue by "+(-st.dl)+" day"+(st.dl===-1?"":"s")+" · pay "+c.cur+" "+fmt(st.left):"Pay "+c.cur+" "+fmt(st.left)+" · due in "+st.dl+" day"+(st.dl===1?"":"s")});
+      box.append(pill);d.append(box)}
 
     const sf=mk("details",{style:"margin-top:8px"});sf.append(mk("summary",{textContent:"Settings"}));
     const g=mk("div",{className:"ccf",style:"margin-top:6px"}),fld=(lab,k,ph)=>{const w=mk("div");w.append(mk("label",{textContent:lab}));const i=mk("input",{type:"number",inputMode:"decimal",step:"any",placeholder:ph,value:c[k]!=null&&c[k]!==""?String(c[k]):""});i.dataset.k=k;w.append(i);g.append(w);return i};
@@ -3548,7 +3577,7 @@ function ccRender(){
   items.forEach(it=>{const c=D.cards.find(z=>z.id===(it.k==="p"?it.x.card:it.y.card))||{n:"Card",cur:"MVR"},row=mk("div",{className:"ccr"}),
     isP=it.k==="p",o=isP?it.x:it.y,tr=isP&&o.t?TRIPS.find(z=>z.id===o.t):null,short=String(c.n).split(" ").slice(0,2).join(" "),
     bk=isP?(c.cur==="MVR"?num(o.m):num(o.o)):0;
-    const r1=mk("div",{className:"cr1"}),nm=mk("div",{className:"n",textContent:isP?(o.n||"Purchase"):(c.pp?"⬆ Top-up":"💳 Card payment")}),
+    const r1=mk("div",{className:"cr1"}),nm=mk("div",{className:"n",textContent:(isP?"↗ ":"↙ ")+(isP?(o.n||"Purchase"):(c.pp?"Top-up":"Card payment"))}),
       amt=mk("b",{textContent:isP?"−MVR "+fmt(num(o.m)):"+"+c.cur+" "+fmt(num(o.a))});amt.style.color=isP?"var(--bad)":"var(--accent)";
     const ed=mk("button",{className:"ghost",type:"button",textContent:"✎","aria-label":"Edit"});ed.onclick=()=>ccEdit(it.k,o);
     const x=mk("button",{className:"ghost",type:"button",textContent:"✕","aria-label":"Delete"});x.onclick=()=>{if(!confirm("Delete this "+(isP?"purchase":"payment")+"?"))return;if(isP)D.tx=D.tx.filter(z=>z!==o);else D.pay=D.pay.filter(z=>z!==o);S.pm.cc=D;persist();totals();render();try{dtRender()}catch(e){}ccRender()};
@@ -5755,7 +5784,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="392",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="393",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
