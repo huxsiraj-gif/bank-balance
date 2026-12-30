@@ -1,4 +1,4 @@
-const CACHE = "bank-balance-v393";
+const CACHE = "bank-balance-v394";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo.png", "./bg.jpg", "./cards/amex.jpg", "./cards/visa.jpg", "./cards/travel.jpg", "./fonts/dmsans-var.woff", "./fonts/poppins-400.woff", "./fonts/poppins-500.woff", "./fonts/poppins-700.woff", "./fonts/inter-400.woff", "./fonts/inter-600.woff", "./fonts/inter-700.woff"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -16,7 +16,7 @@ self.addEventListener("fetch", e => {
     e.respondWith(caches.match(req).then(r => r || fetch(req).then(res => { const c = res.clone(); caches.open(CACHE).then(k => k.put(req, c)); return res; })));
     return;
   }
-  const net = fetch(req).then(res => { const c = res.clone(); caches.open(CACHE).then(k => k.put(req, c)); return res; });
+  const net = fetch(req, { cache: "no-cache" }).then(res => { const c = res.clone(); caches.open(CACHE).then(k => k.put(req, c)); return res; });
   e.waitUntil(net.catch(() => {}));
   e.respondWith((async () => {
     let t;
