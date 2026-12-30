@@ -4191,7 +4191,7 @@ function trRender(){
 
   }
   {
-    const al=$("tralll");al.textContent="";$("trall").style.display=TRIPS.length>1?"":"none";
+    const al=$("tralll");al.textContent="";$("trall").style.display=TRIPS.length>1&&!at?"":"none";
     TRIPS.slice().sort(tripCmp).forEach(t=>{
       const X=trCalc(t),row=mk("div",{className:"tar"});
       row.append(mk("div",{className:"n",textContent:"🧳 "+tripName(t)+(at&&at.id===t.id?" ✓":"")}),mk("div",{className:"v",textContent:"MVR "+fmt(r2(X.total))}),
@@ -4199,7 +4199,7 @@ function trRender(){
       row.onclick=()=>{try{localStorage.setItem("tripact",t.id)}catch(e){}tpRender();trRender();$("trv").scrollTo&&$("trv").scrollTo(0,0)};al.append(row)});
   }
   try{trFxRender(T)}catch(e){console.warn(e)}
-  $("trinfo").style.display=at?"":"none";$("trset").style.display=at?"none":"";
+  $("trinfo").style.display="none";$("trset").style.display=at?"none":"";
   if(at){const ib=$("trinfob");ib.textContent="";ib.append(mk("div",{className:"n",textContent:tripName(at)}),mk("div",{className:"mute sm",textContent:dlabel(at.d1)+" → "+dlabel(at.d2)+" · opening cash: "+tpCashText(at)}));}
   $("trnote").textContent=at?"":(R.s?"":"No start date set – counting all entries. ")+"Days are counted from the start date up to "+(R.e&&R.e<today?"the end date":"today")+".";
   const L=$("trdays");L.textContent="";
@@ -5600,7 +5600,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="373",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="374",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
