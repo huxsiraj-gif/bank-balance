@@ -475,6 +475,9 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 #trbud .bar i{display:block;height:100%;background:#7ee0b3;border-radius:99px}
 #trbud .bar i.over{background:#ff9d8f}
 #trst{font-size:12px;color:var(--mute);margin:0 4px 10px}
+.trt{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:6px;padding:9px 0;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums;font-size:13px;align-items:start}
+.trt>div{text-align:right;font-weight:600}.trt>div:first-child{text-align:left}.trt small{display:block;font-weight:400;font-size:11px;color:var(--mute)}.trt .z{color:var(--mute);font-weight:400}
+.trt.h>div{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:700}.trt.tt{border-bottom:2px solid var(--line)}.trt.tt>div{font-weight:800}
 .trd{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-bottom:1px dashed var(--line)}
 .trd:last-child{border-bottom:0}
 .trd .n{font-weight:600}.trd .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
@@ -1919,7 +1922,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
   <li>💳 <b>Card Transactions:</b> card payments abroad. Enter the foreign amount now, and the amount your bank deducted (MVR) later when it appears. The total deducted from bank is shown on top. As soon as a payment has the bank deduction, it is added to your main <b>Expenses</b> automatically (category Foreign, dated the day of the payment), so your Balance stays exact. Tap a transaction to edit it: its expense is updated too, and deleting the transaction removes its expense (Undo brings both back).</li>
   <li>💵 <b>Daily Expenses:</b> cash side. Add <b>Cash in</b>, <b>Spent</b>, or <b>Exchange</b> (for example USD to LKR with the rate). It shows your cash balance per currency.</li>
   <li>🏦 <b>Card &amp; Bank:</b> inside a trip. Adds up your foreign card purchases in MVR (what the bank really took), shows the rate you paid for each currency (bank charges included), and tracks your bank balance day by day. Card payments are added to Expenses automatically as soon as the bank deduction is known. The tile turns amber with ⚠ when your balance may not last or you pass your optional <b>card budget</b> (set on that page). The page also points out possible double charges and unusually large payments, and has a CSV download. On a local trip (MVR) there is no exchange rate: the amount is the deduction and it is added at once. For trips abroad it also subtracts the ones still awaiting the bank, and tells you how much you can safely spend per day.</li>
-  <li>🧳 <b>Trip Summary:</b> total trip spending in MVR, card vs cash, spending by day and by category, and the cash budget used and left.<ul><li>💱 <b>Spent by currency:</b> what you spent in each currency (cash and card), with the MVR value. Below it, for each cash currency: how much you took or got, exchanged, spent and have left now.</li><li>🔁 <b>Money exchanges &amp; rates:</b> every exchange you added on the Daily Expenses page, newest first, with its date, place, the dollars you gave, what you got and its rate. Each one shows how it compares with your average rate and with today's live market rate, what 1,000 of the local money cost you in MVR, and how much of it is still unspent. At the top you see the total exchanged, the average rate and your best and lowest rate.</li><li>💳 <b>Card rate:</b> for card payments in a foreign currency, the rate your bank actually charged (MVR deducted ÷ foreign amount), next to what the same money cost as cash, so you can see which was cheaper.</li><li>Local (MVR) trips show only the MVR part; there are no exchanges.</li></ul></li>
+  <li>🧳 <b>Trip Summary:</b> total trip spending in MVR, card vs cash, spending by day (one row per date: Cash, Card and Total, with the totals on top) and by category, and the cash budget used and left.<ul><li>💱 <b>Spent by currency:</b> what you spent in each currency (cash and card), with the MVR value. Below it, for each cash currency: how much you took or got, exchanged, spent and have left now.</li><li>🔁 <b>Money exchanges &amp; rates:</b> every exchange you added on the Daily Expenses page, newest first, with its date, place, the dollars you gave, what you got and its rate. Each one shows how it compares with your average rate and with today's live market rate, what 1,000 of the local money cost you in MVR, and how much of it is still unspent. At the top you see the total exchanged, the average rate and your best and lowest rate.</li><li>💳 <b>Card rate:</b> for card payments in a foreign currency, the rate your bank actually charged (MVR deducted ÷ foreign amount), next to what the same money cost as cash, so you can see which was cheaper.</li><li>Local (MVR) trips show only the MVR part; there are no exchanges.</li></ul></li>
   <li>✈️ <b>Flight itinerary:</b> add flights by hand or upload the ticket PDF. For Malé flights the live status is shown, and there are links to the Colombo and Malé airport boards. Deleting a flight asks first and goes to a bin so it can be restored.</li>
   <li>🗺️ <b>Travel itinerary:</b> upload the itinerary PDF or add items by hand (place, flight, stay, transport, food) with date, time and a map place. Check and edit what was read.</li>
   <li>🎬 <b>Movies:</b> international films in Colombo cinemas, with booking links.</li>
@@ -2072,7 +2075,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
     </div>
     <p class="mute sm" id="trnote"></p>
   </div>
-  <div class="card"><h2>By day</h2><div id="trdays"></div><p class="mute" id="tre0" style="display:none">No spending in this period yet.</p></div>
+  <div class="card"><h2>By day (MVR)</h2><div id="trdays"></div><p class="mute" id="tre0" style="display:none">No spending in this period yet.</p></div>
   <div class="card"><h2>Where it went</h2><div id="trsrc"></div></div>
   <p class="mute sm" style="text-align:center">Card spending is the MVR your bank deducted. Cash spending is valued at the exchange rate of the cash you spent (first exchange first). Each exchange keeps its own rate; the live market rate is only for comparing. Nothing here changes your balance.</p>
 </div>
@@ -4083,22 +4086,22 @@ function trCalc(at0){
   const R=trRange(at0),today=todayISO(),inR=d=>{d=isoOf(d)||"";return d&&(R.at?inTrip(R.at,d):(!R.s||d>=R.s)&&(!R.e||d<=R.e))};
   const LC=tripCur(R.at),V=caValue(CA.filter(r=>inTrip(R.at||{d1:R.s,d2:R.e},r.d)),LC),days={},src={};let card=0,cash=0,nCard=0,nCash=0,pend=0,nPend=0;
   const cardCur={},cashCur={},cats={},addCat=(c,v)=>{const k=c||"Uncategorised";cats[k]=(cats[k]||0)+v};let big=null,ex={usd:0,lkr:0,n:0};const bigC=(n,v)=>{if(!big||v>big.v)big={n:n||"(no name)",v:v}};
-  const day=d=>days[d]||(days[d]={card:0,cash:0});const cashMvr={},cardMvr={},exl=[];
+  const day=d=>days[d]||(days[d]={card:0,cash:0,nk:0,nh:0});const cashMvr={},cardMvr={},exl=[];
   FP.forEach(r=>{
     if(!inR(r.d))return;const d=isoOf(r.d),c=String(r.cur||LC).toUpperCase();
-    if(num(r.b)>0){addCat(r.c,num(r.b));bigC(r.n,num(r.b));card+=num(r.b);nCard++;day(d).card+=num(r.b);cardCur[c]=(cardCur[c]||0)+num(r.o);cardMvr[c]=(cardMvr[c]||0)+num(r.b)}
+    if(num(r.b)>0){addCat(r.c,num(r.b));bigC(r.n,num(r.b));card+=num(r.b);nCard++;day(d).card+=num(r.b);day(d).nk++;cardCur[c]=(cardCur[c]||0)+num(r.o);cardMvr[c]=(cardMvr[c]||0)+num(r.b)}
     else if(num(r.o)>0){const m=c==="MVR"?1:fxCross(c,"MVR");if(m)pend+=num(r.o)*m;nPend++}
   });
   CA.forEach(r=>{
     if(r.k==="ex"&&inR(r.d)){ex.usd+=num(r.a);ex.lkr+=num(r.ta);ex.n++;exl.push(r)}
     if(r.k!=="out"||!inR(r.d))return;const d=isoOf(r.d),c=String(r.cur||"LKR").toUpperCase(),v=V.sp[r.id]||0;
-    addCat(r.c,v);bigC(r.n,v);cash+=v;nCash++;day(d).cash+=v;cashCur[c]=(cashCur[c]||0)+num(r.a);cashMvr[c]=(cashMvr[c]||0)+v;
+    addCat(r.c,v);bigC(r.n,v);cash+=v;nCash++;day(d).cash+=v;day(d).nh++;cashCur[c]=(cashCur[c]||0)+num(r.a);cashMvr[c]=(cashMvr[c]||0)+v;
     const k=r.n?r.n.trim():"(no name)";const y=src[k]||(src[k]={v:0,n:0});y.v+=v;y.n++;
   });
   FP.forEach(r=>{if(!inR(r.d)||!(num(r.b)>0))return;const k=r.n?r.n.trim():"(no name)",y=src[k]||(src[k]={v:0,n:0});y.v+=num(r.b);y.n++});
   /* v350: credit card purchases tagged to this trip count in its totals (not in the main account) */
   let ccT=0;ccTx().forEach(x=>{if(!x.t||num(x.m)<=0)return;if(R.at?R.at.id!==x.t:!inR(x.d))return;const v=num(x.m),d=isoOf(x.d)||today;
-    addCat(x.c,v);bigC(x.n,v);card+=v;ccT+=v;nCard++;day(d).card+=v;const k=x.n?x.n.trim():"(no name)",y=src[k]||(src[k]={v:0,n:0});y.v+=v;y.n++});
+    addCat(x.c,v);bigC(x.n,v);card+=v;ccT+=v;nCard++;day(d).card+=v;day(d).nk++;const k=x.n?x.n.trim():"(no name)",y=src[k]||(src[k]={v:0,n:0});y.v+=v;y.n++});
   /* v306: Expenses ahead marked Paid inside a trip are money already used for the trip (unless already counted as cash spent) */
   let ahd=0,nAhd=0;const ahl=[];
   if(R.at){const used=new Set();ahList(R.at).forEach(it=>{
@@ -4200,12 +4203,16 @@ function trRender(){
   if(at){const ib=$("trinfob");ib.textContent="";ib.append(mk("div",{className:"n",textContent:tripName(at)}),mk("div",{className:"mute sm",textContent:dlabel(at.d1)+" → "+dlabel(at.d2)+" · opening cash: "+tpCashText(at)}));}
   $("trnote").textContent=at?"":(R.s?"":"No start date set – counting all entries. ")+"Days are counted from the start date up to "+(R.e&&R.e<today?"the end date":"today")+".";
   const L=$("trdays");L.textContent="";
-  T.dates.slice().reverse().forEach(d=>{
-    const x=T.days[d],row=mk("div",{className:"trd"});
-    row.append(mk("div",{className:"n",textContent:dlabel(d)}),mk("div",{className:"v",textContent:"MVR "+fmt(r2(x.card+x.cash))}),
-      mk("div",{className:"m",textContent:"Card "+fmt(r2(x.card))+" · Cash "+fmt(r2(x.cash))}));
-    L.append(row);
-  });
+  if(T.dates.length){
+    const hd=mk("div",{className:"trt h"});["Date","Cash","Card","Total"].forEach(t=>hd.append(mk("div",{textContent:t})));L.append(hd);
+    const tt=mk("div",{className:"trt tt"});[["All days",T.dates.length+(T.dates.length===1?" day":" days")],[fmt(r2(T.cash)),T.nCash+" cash"],[fmt(r2(T.card)),T.nCard+" card"],[fmt(r2(T.card+T.cash)),"MVR"]].forEach((a,i)=>{const c=mk("div");c.append(document.createTextNode(a[0]),mk("small",{textContent:a[1]}));tt.append(c)});L.append(tt);
+    const sd=d=>new Date(d+"T00:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"});
+    T.dates.slice().reverse().forEach(d=>{
+      const x=T.days[d],row=mk("div",{className:"trt"}),cl=(v,n,u)=>{const c=mk("div",{className:v>0?"":"z"});c.append(document.createTextNode(v>0?fmt(r2(v)):"–"),mk("small",{textContent:n>0?n+" "+u:""}));return c},dc=mk("div");dc.append(document.createTextNode(sd(d)),mk("small",{textContent:d.slice(0,4)}));
+      const tc=mk("div");tc.append(document.createTextNode(fmt(r2(x.card+x.cash))),mk("small",{textContent:(x.nk+x.nh)+" tx"}));
+      row.append(dc,cl(x.cash,x.nh,"tx"),cl(x.card,x.nk,"tx"),tc);L.append(row)});
+    if(T.ahd>0)L.append(mk("p",{className:"mute sm",textContent:"Not in this list: MVR "+fmt(r2(T.ahd))+" paid ahead (planned expenses)."}));
+  }
   $("tre0").style.display=T.dates.length?"none":"block";
   const S2=$("trsrc");S2.textContent="";
   Object.keys(T.src).map(k=>[k,T.src[k]]).sort((a,b)=>b[1].v-a[1].v).slice(0,6).forEach(([k,y])=>{
@@ -5590,7 +5597,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="371",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="372",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
