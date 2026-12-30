@@ -480,6 +480,8 @@ button{transition:transform .12s ease}button:active{transform:scale(.96)}
 .trt.h>div{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:700}.trt.tt{border-bottom:2px solid var(--line)}.trt.tt>div{font-weight:800}
 .trk{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}.trk .rk{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}.trk .rn{font-weight:600;min-width:0}.trk small{display:block;font-weight:400;font-size:11.5px;color:var(--mute)}.trk b{font-variant-numeric:tabular-nums}
 #trdash .dgrid div{border-left:3px solid var(--accent)}#trdash .dh{margin-top:16px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:var(--mute)}
+.cad{border-bottom:1px dashed var(--line);padding:2px 0}.cad>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:10px 0}.cad>summary .cat0 small{display:block;font-size:11.5px;color:var(--mute)}.cad>summary::-webkit-details-marker{display:none}.cad>summary::before{content:"▸";margin-right:6px;color:var(--mute)}.cad[open]>summary::before{content:"▾"}.cad>summary b{white-space:nowrap}.cad .cas{display:flex;gap:10px;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}.cad .cas span{display:flex;flex-direction:column;align-items:flex-end}.cad .cas small{font-size:10px;font-weight:400;color:var(--mute)}
+.catot{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.cat1{display:grid;grid-template-columns:48px 1fr;gap:0 8px;padding:6px 0;border-top:1px dashed var(--line)}.cat1:first-of-type{border-top:0}.cat1 span{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}.cat1 small{grid-column:1/-1;font-size:11.5px;color:var(--mute)}
 .cgd{padding:10px 0;border-bottom:1px dashed var(--line)}.cgt{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.cgt b{font-size:15px}.cgt span{font-weight:700;font-variant-numeric:tabular-nums}.cgbar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.cgbar i{display:block;height:100%;border-radius:6px}.cgb{font-size:12px;color:var(--mute)}.cgb .sub{display:flex;justify-content:space-between;gap:10px;padding:2px 0 2px 14px;font-variant-numeric:tabular-nums}.cgh{font-size:12px;color:var(--mute);margin:4px 0}
 .cins{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.cins p{margin:6px 0;font-size:13px;line-height:1.4}
 .trd{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-bottom:1px dashed var(--line)}
@@ -1924,6 +1926,7 @@ main,#appwrap{overflow-x:clip;max-width:100%}
   <li>📩 <b>Paste a bank SMS:</b> on the Card Transactions page (inside a trip), paste the bank's transaction SMS and tap <b>Read SMS into the form</b>. The amount, currency, shop and date are filled in for you; check them and tap Add. In a local (MVR) trip it fills the MVR amount. Nothing is saved until you tap Add.</li>
   <li>↕️ <b>Trip order:</b> current and upcoming trips are listed by departure date, soonest first. Finished trips come after them.</li>
   <li>💳 <b>Card Transactions:</b> card payments abroad. Enter the foreign amount now, and the amount your bank deducted (MVR) later when it appears. The total deducted from bank is shown on top. As soon as a payment has the bank deduction, it is added to your main <b>Expenses</b> automatically (category Foreign, dated the day of the payment), so your Balance stays exact. Tap a transaction to edit it: its expense is updated too, and deleting the transaction removes its expense (Undo brings both back).</li>
+  <li>🗓️ <b>Cash entries by date:</b> in Daily Expenses the cash entries are grouped by date. Tap a date to open or close it. Each date shows its total in MVR, LKR and USD, and the grand total of all cash spent is at the end of the list.</li>
   <li>💵 <b>Daily Expenses:</b> cash side. Add <b>Cash in</b>, <b>Spent</b>, or <b>Exchange</b> (for example USD to LKR with the rate). It shows your cash balance per currency.</li>
   <li>🏦 <b>Card &amp; Bank:</b> inside a trip. Adds up your foreign card purchases in MVR (what the bank really took), shows the rate you paid for each currency (bank charges included), and tracks your bank balance day by day. Card payments are added to Expenses automatically as soon as the bank deduction is known. The tile turns amber with ⚠ when your balance may not last or you pass your optional <b>card budget</b> (set on that page). The page also points out possible double charges and unusually large payments, and has a CSV download. On a local trip (MVR) there is no exchange rate: the amount is the deduction and it is added at once. For trips abroad it also subtracts the ones still awaiting the bank, and tells you how much you can safely spend per day.</li>
   <li>🧳 <b>Trip Summary:</b> total trip spending in MVR, a pace forecast for the rest of the trip, an "At a glance" box (busiest and quietest day, average per transaction, days with spending, estimate at trip end), your 6 biggest purchases, card vs cash, spending by day (one row per date: Cash, Card and Total, with the totals on top) and by category (similar ones such as breakfast, lunch, dinner and fruit are combined into Food &amp; drinks; each group lists its breakfast, lunch, dinner and other parts; flights are a separate group; a short analysis is below), and the cash budget used and left.<ul><li>💱 <b>Spent by currency:</b> what you spent in each currency (cash and card), with the MVR value. Below it, for each cash currency: how much you took or got, exchanged, spent and have left now.</li><li>🔁 <b>Money exchanges &amp; rates:</b> every exchange you added on the Daily Expenses page, newest first, with its date, place, the dollars you gave, what you got and its rate. Each one shows how it compares with your average rate and with today's live market rate, what 1,000 of the local money cost you in MVR, and how much of it is still unspent. At the top you see the total exchanged, the average rate and your best and lowest rate.</li><li>💳 <b>Card rate:</b> for card payments in a foreign currency, the rate your bank actually charged (MVR deducted ÷ foreign amount), next to what the same money cost as cash, so you can see which was cheaper.</li><li>Local (MVR) trips show only the MVR part; there are no exchanges.</li></ul></li>
@@ -3671,7 +3674,7 @@ function caRender(){
    if(live.length){const c=live[0],lf=V0.rem[c.id]!=null?V0.rem[c.id]:num(c.ta);
      tx="Spending now uses the "+dlabel(c.d)+" exchange rate "+num(c.r)+" ("+LCUR+" "+fmt(Math.round(lf*100)/100)+" left of it)."+(live[1]?" When it is used up, the "+dlabel(live[1].d)+" rate "+num(live[1].r)+" is used next.":" Each exchange keeps its own rate.")}
    $("carsrc").textContent=tx}
-  const L=$("calist");L.textContent="";
+  const L=$("calist");L.textContent="";const GR={},GO=[];
   CAs.map((x,i)=>({x,i})).sort((p,q)=>String(q.x.d||"").localeCompare(String(p.x.d||""))||q.i-p.i).forEach(({x:r})=>{
     const c=String(r.cur||LCUR).toUpperCase(),row=mk("div",{className:"car"});
     const ed=caEditId===r.id?" ✎":"";
@@ -3690,8 +3693,26 @@ function caRender(){
       row.append(mk("div",{className:"m",textContent:[dlabel(r.d),r.k==="in"?(tpLinked(r.id)?"trip cash – change it in Settings":"cash in"):(r.c?r.c+" · ":"")+"spent",r.t].filter(Boolean).join(" · ")}));
     }
     row.tabIndex=0;row.setAttribute("role","button");row.onclick=()=>caEdit(r);row.onkeydown=ev=>{if(ev.key==="Enter")caEdit(r)};
-    L.append(row);
+    const dk=isoOf(r.d)||String(r.d||"");if(!GR[dk]){GR[dk]={rows:[],list:[]};GO.push(dk)}GR[dk].rows.push(row);GR[dk].list.push(r);
   });
+  /* v380: entries grouped by date (tap a date to open or close it), with totals at the end */
+  if(!window.CAOPEN)window.CAOPEN=new Set(GO.slice(0,1));
+  const R2=x=>Math.round(x*100)/100;
+  const exA=CAs.filter(x=>x.k==="ex"),sU0=exA.reduce((t,x)=>t+num(x.a),0),sL0=exA.reduce((t,x)=>t+num(x.ta),0),rate0=sU0>0?sL0/sU0:(rt&&rt.v>0?rt.v:0);
+  const TOT=outs=>{let lk=0,us=0,mvr=0;outs.forEach(r=>{const c=String(r.cur||LCUR).toUpperCase();if(c===LCUR)lk+=num(r.a);else if(c==="USD")us+=num(r.a);mvr+=V.sp[r.id]||0});return{lk,us,mvr,tl:lk+(rate0>0?us*rate0:0),tu:us+(rate0>0?lk/rate0:0)}};
+  GO.forEach(dk=>{
+    const g=GR[dk],det=mk("details",{className:"cad"}),sm=mk("summary"),outs=g.list.filter(r=>r.k==="out"),T0=TOT(outs);
+    const top=mk("div",{className:"cat0"});top.append(mk("b",{textContent:dlabel(dk)}),mk("small",{textContent:g.rows.length+(g.rows.length===1?" entry":" entries")}));
+    sm.append(top);
+    if(outs.length){const t3=mk("div",{className:"cas"});[["MVR","≈ "+fmt(R2(T0.mvr))],[LCUR,fmt(R2(T0.tl))],["USD",fmt(R2(T0.tu))]].forEach(a=>{const c=mk("span");c.append(mk("small",{textContent:a[0]}),document.createTextNode(a[1]));t3.append(c)});sm.append(t3)}
+    det.append(sm);g.rows.forEach(r=>det.append(r));det.open=CAOPEN.has(dk);
+    det.addEventListener("toggle",()=>{if(det.open)CAOPEN.add(dk);else CAOPEN.delete(dk)});L.append(det);
+  });
+  {const outs=CAs.filter(r=>r.k==="out"),ex=CAs.filter(x=>x.k==="ex"),sU=ex.reduce((t,x)=>t+num(x.a),0),sL=ex.reduce((t,x)=>t+num(x.ta),0),rate=sU>0?sL/sU:(rt&&rt.v>0?rt.v:0);
+    if(outs.length){const T1=TOT(outs),lk=T1.lk,us=T1.us,mvr=T1.mvr,tl=T1.tl,tu=T1.tu,bx=mk("div",{className:"catot"});
+      bx.append(mk("div",{className:"cgh",textContent:"Total cash spent ("+outs.length+" entries)"}));
+      [["MVR","≈ "+fmt(R2(mvr)),"valued at the exchange rates you used"],[LCUR,fmt(R2(tl)),LCUR+" "+fmt(R2(lk))+(us>0?" + USD "+fmt(R2(us)):"")],["USD",fmt(R2(tu)),(us>0?"USD "+fmt(R2(us))+" + ":"")+LCUR+" "+fmt(R2(lk))+(rate>0?" ÷ "+rate.toFixed(2):"")]].forEach(a=>{
+        const r=mk("div",{className:"cat1"});r.append(mk("b",{textContent:a[0]}),mk("span",{textContent:a[1]}),mk("small",{textContent:a[2]}));bx.append(r)});L.append(bx)}}
   $("casum").textContent=CAs.length+(CAs.length===1?" entry":" entries");
   $("caempty").style.display=CAs.length?"none":"block";
   const ex=CAs.filter(x=>x.k==="ex"),X=$("caexc");
@@ -5652,7 +5673,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="379",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="381",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
