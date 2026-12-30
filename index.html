@@ -2078,7 +2078,6 @@ main,#appwrap{overflow-x:clip;max-width:100%}
     <p class="mute sm" id="trnote"></p>
   </div>
   <div class="card"><h2>By day (MVR)</h2><div id="trdays"></div><p class="mute" id="tre0" style="display:none">No spending in this period yet.</p></div>
-  <div class="card"><h2>Where it went</h2><div id="trsrc"></div></div>
   <p class="mute sm" style="text-align:center">Card spending is the MVR your bank deducted. Cash spending is valued at the exchange rate of the cash you spent (first exchange first). Each exchange keeps its own rate; the live market rate is only for comparing. Nothing here changes your balance.</p>
 </div>
 </div>
@@ -4258,12 +4257,6 @@ function trRender(){
     if(T.ahd>0)L.append(mk("p",{className:"mute sm",textContent:"Not in this list: MVR "+fmt(r2(T.ahd))+" paid ahead (planned expenses)."}));
   }
   $("tre0").style.display=T.dates.length?"none":"block";
-  const S2=$("trsrc");S2.textContent="";
-  Object.keys(T.src).map(k=>[k,T.src[k]]).sort((a,b)=>b[1].v-a[1].v).slice(0,6).forEach(([k,y])=>{
-    const row=mk("div",{className:"trd"});row.append(mk("div",{className:"n",textContent:k}),mk("div",{className:"v",textContent:"MVR "+fmt(r2(y.v))}),mk("div",{className:"m",textContent:y.n+(y.n===1?" entry":" entries")}));S2.append(row);
-  });
-  if(!Object.keys(T.src).length)S2.append(mk("p",{className:"mute",textContent:"Nothing yet."}));
-  else if(Object.keys(T.src).length>6)S2.append(mk("p",{className:"mute sm",textContent:"Top 6 of "+Object.keys(T.src).length+" shown."}));
 }
 /* v285: Trip Summary – spent by currency, cash left per currency, each exchange with its rate, card rate */
 function trFxRender(T){
@@ -5644,7 +5637,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="377",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="378",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
