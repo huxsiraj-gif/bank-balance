@@ -1303,6 +1303,24 @@ main,#appwrap{overflow-x:clip;max-width:100%}
 .trt.tt{background:var(--chip);border-radius:12px;border-bottom:0}
 details.abt{background:var(--chip);border-radius:16px;padding:2px 10px}
 #thub h1,#fpv h1,#cav h1,#trv h1,#ccv h1{letter-spacing:.01em}
+/* v387 modern trip look */
+:is(#thub,#fpv,#cav,#trv,#ccv,#mov,#flv,#itv,#smv){--r:26px;font-feature-settings:"tnum"}
+:is(#thub,#fpv,#cav,#trv,#ccv,#mov,#flv,#itv,#smv) :is(.fph,.cah,.trh,.thh){border-radius:0 0 34px 34px;padding-bottom:18px;box-shadow:0 18px 40px -18px rgba(0,0,0,.45);overflow:hidden}
+:is(#thub,#fpv,#cav,#trv,#ccv,#mov,#flv,#itv,#smv) :is(.fph,.cah,.trh,.thh)::after{content:"";position:absolute;right:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 70%);pointer-events:none}
+:is(#thub,#fpv,#cav,#trv,#ccv,#mov,#flv,#itv,#smv) :is(.fph,.cah,.trh,.thh) h1{font-size:19px;font-weight:800;letter-spacing:.2px}
+#thT,#trv .hero b,.thh b{font-size:34px;font-weight:800;letter-spacing:-.5px}
+:is(#thub,#fpv,#cav,#trv,#ccv,#mov,#flv,#itv,#smv) .card{border-radius:var(--r);border:0;box-shadow:0 14px 34px -16px rgba(6,60,60,.35),0 0 0 1px var(--line);padding:18px}
+:is(#thub,#fpv,#cav,#trv,#ccv,#mov,#flv,#itv,#smv) .card::before{width:auto;height:4px;right:0;bottom:auto;opacity:.9;background:linear-gradient(90deg,var(--accent),var(--accent2),transparent)}
+:is(#thub,#fpv,#cav,#trv,#ccv,#mov,#flv,#itv,#smv) button:not(.ghost):not(.pg):not([role=tab]){border-radius:999px;min-height:46px;padding:10px 18px;box-shadow:0 8px 18px -8px var(--accent)}
+:is(#thub,#fpv,#cav,#trv,#ccv,#mov,#flv,#itv,#smv) .seg button{border-radius:999px}
+:is(#thub,#fpv,#cav,#trv,#ccv,#mov,#flv,#itv,#smv) :is(input,select,textarea){border-radius:16px;min-height:46px;padding:10px 14px;border:1.5px solid var(--line)}
+:is(#thub,#fpv,#cav,#trv,#ccv,#mov,#flv,#itv,#smv) :is(input,select,textarea):focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--chip)}
+:is(#thub,#fpv,#cav,#trv,#ccv,#mov,#flv,#itv,#smv) .pg.tl{border-radius:22px;min-height:84px;border:0;box-shadow:0 12px 26px -14px var(--tc,var(--accent)),0 0 0 1px var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--tc,var(--accent)) 16%,var(--card)),var(--card))}
+:is(#thub,#fpv,#cav,#trv,#ccv,#mov,#flv,#itv,#smv) .pg.tl .tic{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:14px;background:color-mix(in srgb,var(--tc,var(--accent)) 22%,transparent);font-size:20px}
+:is(#thub,#fpv,#cav,#trv,#ccv,#mov,#flv,#itv,#smv) :is(.ccc,.iti,.fli,.smi,.mfm){border-radius:20px;border:0;box-shadow:0 10px 24px -14px rgba(6,60,60,.4),0 0 0 1px var(--line)}
+:is(#trv,#thub) .dgrid{gap:10px}:is(#trv,#thub) .dgrid div{border-radius:18px;border-left:0;background:linear-gradient(150deg,var(--chip),transparent);box-shadow:inset 0 0 0 1px var(--line)}
+:is(#trv,#thub) .dgrid div b{font-size:20px;font-weight:800}
+:is(#thub,#fpv,#cav,#trv) .thsec{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:18px 6px 8px}
 </style>
 </head>
 <body>
@@ -1946,6 +1964,7 @@ details.abt{background:var(--chip);border-radius:16px;padding:2px 10px}
   <li>↕️ <b>Trip order:</b> current and upcoming trips are listed by departure date, soonest first. Finished trips come after them.</li>
   <li>💳 <b>Card Transactions:</b> card payments abroad. Enter the foreign amount now, and the amount your bank deducted (MVR) later when it appears. The total deducted from bank is shown on top. As soon as a payment has the bank deduction, it is added to your main <b>Expenses</b> automatically (category Foreign, dated the day of the payment), so your Balance stays exact. Tap a transaction to edit it: its expense is updated too, and deleting the transaction removes its expense (Undo brings both back).</li>
   <li>🧹 <b>Less writing in trip pages:</b> Daily Expenses now shows only the balances, cash in hand and cash spent. Tap <b>Details</b> in its header for the extra lines (money in, exchanges, rates). In Trip Summary the explanation at the bottom opens with “How these numbers work”.</li>
+  <li>💎 <b>Modern look (v387):</b> big curved headers with a glow, pill buttons, rounded fields with a focus ring, colour-tinted page tiles and soft floating cards on every trip page.</li>
   <li>✨ <b>New look (v386):</b> trip pages have a soft tinted background, glass cards with a colour edge, rounded fields and striped tables.</li>
   <li>🎨 <b>Cleaner trip pages (v385):</b> all trip pages now use the same card style with small uppercase titles and less text. Long explanations moved into a tap-to-open <b>ⓘ About this page</b> line at the bottom.</li>
   <li>🗓️ <b>Cash entries by date:</b> in Daily Expenses the cash entries are grouped by date. Tap a date to open or close it. Each date shows its total in MVR, LKR and USD, and the grand total of all cash spent is at the end of the list.</li>
@@ -5692,7 +5711,7 @@ $("insb").onclick=insClose;$("insv").addEventListener("keydown",ev=>{if(ev.key==
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});
   try{if("serviceWorker" in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>show(""))}catch(e){}
 })();
-const APP_VER="386",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
+const APP_VER="387",APP_DATE="27 Dec 2026";try{document.getElementById("spv").textContent=document.getElementById("lkv2").textContent="Version "+APP_VER+" · "+APP_DATE}catch(e){}
 (function(){const e=$("ver");if(!e)return;
   e.textContent="My Money & Trips · v"+APP_VER+" · "+APP_DATE+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?" · installed app":" · browser");
   e.onclick=()=>$("rf").click();
