@@ -2065,7 +2065,7 @@ details.abt{background:var(--chip);border-radius:16px;padding:2px 10px}
   <li>🧳 <b>Trip screens tidied:</b> each figure now appears once. The trip page shows the total and where it comes from, Trip Summary shows the analysis, Card &amp; Bank shows the bank balance, and Daily Expenses shows cash left and exchanges.</li>
   <li>🧳 <b>While you are on a trip:</b> when you open the app and today is inside a trip, the trip page opens by itself after the welcome card.</li>
   <li>🎯 <b>Trip budget:</b> on the trip page, Total budget = opening dollars + tickets paid ahead. Spent = tickets paid ahead + cash really spent. Total trip spending = tickets + card transactions + cash spent. Balance = dollars not exchanged yet. A paid-ahead item paid from your cash pile should be ticked as already in cash so it is not counted twice.</li>
-  <li>💳 <b>Loss per card (v406):</b> on Card Transactions the “Total LOSS vs cash rate” line now lists each card (bank card, Amex, Visa…) with its own loss or saving, so you can see which card costs more.</li>
+  <li>💳 <b>Loss per card (v406):</b> on Card Transactions the “Total LOSS vs cash rate” line now lists each card (Visa debit, Visa credit, American Express, Master travel) with its own loss or saving, so you can see which card costs more.</li>
   <li>🔒 <b>Trip saved for the future (v405):</b> when a trip ends, the app saves a locked report with every transaction. Open it from the trip page, then download the <b>Report (CSV)</b>, the <b>Report page (HTML)</b> and a <b>Backup of all data</b>. Later edits do not change the saved report; “Update” asks you to tap twice.</li>
   <li>📦 <b>After a trip:</b> a finished trip keeps a saved report (totals, categories, currencies, exchanges, cash left). Open it from the trip page (“Saved trip report”) or from the 📦 Report button on the trip in Settings. You can download it as CSV or update it from the latest data.</li>
   <li>💱 <b>Converter manual rates:</b> they start from the rate of the exchange you are spending now. When that exchange is used up they switch to the next exchange rate. If you type your own rate it stays until that happens.</li>
@@ -3258,7 +3258,7 @@ function fpRender(){
       row.append(mk("div",{className:"m",textContent:[dlabel(cx.d),cx.c,String(cd.n).split(" ").slice(0,2).join(" ")].filter(Boolean).join(" · ")}));
       row.append(mk("div",{className:"b",textContent:"−MVR "+fmt(num(cx.m))}));
       if(cx.fc&&cx.fc!=="MVR"&&cx.fc!=="USD"&&num(cx.m)>0&&num(cx.fo)>0){try{const mu=caMvrUsd(),ex=CA.filter(z=>z.k==="ex"&&String(z.to||cx.fc).toUpperCase()===cx.fc&&String(z.d||"")<=isoOf(cx.d)),cr=ex.length?caRateEff(cx.fc,ex).v:0;
-        if(cr>0){const want=num(cx.fo)/cr*mu,df=num(cx.m)-want,f=mk("div",{className:"fxl"});f.textContent="1 USD = "+cx.fc+" "+fmt(num(cx.fo)/(num(cx.m)/mu))+" (bank rate) · your cash rate "+fmt(cr)+" → "+(df>0.005?"LOSS MVR "+fmt(df):df<-0.005?"SAVED MVR "+fmt(-df):"no difference")+" ("+(df>0?"+":"")+(want>0?(df/want*100).toFixed(1):"0")+"%)";f.style.color=df>0.005?"var(--bad)":"var(--accent)";fpLoss.t+=df;fpLoss.n++;fpAdd("💎 "+String(cd.n).split(" ").slice(0,2).join(" "),df);row.append(f)}}catch(e){}}
+        if(cr>0){const want=num(cx.fo)/cr*mu,df=num(cx.m)-want,f=mk("div",{className:"fxl"});f.textContent="1 USD = "+cx.fc+" "+fmt(num(cx.fo)/(num(cx.m)/mu))+" (bank rate) · your cash rate "+fmt(cr)+" → "+(df>0.005?"LOSS MVR "+fmt(df):df<-0.005?"SAVED MVR "+fmt(-df):"no difference")+" ("+(df>0?"+":"")+(want>0?(df/want*100).toFixed(1):"0")+"%)";f.style.color=df>0.005?"var(--bad)":"var(--accent)";fpLoss.t+=df;fpLoss.n++;fpAdd(/visa/i.test(cd.n)?"💎 Visa credit card":/american|amex/i.test(cd.n)?"💎 American Express card":/master|travel/i.test(cd.n)?"💎 Master travel card":"💎 "+cd.n,df);row.append(f)}}catch(e){}}
       const act=mk("div",{className:"act"});act.append(mk("span",{className:"lk",textContent:"💎 Credit card"}));row.append(act);L.append(row);return}
     const c=String(r.cur||"USD").toUpperCase(),rt=fpRate(num(r.o),num(r.b)),row=mk("div",{className:"fpr"});
     row.append(mk("div",{className:"n",textContent:r.n||"(no name)"}));
@@ -3271,7 +3271,7 @@ function fpRender(){
       const mu=caMvrUsd(),pu=num(r.o)/(num(r.b)/mu),ex=scoped(CA).filter(z=>z.k==="ex"&&String(z.to||c).toUpperCase()===c&&String(z.d||"")<=String(r.d||"9999")),cr=ex.length?caRateEff(c,ex).v:0;
       let t="1 USD = "+c+" "+fmt(pu)+" (bank rate)";
       const f=mk("div",{className:"fxl"});
-      if(cr>0){const want=num(r.o)/cr*mu,df=num(r.b)-want;t+=" · your cash rate "+fmt(cr)+" → "+(df>0.005?"LOSS MVR "+fmt(df):df<-0.005?"SAVED MVR "+fmt(-df):"no difference")+" ("+(df>0?"+":"")+(want>0?(df/want*100).toFixed(1):"0")+"%)";f.style.color=df>0.005?"var(--bad)":"var(--accent)";fpLoss.t+=df;fpLoss.n++;fpAdd("💳 Bank card ("+c+")",df)}
+      if(cr>0){const want=num(r.o)/cr*mu,df=num(r.b)-want;t+=" · your cash rate "+fmt(cr)+" → "+(df>0.005?"LOSS MVR "+fmt(df):df<-0.005?"SAVED MVR "+fmt(-df):"no difference")+" ("+(df>0?"+":"")+(want>0?(df/want*100).toFixed(1):"0")+"%)";f.style.color=df>0.005?"var(--bad)":"var(--accent)";fpLoss.t+=df;fpLoss.n++;fpAdd("💳 Visa debit card",df)}
       f.textContent=t;row.append(f)}
     const act=mk("div",{className:"act"});
     if(fpLinked(r))act.append(mk("span",{className:"lk",textContent:"✓ In Expenses (Foreign)"}));
